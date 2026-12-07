@@ -87,15 +87,21 @@
   .board-foot{display:flex;justify-content:space-between;margin-top:14px;font-family:var(--mono);font-size:10.5px;color:#6F685F;letter-spacing:.08em}
 
   /* shift countdown */
-  .count{display:flex;align-items:flex-end;gap:18px;animation:fadeUp .7s var(--e) 1.5s both}
-  .count small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#8C847A;margin-bottom:6px}
-  .odo{font-stretch:75%;font-weight:800;font-size:44px;line-height:1;display:flex;color:var(--paper)}
-  .odo .d{display:inline-block;height:1em;overflow:hidden;width:.58em;text-align:center}
-  .odo .d>span{display:block;transition:transform .8s cubic-bezier(.2,.9,.25,1)}
-  .odo .d i{display:block;height:1em;font-style:normal}
-  .odo .sep{width:.3em;text-align:center;color:var(--orange)}
-  .tagline{font-size:16px;line-height:1.5;color:#B9B0A3;max-width:300px;padding-bottom:4px;border-left:1px solid #3A332C;padding-left:18px}
+  .tagline{font-size:16px;line-height:1.5;color:#B9B0A3;max-width:520px;animation:fadeUp .7s var(--e) 1.4s both}
   .tagline b{color:var(--paper);font-weight:600}
+
+  /* organization cards */
+  .org-list{display:flex;flex-direction:column;gap:10px;max-width:480px;animation:fadeUp .7s var(--e) 1.55s both}
+  .org-card{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid #2C2723;transition:border-color .2s,background .2s,transform .2s}
+  .org-card:hover{background:rgba(238,107,18,.07);border-color:rgba(238,107,18,.45);transform:translateX(3px)}
+  .org-logo{width:38px;height:38px;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0;padding:3px}
+  .org-logo img{width:100%;height:100%;object-fit:contain;display:block}
+  .org-info{flex:1;min-width:0}
+  .org-name{display:block;font-weight:700;font-size:14.5px;color:var(--paper);line-height:1.2}
+  .org-slogan{display:block;font-size:12px;color:#9E9589;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .org-link{width:32px;height:32px;border-radius:8px;border:1px solid #3A332C;display:grid;place-items:center;color:var(--orange-soft);text-decoration:none;flex-shrink:0;transition:background .2s,color .2s,border-color .2s}
+  .org-link:hover{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+  .org-link svg{width:15px;height:15px;fill:currentColor}
 
   /* ───────── CARD ───────── */
   .stage{perspective:1200px;animation:cardIn 1s var(--e) 1.2s both}
@@ -219,10 +225,51 @@
     <div class="board-foot"><span>BOARD 01 · HQ</span><span>UPDATES EVERY FEW SECONDS</span></div>
   </div>
 
-  <div class="count">
-    <div><small id="countLbl">SHIFT STARTS IN</small><div class="odo" id="countdown"></div></div>
-    <p class="tagline"><b>Attendance, leave, payroll and records</b>, all in one place.</p>
+  <p class="tagline"><b>Attendance, leave, payroll, compliance and employee records</b> — all in one unified workspace.</p>
+
+  {% if active_companies %}
+  <div class="org-list">
+    {% for company in active_companies %}
+    <div class="org-card">
+      <div class="org-logo">
+        {% if "petabytz" in company.name.lower %}
+          <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz Logo">
+        {% elif "bluebix" in company.name.lower %}
+          <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw" alt="BlueBix Logo">
+        {% elif "softstandard" in company.name.lower %}
+          <img src="https://softstandard.com/wp-content/uploads/2016/05/logo.jpg" alt="SoftStandard Logo">
+        {% elif company.logo %}
+          <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo">
+        {% else %}
+          <span style="font-weight:800;color:#13110F;font-size:14px;">{{ company.name|slice:":1" }}</span>
+        {% endif %}
+      </div>
+      <div class="org-info">
+        <span class="org-name">{{ company.name }}</span>
+        <span class="org-slogan">
+          {% if "petabytz" in company.name.lower %}Technology for a better tomorrow.
+          {% elif "bluebix" in company.name.lower %}Building solutions, delivering excellence.
+          {% elif "softstandard" in company.name.lower %}Innovating systems, empowering people.
+          {% else %}Enterprise HRMS Workspace{% endif %}
+        </span>
+      </div>
+      {% if "petabytz" in company.name.lower %}
+        <a href="https://www.linkedin.com/company/petabytz-technologies/posts/?feedView=all" target="_blank" rel="noopener" class="org-link" title="PetaBytz on LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+      {% elif "bluebix" in company.name.lower %}
+        <a href="https://www.linkedin.com/company/blue-bix/posts/?feedView=all" target="_blank" rel="noopener" class="org-link" title="BlueBix on LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+      {% elif "softstandard" in company.name.lower %}
+        <a href="https://www.linkedin.com/company/softstandard/" target="_blank" rel="noopener" class="org-link" title="SoftStandard on LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+      {% endif %}
+    </div>
+    {% endfor %}
   </div>
+  {% endif %}
 </section>
 
 <div class="stage">
@@ -340,25 +387,6 @@ setInterval(()=>{if(!paused)show(2,dateLine(),{})},10000);
 
 /* ───────── Clock ───────── */
 const tick=()=>$('clock').textContent=hh();tick();setInterval(tick,10000);
-
-/* ───────── Shift countdown ───────── */
-function odo(el,str){
-  const pat=str.replace(/\d/g,'0');
-  if(el._pat!==pat){el.innerHTML=[...str].map(c=>/\d/.test(c)?`<span class="d"><span>${[...'0123456789'].map(x=>`<i>${x}</i>`).join('')}</span></span>`:`<span class="sep">${c}</span>`).join('');el._pat=pat;void el.offsetWidth}
-  const ds=el.querySelectorAll('.d>span');let k=0;[...str].forEach(c=>{if(/\d/.test(c))ds[k++].style.transform=`translateY(${-c*10}%)`});
-}
-const SHIFT_START=[9,30], SHIFT_END=[18,30];
-function countdown(){
-  const t=now(),s=new Date(t),e=new Date(t);s.setHours(...SHIFT_START,0,0);e.setHours(...SHIFT_END,0,0);
-  let target,label;
-  if(t<s){target=s;label='SHIFT STARTS IN'}
-  else if(t<e){target=e;label='SHIFT ENDS IN'}
-  else{target=new Date(s);target.setDate(s.getDate()+1);label='NEXT SHIFT IN'}
-  const ms=target-t,p=x=>String(x).padStart(2,'0');
-  $('countLbl').textContent=label;
-  odo($('countdown'),`${p(Math.floor(ms/3600e3))}:${p(Math.floor(ms/60e3)%60)}:${p(Math.floor(ms/1e3)%60)}`);
-}
-odo($('countdown'),'00:00:00');setTimeout(()=>{countdown();setInterval(countdown,1000)},1500);
 
 /* ───────── Dot grid that swells near cursor ───────── */
 const cv=$('dots'),cx=cv.getContext('2d');let W,H,mx=-999,my=-999,raf=0;

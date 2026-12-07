@@ -2585,13 +2585,10 @@
               </div></div>
             </section>
             {% else %}
-            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>01</span>Me</div>{% endif %}
             <a class="link" href="{% url 'personal_home' %}" data-tip="Home" {% if request.resolver_match.url_name == 'personal_home' %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-work"/></svg><span class="t fade">Home</span></a>
             <a class="link" href="{% url 'employee_profile' %}" data-tip="My Profile" {% if 'profile' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-users"/></svg><span class="t fade">My Profile</span></a>
-            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>02</span>Time</div>{% endif %}
             <a class="link" href="{% url 'my_leaves' %}" data-tip="Leave" {% if 'leaves' in request.path and 'me' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-cal"/></svg><span class="t fade">Leave</span></a>
             <a class="link" href="{% url 'regularization_apply' %}" data-tip="Regularize" {% if 'regularization/apply' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-cal"/></svg><span class="t fade">Regularize</span></a>
-            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>03</span>Company</div>{% endif %}
             <a class="link" href="{% url 'my_finance' %}" data-tip="Finance" {% if request.resolver_match.url_name == 'my_finance' %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-wallet"/></svg><span class="t fade">Finance</span></a>
             <a class="link" href="{% url 'handbooks:handbook_list' %}" data-tip="Employee Handbook" {% if 'handbooks' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-work"/></svg><span class="t fade">Employee Handbook</span></a>
             <a class="link" href="{% url 'policy' %}" data-tip="Policy" {% if 'policy' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-set"/></svg><span class="t fade">Policy</span></a>
