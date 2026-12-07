@@ -1,4 +1,4 @@
-﻿{% extends 'core/base.html' %}
+{% extends 'core/base.html' %}
 {% load static %}
 
 {% block title %}Dashboard | Admin{% endblock %}
@@ -2015,9 +2015,18 @@
     <div class="modal fade" id="insightModal" tabindex="-1" aria-labelledby="insightModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title fw-bold text-dark" id="insightModalLabel">Insight Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header border-bottom-0 pb-0 d-flex align-items-center justify-content-between gap-2">
+                    <h5 class="modal-title fw-bold text-dark mb-0" id="insightModalLabel">Insight Details</h5>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <button type="button"
+                                id="sendMissedRemindersBtn"
+                                class="btn btn-sm d-none"
+                                onclick="sendMissedClockinReminders(this)"
+                                style="background: #5b47fb; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; white-space: nowrap;">
+                            <i class="fas fa-paper-plane me-1"></i>Send Reminder to All
+                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
                 </div>
                 <div class="modal-body pt-3">
                     <div id="insightModalContent">
@@ -2104,6 +2113,18 @@
 
         const container = document.getElementById('insightModalContent');
         const data = insightData[type];
+        const reminderBtn = document.getElementById('sendMissedRemindersBtn');
+
+        if (reminderBtn) {
+            if (type === 'missed' && data && data.length > 0) {
+                reminderBtn.classList.remove('d-none');
+                reminderBtn.disabled = false;
+                reminderBtn.style.background = '#5b47fb';
+                reminderBtn.innerHTML = `<i class="fas fa-paper-plane me-1"></i>Send Reminder to All (${data.length})`;
+            } else {
+                reminderBtn.classList.add('d-none');
+            }
+        }
 
         if (!data || data.length === 0) {
             container.innerHTML = `
@@ -2115,6 +2136,29 @@
         } else {
             let html = '<div class="insight-modal-list">';
             data.forEach(item => {
+                const safeName = (item.name || '').replace(/'/g, "\\'");
+                const actionHtml = type === 'missed'
+                    ? `
+                        <div class="d-flex align-items-center gap-2 ms-auto">
+                            <div class="insight-time" style="text-align: right;">
+                                <div>${item.time}</div>
+                                <div style="font-size: 0.7em; color: var(--keka-text-secondary);">Local Time</div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm missed-single-send-btn"
+                                    data-emp-id="${item.id}"
+                                    onclick="event.stopPropagation(); sendSingleMissedClockinReminder('${item.id}', '${safeName}', this)"
+                                    style="background: #eef2ff; color: #5b47fb; border: 1px solid rgba(91, 71, 251, 0.25); border-radius: 8px; padding: 5px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">
+                                <i class="fas fa-paper-plane me-1"></i>Send
+                            </button>
+                        </div>
+                    `
+                    : `
+                        <div class="insight-time" style="text-align: right;">
+                            <div>${item.time}</div>
+                            <div style="font-size: 0.7em; color: var(--keka-text-secondary);">Local Time</div>
+                        </div>
+                    `;
                 html += `
                     <div class="insight-modal-item" onclick="window.location.href='/employees/${item.id}/detail/'">
                         <div class="insight-employee-avatar">${item.initials.toUpperCase()}</div>
@@ -2127,10 +2171,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="insight-time" style="text-align: right;">
-                            <div>${item.time}</div>
-                            <div style="font-size: 0.7em; color: var(--keka-text-secondary);">Local Time</div>
-                        </div>
+                        ${actionHtml}
                     </div>
                 `;
             });
@@ -2139,6 +2180,101 @@
         }
 
         modal.show();
+    }
+
+    function sendMissedClockinReminders(btn) {
+        if (!btn || btn.disabled) return;
+
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending...';
+
+        const locationId = new URLSearchParams(window.location.search).get('location') || '';
+
+        fetch('{% url "send_missed_clockin_reminders" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ location_id: locationId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                btn.style.background = '#10b981';
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Reminders Sent';
+                document.querySelectorAll('.missed-single-send-btn').forEach(singleBtn => {
+                    singleBtn.disabled = true;
+                    singleBtn.style.background = '#ecfdf5';
+                    singleBtn.style.color = '#059669';
+                    singleBtn.style.borderColor = '#a7f3d0';
+                    singleBtn.innerHTML = '<i class="fas fa-check me-1"></i>Sent';
+                });
+                if (typeof showCelebrationToast === 'function') {
+                    showCelebrationToast(data.message || 'Missed clock-in reminders sent!');
+                }
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                if (typeof showCelebrationToast === 'function') {
+                    showCelebrationToast(data.message || 'Failed to send reminder emails.');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error sending missed clock-in reminders:', error);
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            if (typeof showCelebrationToast === 'function') {
+                showCelebrationToast('Failed to send reminder emails. Please try again.');
+            }
+        });
+    }
+
+    function sendSingleMissedClockinReminder(employeeId, employeeName, btn) {
+        if (!btn || btn.disabled) return;
+
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending...';
+
+        const locationId = new URLSearchParams(window.location.search).get('location') || '';
+
+        fetch('{% url "send_missed_clockin_reminders" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ employee_id: employeeId, location_id: locationId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.sent > 0) {
+                btn.style.background = '#ecfdf5';
+                btn.style.color = '#059669';
+                btn.style.borderColor = '#a7f3d0';
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Sent';
+                if (typeof showCelebrationToast === 'function') {
+                    showCelebrationToast(`Reminder email sent to ${employeeName}.`);
+                }
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                if (typeof showCelebrationToast === 'function') {
+                    showCelebrationToast(data.message || `Could not send reminder to ${employeeName}.`);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error sending single missed clock-in reminder:', error);
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            if (typeof showCelebrationToast === 'function') {
+                showCelebrationToast('Failed to send reminder email. Please try again.');
+            }
+        });
     }
 
     // Real-time auto-refresh

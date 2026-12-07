@@ -3,6 +3,7 @@ Utility functions for sending birthday and anniversary emails
 Supports company-specific email configuration
 """
 
+import contextlib
 import logging
 
 import environ
@@ -1248,3 +1249,125 @@ def send_payslip_email(payslip):
     except Exception as e:
         logger.error(f"Failed to send payslip email: {str(e)}", exc_info=True)
         return False
+
+
+def _get_company_from_email(company):
+    """Resolve the sender email address for a company."""
+    if company.hr_email and company.hr_email_name:
+        return f"{company.hr_email_name} <{company.hr_email}>"
+    if company.hr_email:
+        return f"{company.name} HR <{company.hr_email}>"
+    return "Petabytz HR <hrms@petabytz.com>"
+
+
+def send_missed_clockin_reminder_email(employee, target_date=None, connection=None):
+    """
+    Send an automated missed clock-in reminder email to an employee.
+
+    Args:
+        employee: Employee model instance
+        target_date: date object (defaults to local current date)
+        connection: Optional existing email backend connection
+
+    Returns:
+        bool: True if email sent successfully, False otherwise
+    """
+    try:
+        if not employee.user or not employee.user.email:
+            logger.warning(f"Employee {employee} has no email address; skipping missed clock-in reminder")
+            return False
+
+        company = employee.company
+        if connection is None:
+            connection = get_company_email_connection(company)
+
+        from_email = _get_company_from_email(company)
+        target_date = target_date or timezone.localtime().date()
+        date_str = target_date.strftime("%d %b %Y")
+
+        shift = getattr(employee, "assigned_shift", None)
+        shift_name = shift.name if shift else None
+        shift_start = shift.start_time.strftime("%I:%M %p") if shift and shift.start_time else None
+
+        context = {
+            "employee_name": employee.user.get_full_name() or employee.user.username,
+            "date_str": date_str,
+            "shift_name": shift_name,
+            "shift_start": shift_start,
+            "location_name": employee.location.name if employee.location else "N/A",
+            "company_name": company.name,
+        }
+
+        html_content = render_to_string("core/emails/missed_clockin_reminder.html", context)
+        subject = f"⏰ Missed Clock-in Reminder - {date_str}"
+        plain_text = (
+            f"Dear {context['employee_name']},\n\n"
+            f"Our records show you have not clocked in yet for {date_str}. "
+            f"Please log in to the HRMS portal and clock in as soon as possible, "
+            f"or inform your manager/HR if you are on leave.\n\n"
+            f"Regards,\n{company.name} HR Team"
+        )
+
+        email = EmailMultiAlternatives(
+            subject,
+            plain_text,
+            from_email,
+            [employee.user.email],
+            connection=connection,
+        )
+        email.attach_alternative(html_content, "text/html")
+        email.send()
+
+        logger.info(f"Missed clock-in reminder sent to {context['employee_name']} ({employee.user.email})")
+        return True
+
+    except Exception as e:
+        logger.error(f"Failed to send missed clock-in reminder to {employee}: {str(e)}", exc_info=True)
+        return False
+
+
+def send_missed_clockin_reminders_bulk(employees, target_date=None):
+    """
+    Send missed clock-in reminder emails to a list of employees using a single SMTP connection per company.
+
+    Args:
+        employees: Iterable of Employee instances
+        target_date: date object (defaults to local current date)
+
+    Returns:
+        dict: Summary counts {"total", "sent", "skipped", "failed"}
+    """
+    employees_list = list(employees)
+    summary = {
+        "total": len(employees_list),
+        "sent": 0,
+        "skipped": 0,
+        "failed": 0,
+    }
+
+    if not employees_list:
+        return summary
+
+    target_date = target_date or timezone.localtime().date()
+    company = employees_list[0].company
+    connection = get_company_email_connection(company)
+
+    try:
+        connection.open()
+    except Exception as e:
+        logger.warning(f"Could not pre-open SMTP connection for {company.name}: {e}")
+
+    try:
+        for emp in employees_list:
+            if not emp.user or not emp.user.email:
+                summary["skipped"] += 1
+                continue
+            if send_missed_clockin_reminder_email(emp, target_date=target_date, connection=connection):
+                summary["sent"] += 1
+            else:
+                summary["failed"] += 1
+    finally:
+        with contextlib.suppress(Exception):
+            connection.close()
+
+    return summary

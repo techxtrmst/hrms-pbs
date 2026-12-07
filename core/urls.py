@@ -26,6 +26,11 @@ urlpatterns = [
     path("me/policy/", views.policy, name="policy"),
     # Employees (Admin)
     path("api/search-employees/", views.search_employees_api, name="search_employees_api"),
+    path(
+        "api/missed-clockin/send-reminders/",
+        views.send_missed_clockin_reminders,
+        name="send_missed_clockin_reminders",
+    ),
     path("org-chart/", views.org_chart, name="org_chart"),
     path("employee/org-chart/", views.employee_org_chart, name="employee_org_chart"),
     path("analytics/attendance/", views.attendance_analytics, name="attendance_analytics"),

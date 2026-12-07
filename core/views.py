@@ -254,6 +254,63 @@ def manager_dashboard(request):
     return render(request, "core/manager_dashboard.html", context)
 
 
+def _resolve_admin_company(request):
+    """Resolve the active company for an admin or spoofed superadmin."""
+    if hasattr(request.user, "company") and request.user.company:
+        return request.user.company
+    if request.user.role == User.Role.SUPERADMIN and "active_company_id" in request.session:
+        from companies.models import Company
+
+        try:
+            company = Company.objects.get(pk=request.session["active_company_id"])
+            request.user.company = company
+            return company
+        except Company.DoesNotExist:
+            return None
+    return None
+
+
+def _get_missed_clockin_employees(company, today, employees=None, today_attendance=None, location_id=None):
+    """Return active employees who should be working today but have not clocked in."""
+    from companies.models import Holiday
+
+    if employees is None:
+        employees = (
+            Employee.objects.filter(company=company, is_active=True, employment_status="ACTIVE")
+            .select_related("user", "location", "assigned_shift")
+            .order_by(Lower("user__first_name"), Lower("user__last_name"))
+        )
+        if location_id:
+            employees = employees.filter(location_id=location_id)
+
+    if today_attendance is None:
+        today_attendance = Attendance.objects.filter(employee__company=company, date=today)
+        if location_id:
+            today_attendance = today_attendance.filter(employee__location_id=location_id)
+
+    clocked_in_employee_ids = set(today_attendance.values_list("employee_id", flat=True))
+    missed_clockin_list = []
+
+    for emp in employees:
+        if emp.id in clocked_in_employee_ids:
+            continue
+        if emp.is_week_off(today):
+            continue
+        if LeaveRequest.objects.filter(
+            employee=emp, status="APPROVED", start_date__lte=today, end_date__gte=today
+        ).exists():
+            continue
+        if (
+            Holiday.objects.filter(company=company, date=today, is_active=True)
+            .filter(Q(location=emp.location) | Q(location__isnull=True))
+            .exists()
+        ):
+            continue
+        missed_clockin_list.append(emp)
+
+    return missed_clockin_list
+
+
 @login_required
 @admin_required
 def admin_dashboard(request):
@@ -359,42 +416,13 @@ def admin_dashboard(request):
 
     # --- Missed Clock-in Logic ---
     # Get employees who should be working today but haven't clocked in
-    missed_clockin_list = []
-
-    # Get all employee IDs who have attendance today
-    clocked_in_employee_ids = set(today_attendance.values_list("employee_id", flat=True))
-
-    # Filter employees who should be working today
-    for emp in employees:
-        # Skip if employee already has attendance record
-        if emp.id in clocked_in_employee_ids:
-            continue
-
-        # Check if today is a week off for this employee
-        if emp.is_week_off(today):
-            continue
-
-        # Check if employee is on approved leave today
-        is_on_leave = LeaveRequest.objects.filter(
-            employee=emp, status="APPROVED", start_date__lte=today, end_date__gte=today
-        ).exists()
-
-        if is_on_leave:
-            continue
-
-        # Check if today is a holiday for this employee's location
-        is_holiday = (
-            Holiday.objects.filter(company=company, date=today, is_active=True)
-            .filter(Q(location=emp.location) | Q(location__isnull=True))
-            .exists()
-        )
-
-        if is_holiday:
-            continue
-
-        # If we reach here, employee should be working but hasn't clocked in
-        missed_clockin_list.append(emp)
-
+    missed_clockin_list = _get_missed_clockin_employees(
+        company,
+        today,
+        employees=employees,
+        today_attendance=today_attendance,
+        location_id=location_id,
+    )
     missed_clockin = len(missed_clockin_list)
 
     # --- Department Performance Logic ---
@@ -807,15 +835,13 @@ def search_employees_api(request):
             return JsonResponse({"employees": [], "debug": "Query too short"})
 
         # Get company
-        company = request.user.company
-        logger.info(f"Searching in company: {company.name if company else 'None'}")
-
+        company = _resolve_admin_company(request)
         if not company:
             logger.error("User has no company assigned")
             return JsonResponse({"employees": [], "error": "No company assigned"})
 
         # Search employees by name (first name or last name) - Include ex-employees for payroll history
-        employees = (
+        employees = list(
             Employee.objects.filter(company=company)
             .filter(
                 Q(user__first_name__icontains=query)
@@ -825,7 +851,7 @@ def search_employees_api(request):
             .select_related("user", "location", "manager")[:15]
         )
 
-        logger.info(f"Found {employees.count()} employees matching query")
+        logger.info(f"Found {len(employees)} employees matching query")
 
         results = []
         for emp in employees:
@@ -5789,6 +5815,87 @@ def mark_all_notifications_read(request):
         return JsonResponse({"success": True, "unread_count": 0})
 
     return JsonResponse({"success": False, "error": "Invalid request method"}, status=400)
+
+
+@login_required
+@admin_required
+def send_missed_clockin_reminders(request):
+    """Send automated reminder emails to all employees who missed clock-in today."""
+    import json
+
+    from .email_utils import send_missed_clockin_reminders_bulk
+
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Only POST method allowed"}, status=405)
+
+    company = _resolve_admin_company(request)
+    if not company:
+        return JsonResponse({"status": "error", "message": "No company associated with user"}, status=400)
+
+    location_id = None
+    employee_id = None
+    if request.body:
+        try:
+            payload = json.loads(request.body.decode("utf-8"))
+            location_id = payload.get("location_id") or None
+            employee_id = payload.get("employee_id") or None
+        except (ValueError, UnicodeDecodeError):
+            location_id = None
+            employee_id = None
+    if not location_id:
+        location_id = request.POST.get("location_id") or None
+    if not employee_id:
+        employee_id = request.POST.get("employee_id") or None
+
+    today = timezone.localtime().date()
+    missed_employees = _get_missed_clockin_employees(company, today, location_id=location_id)
+
+    if employee_id is not None:
+        missed_employees = [emp for emp in missed_employees if str(emp.id) == str(employee_id)]
+        if not missed_employees:
+            return JsonResponse(
+                {
+                    "status": "error",
+                    "sent": 0,
+                    "skipped": 0,
+                    "failed": 0,
+                    "total": 0,
+                    "message": "Employee not found in today's missed clock-in list.",
+                },
+                status=404,
+            )
+
+    if not missed_employees:
+        return JsonResponse(
+            {
+                "status": "success",
+                "sent": 0,
+                "skipped": 0,
+                "failed": 0,
+                "total": 0,
+                "message": "No employees with missed clock-in found for today.",
+            }
+        )
+
+    summary = send_missed_clockin_reminders_bulk(missed_employees, target_date=today)
+    sent = summary["sent"]
+    skipped = summary["skipped"]
+    failed = summary["failed"]
+
+    parts = [f"Sent {sent} reminder email{'s' if sent != 1 else ''}"]
+    if skipped:
+        parts.append(f"{skipped} skipped (no email)")
+    if failed:
+        parts.append(f"{failed} failed")
+
+    return JsonResponse(
+        {
+            "status": "success" if sent > 0 or (skipped > 0 and failed == 0) else "error",
+            **summary,
+            "message": ", ".join(parts) + ".",
+        },
+        status=200 if sent > 0 or failed == 0 else 500,
+    )
 
 
 def get_notification_url(notification):

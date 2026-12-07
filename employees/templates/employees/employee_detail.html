@@ -857,6 +857,8 @@
                                     <tr>
                                         <th>Date</th>
                                         <th>Status</th>
+                                        <th>Clock In</th>
+                                        <th>Clock Out</th>
                                         <th>Logs</th>
                                         <th>Hours</th>
                                     </tr>
@@ -886,6 +888,22 @@
                                             {% endif %}
                                         </td>
                                         <td>
+                                            {% if att.local_clock_in %}
+                                            <span class="text-success fw-semibold">{{ att.local_clock_in|time:"h:i A" }}</span>
+                                            {% else %}
+                                            <span class="text-muted small">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if att.local_clock_out %}
+                                            <span class="text-danger fw-semibold">{{ att.local_clock_out|time:"h:i A" }}</span>
+                                            {% elif att.local_clock_in %}
+                                            <span class="badge bg-success-soft text-success" style="font-size: 0.72em;">Active</span>
+                                            {% else %}
+                                            <span class="text-muted small">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
                                             {% if att.id %}
                                             <a href="{% url 'attendance_map' att.id %}"
                                                 class="btn btn-sm btn-outline-primary">
@@ -905,7 +923,7 @@
                                     </tr>
                                     {% empty %}
                                     <tr>
-                                        <td colspan="5" class="text-center py-4 text-muted">No attendance records found
+                                        <td colspan="6" class="text-center py-4 text-muted">No attendance records found
                                             for this month.</td>
                                     </tr>
                                     {% endfor %}

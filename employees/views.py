@@ -1877,7 +1877,9 @@ def attendance_map(request, pk):
 @login_required
 def employee_detail(request, pk):
     try:
-        employee = Employee.objects.get(pk=pk)
+        employee = Employee.objects.select_related("user", "company", "location", "manager", "assigned_shift").get(
+            pk=pk
+        )
 
         # Permission Check (Company Admin or Manager of the employee)
         user = request.user
@@ -1945,10 +1947,13 @@ def employee_detail(request, pk):
         start_date = timezone.datetime(year, month, 1).date()
         end_date = timezone.datetime(year, month, num_days).date()
 
-        # Fetch Attendance for the period
-        attendance_records = {
-            att.date: att for att in Attendance.objects.filter(employee=employee, date__range=[start_date, end_date])
-        }
+        # Fetch Attendance for the period in a single query
+        attendance_list = list(
+            Attendance.objects.filter(employee=employee, date__range=[start_date, end_date])
+            .prefetch_related("sessions")
+            .order_by("-date")
+        )
+        attendance_records = {att.date: att for att in attendance_list}
 
         # Fetch Approved Leaves
         leaves = LeaveRequest.objects.filter(
@@ -2010,11 +2015,6 @@ def employee_detail(request, pk):
                 )
             curr_date -= timedelta(days=1)
 
-        # QuerySet for map logic and stats (original records)
-        attendance_qs = Attendance.objects.filter(employee=employee, date__range=[start_date, end_date]).order_by(
-            "-date"
-        )
-
         # Calculate Stats (using the full history)
         total_days = len(full_history)
         present = 0
@@ -2035,14 +2035,13 @@ def employee_detail(request, pk):
                 absent += 1
 
         # Location Data for Map (Today's path or last active day)
-        # We try to get today's attendance first
+        # Reuse already-fetched attendance_list (ordered by -date)
         map_date = today
-        map_attendance = attendance_qs.filter(date=today).first()
+        map_attendance = next((att for att in attendance_list if att.date == today), None)
 
         # If no attendance today, grab the last one with location data
         if not map_attendance or (not map_attendance.location_in and not map_attendance.location_out):
-            # Find last record with location
-            last_loc_att = attendance_qs.exclude(location_in__isnull=True).first()
+            last_loc_att = next((att for att in attendance_list if att.location_in is not None), None)
             if last_loc_att:
                 map_attendance = last_loc_att
                 map_date = last_loc_att.date

@@ -7,13 +7,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}HRMS{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'images/favicon_circle.png' %}">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <style>
+        /* Critical pre-paint defaults to prevent blue-link FOUC */
+        body { margin: 0; background-color: #f3f4f6; color: #1B1B1F; font-family: system-ui, -apple-system, sans-serif; }
+        a { color: inherit; text-decoration: none; }
+    </style>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
     <!-- Global Responsive CSS -->
     <link href="{% static 'css/global-responsive.css' %}" rel="stylesheet">
     <!-- Component Responsive CSS -->
@@ -1853,7 +1861,6 @@
         }
     </style>
     {% if user.role == 'EMPLOYEE' or user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %}
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         /* ═════════ GRAPHITE SIDEBAR & CLEAN HUMANIST SAAS THEME ═════════ */
         body.emp-editorial {
@@ -2304,7 +2311,10 @@
         }
         body.emp-editorial .content .keka-welcome-banner h1,
         body.emp-editorial .content .keka-welcome-banner h2,
-        body.emp-editorial .content .welcome-title-text {
+        body.emp-editorial .content .welcome-title-text,
+        body.emp-editorial .content .page-header-section h1,
+        body.emp-editorial .content .page-header-section .page-title-main,
+        body.emp-editorial .content .lr-page-header h1 {
             color: #FFFFFF !important;
         }
         body.emp-editorial .content .card,
@@ -2399,6 +2409,9 @@
             border-radius: 16px !important;
             color: #FFFFFF !important;
         }
+        body.emp-editorial .page-header {
+            padding: 20px 24px !important;
+        }
         body.emp-editorial .kp-hero h1,
         body.emp-editorial .kp-hero h2,
         body.emp-editorial .kp-hero .kp-name,
@@ -2407,9 +2420,11 @@
         body.emp-editorial .keka-header-banner .keka-header-title,
         body.emp-editorial .page-header h1,
         body.emp-editorial .page-header h2,
-        body.emp-editorial .page-header h3 {
+        body.emp-editorial .page-header h3,
+        body.emp-editorial .page-header h4,
+        body.emp-editorial .page-header .page-title {
             font-family: var(--ep-serif) !important;
-            font-weight: 400 !important;
+            font-weight: 500 !important;
             color: #FFFFFF !important;
         }
         body.emp-editorial .keka-header-banner .keka-header-desc,
@@ -3210,7 +3225,7 @@
     {% endif %}
 
     <!-- Celebration Animations -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
     {% if celebration_type %}
     <!-- Celebration Modal — shown only ONCE per day via localStorage -->
     <div class="modal" id="celebrationModal" tabindex="-1"
@@ -4048,7 +4063,23 @@
          OS notification + in-page popup.
     ═══════════════════════════════════════════════════════════════ -->
     {% if user.is_authenticated %}
-    <script src="{% static 'js/clockout_reminder.js' %}?v=2"></script>
+    <script src="{% static 'js/clockout_reminder.js' %}?v=2" defer></script>
+    <script>
+        // Lightweight hover-prefetch for sidebar links to make navigation feel instant
+        (function () {
+            const prefetched = new Set();
+            document.addEventListener('pointerenter', function (e) {
+                const link = e.target && e.target.closest ? e.target.closest('.sidebar a[href^="/"]') : null;
+                if (!link || prefetched.has(link.href)) return;
+                if (link.getAttribute('href') === '#' || link.href.includes('logout')) return;
+                prefetched.add(link.href);
+                const hint = document.createElement('link');
+                hint.rel = 'prefetch';
+                hint.href = link.href;
+                document.head.appendChild(hint);
+            }, true);
+        })();
+    </script>
     <script>
         // Listen for SW → page messages (e.g. user clicked OS notification "Go to HRMS")
         if ('serviceWorker' in navigator) {
