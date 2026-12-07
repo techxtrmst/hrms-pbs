@@ -11,27 +11,36 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Global Responsive CSS -->
     <link href="{% static 'css/global-responsive.css' %}" rel="stylesheet">
     <!-- Component Responsive CSS -->
     <link href="{% static 'css/responsive.css' %}" rel="stylesheet">
     <style>
         :root {
-            --sidebar-width: 280px;
-            --primary-color: #5b47fb;
-            /* Keka Premium Purple */
-            --primary-hover: #4b34eb;
-            /* Indigo 600 */
-            --sidebar-bg-start: #0f1624;
-            /* Deep Dark Navy */
-            --sidebar-bg-end: #172033;
-            /* Slate 800 */
-            --text-color: #8c9bb3;
-            /* Sleek Text */
-            --text-hover: #ffffff;
-            /* White on hover */
-            --active-bg: rgba(91, 71, 251, 0.16);
-            --active-border: #5b47fb;
+            --sidebar-width: 288px;
+            --primary-color: #5B8CFF;
+            --primary-hover: #3C5BFF;
+            --side: #0B101C;
+            --tx: #C9D1E3;
+            --mu: #7C879E;
+            --wh: #F4F7FF;
+            --line: rgba(255, 255, 255, .07);
+            --line2: rgba(255, 255, 255, .14);
+            --blue: #5B8CFF;
+            --orange: #FF7A00;
+            --red: #FF6B5E;
+            --green: #34D399;
+            --ease: cubic-bezier(.7, 0, .2, 1);
+            --spring: cubic-bezier(.34, 1.35, .5, 1);
+        }
+
+        @media (min-width: 901px) {
+            body.sb-rail {
+                --sidebar-width: 76px;
+            }
         }
 
         body {
@@ -67,131 +76,200 @@
             -webkit-touch-callout: none !important;
         }
 
-        /* Premium Sidebar */
+        /* Premium PetaBytz Sidebar */
         .sidebar {
             height: 100vh;
             width: var(--sidebar-width);
             position: fixed;
             top: 0;
             left: 0;
-            background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+            background:
+                radial-gradient(260px circle at 95% 4%, rgba(255, 122, 0, 0.22), transparent 65%),
+                radial-gradient(240px circle at 15% 98%, rgba(255, 122, 0, 0.16), transparent 65%),
+                linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
             color: var(--text-color);
             z-index: 1000;
             display: flex;
             flex-direction: column;
-            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
             transition: all 0.3s ease;
             overflow-y: auto;
-            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 24px;
         }
 
         /* Brand Section */
         .brand-section {
-            padding: 24px 28px;
+            padding: 20px 18px 16px;
             display: flex;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 10px;
-            background: rgba(15, 23, 42, 0.3);
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 12px;
+            background: transparent;
             position: relative;
         }
 
         .brand-section img {
-            height: 42px;
+            height: 36px;
             width: auto;
             max-width: 100%;
-            border-radius: 4px;
+            border-radius: 8px;
             transition: all 0.3s ease;
             object-fit: contain;
         }
 
-        .brand-section h3 {
-            color: #fff;
-            font-size: 1.35rem;
-            font-weight: 800;
-            margin: 0;
-            letter-spacing: -0.5px;
-            background: linear-gradient(to right, #fff, #94a3b8);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .brand-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 122, 0, 0.16);
+            border: 1px solid rgba(255, 122, 0, 0.35);
+            color: #FF8C24;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
         }
 
-        .brand-icon {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            margin-right: 12px;
+        /* Sidebar Menu Search (Ctrl + K) */
+        .sidebar-menu-search {
+            position: relative;
+            margin: 0 14px 12px;
+        }
+
+        .sidebar-menu-search input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            padding: 8px 54px 8px 34px;
+            color: #FFFFFF;
+            font-size: 0.84rem;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sidebar-menu-search input::placeholder {
+            color: #9CA3AF;
+        }
+
+        .sidebar-menu-search input:focus {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 122, 0, 0.55);
+            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.14);
+        }
+
+        .sidebar-menu-search .menu-search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+            font-size: 0.82rem;
+            pointer-events: none;
+        }
+
+        .sidebar-menu-search .menu-kbd-hint {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #9CA3AF;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 2px 6px;
+            pointer-events: none;
         }
 
         /* Navigation Links */
         .sidebar-section-title {
-            font-size: 0.70rem;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #64748b;
-            /* Slate 500 */
-            padding: 12px 28px 4px;
+            letter-spacing: 1.2px;
+            color: #9CA3AF;
+            padding: 10px 16px 4px;
             font-weight: 700;
         }
 
         .sidebar a {
-            padding: 10px 28px;
+            padding: 9px 14px;
             text-decoration: none;
-            font-size: 0.95rem;
+            font-size: 0.90rem;
             color: var(--text-color);
             display: flex;
             align-items: center;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            border-left: 3px solid transparent;
+            border-left: none;
+            border-radius: 10px;
             position: relative;
-            margin: 0;
+            margin: 2px 12px;
         }
 
         .sidebar a:hover {
             color: var(--text-hover);
-            background-color: rgba(255, 255, 255, 0.03);
-            padding-left: 32px;
-            /* Slide effect */
+            background-color: rgba(255, 122, 0, 0.09);
+            transform: translateX(3px);
         }
 
         .sidebar a.active {
-            color: #fff;
+            color: #FFFFFF;
             background: var(--active-bg);
-            border-left: 4px solid var(--active-border);
+            border-left: none;
             font-weight: 600;
+            box-shadow: 0 6px 18px rgba(255, 122, 0, 0.30);
         }
 
         .sidebar a i {
-            width: 24px;
-            font-size: 1.1em;
-            margin-right: 12px;
-            opacity: 0.7;
-            transition: transform 0.2s ease;
+            width: 22px;
+            font-size: 1em;
+            margin-right: 11px;
+            opacity: 0.8;
+            transition: transform 0.2s ease, color 0.2s ease;
         }
 
         .sidebar a:hover i {
-            transform: scale(1.1);
+            transform: scale(1.08);
             opacity: 1;
             color: var(--primary-color);
         }
 
         .sidebar a.active i {
-            color: var(--primary-color);
+            color: #FFFFFF;
             opacity: 1;
         }
 
-        /* Dropdown/Collapse Styling */
+        /* Dropdown/Collapse Section Headers (Rounded Dark Cards) */
         .sidebar-dropdown-toggle {
             cursor: pointer;
-            padding: 4px 28px 4px 0;
-            /* Align with title padding */
+            padding: 9px 14px !important;
             text-decoration: none !important;
-            transition: all 0.2s;
-            margin: 1px 0;
+            transition: all 0.2s ease;
+            margin: 10px 12px 4px !important;
+            border-radius: 10px !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            border: 1px solid rgba(255, 255, 255, 0.07) !important;
+        }
+
+        .sidebar-dropdown-toggle:hover {
+            background: rgba(255, 122, 0, 0.08) !important;
+            border-color: rgba(255, 122, 0, 0.24) !important;
+            transform: none !important;
+        }
+
+        .sidebar-dropdown-toggle .sidebar-section-title {
+            padding: 0 !important;
+            color: #D1D5DB;
+            letter-spacing: 1px;
         }
 
         .sidebar-dropdown-toggle:hover .sidebar-section-title {
-            color: #94a3b8;
+            color: #FFFFFF;
         }
 
         .sidebar-dropdown-toggle[aria-expanded="true"] .fa-chevron-down {
@@ -200,8 +278,10 @@
 
         .sidebar-dropdown-toggle .fa-chevron-down {
             transition: transform 0.3s ease;
-            margin-right: 28px;
-            /* Align icon right */
+            margin-right: 0 !important;
+            width: auto !important;
+            font-size: 0.78rem !important;
+            color: #9CA3AF;
         }
 
         /* Ensure collapsed sections take no space */
@@ -240,30 +320,20 @@
         }
 
         .sub-menu {
-            background: rgba(0, 0, 0, 0.1);
-            margin: 0;
+            background: transparent;
+            margin: 2px 0 4px;
             padding: 0;
         }
 
         .sub-menu a {
-            padding-left: 42px;
-            /* Indent sub items */
-            font-size: 0.90rem;
+            padding: 8px 14px 8px 28px;
+            font-size: 0.87rem;
             border-left: none;
-            /* No active border for sub items, or thinner */
-            margin: 1px 0;
+            margin: 2px 12px;
         }
 
         .sub-menu a::before {
-            content: '';
-            position: absolute;
-            left: 28px;
-            top: 50%;
-            width: 4px;
-            height: 4px;
-            background: #475569;
-            border-radius: 50%;
-            transform: translateY(-50%);
+            display: none;
         }
 
         .sub-menu a:hover::before,
@@ -347,6 +417,226 @@
 
         .sidebar::-webkit-scrollbar-thumb:hover {
             background: #475569;
+        }
+
+        /* ---------- New Animated Sidebar Shell ---------- */
+        .sb *, .sb *::before, .sb *::after { box-sizing: border-box; }
+        .sb [hidden] { display: none !important; }
+        .sb button { font: inherit; color: inherit; }
+        .ic { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+        .sb {
+            --w: 288px;
+            width: var(--w);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transition: width .5s var(--ease);
+            z-index: 1000;
+            font-family: 'Instrument Sans', system-ui, sans-serif;
+            color: var(--tx);
+        }
+        .sb .in {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: radial-gradient(120% 40% at 0% 0%, rgba(91, 140, 255, .14), transparent 70%), var(--side);
+            border-right: 1px solid var(--line);
+        }
+        .sb .in::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .35s;
+            background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 30%), rgba(91, 140, 255, .12), transparent 70%);
+        }
+        .sb:hover .in::before { opacity: 1; }
+        .sb .in > * { position: relative; }
+
+        .sb .edge {
+            position: absolute;
+            right: -14px;
+            top: 30px;
+            z-index: 5;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: var(--side);
+            border: 1px solid var(--line2);
+            color: var(--mu);
+            display: grid;
+            place-items: center;
+            transition: color .2s, border-color .2s, transform .5s var(--ease);
+        }
+        .sb .edge:hover { color: var(--wh); border-color: var(--blue); }
+        .sb .edge .ic { width: 14px; height: 14px; }
+
+        .sb .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px 10px; height: 64px; }
+        .sb .mark {
+            height: 36px; flex: none; display: flex; align-items: center; justify-content: center;
+            font: 700 1.15rem 'Bricolage Grotesque', sans-serif; color: #fff;
+            background: transparent; box-shadow: none; border-radius: 6px;
+        }
+        .sb .mark-letter {
+            width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+            background: linear-gradient(140deg, #6FA0FF, #3C5BFF);
+            box-shadow: 0 6px 18px -6px rgba(60, 91, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
+        }
+        .sb .mark img { height: 34px; width: auto; max-width: 110px; object-fit: contain; border-radius: 6px; display: block; }
+        .sb .brand { font: 700 1.2rem 'Bricolage Grotesque', sans-serif; color: var(--wh); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sb .search {
+            margin: 2px 16px 8px; height: 40px; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 0 12px; cursor: text;
+            background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s, background .25s; color: var(--mu);
+        }
+        .sb .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--blue), 0 0 0 4px rgba(91, 140, 255, .14); background: rgba(91, 140, 255, .06); color: var(--blue); }
+        .sb .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--wh); font: inherit; font-size: .92rem; }
+        .sb .search input::placeholder { color: var(--mu); }
+        .sb .kbd { font-size: .7rem; color: var(--mu); border: 1px solid var(--line2); border-radius: 6px; padding: .1rem .4rem; white-space: nowrap; }
+
+        .sb .nav, .sb .res { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 14px; scrollbar-width: thin; scrollbar-color: rgba(91, 140, 255, .4) transparent; }
+        .sb .nav::-webkit-scrollbar, .sb .res::-webkit-scrollbar { width: 5px; }
+        .sb .nav::-webkit-scrollbar-track, .sb .res::-webkit-scrollbar-track { background: transparent; }
+        .sb .nav::-webkit-scrollbar-thumb, .sb .res::-webkit-scrollbar-thumb { background: rgba(91, 140, 255, .35); border-radius: 999px; }
+        .sb .nav::-webkit-scrollbar-thumb:hover, .sb .res::-webkit-scrollbar-thumb:hover { background: rgba(91, 140, 255, .65); }
+        .sb .nav { position: relative; display: block; }
+
+        /* Sidebar Scroll Buttons */
+        .sb .nav-scroll-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 4px 14px 6px;
+        }
+        .sb .nav-scroll-btn {
+            flex: 1;
+            height: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--line2);
+            background: rgba(255, 255, 255, .04);
+            color: var(--mu);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: .72rem;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .sb .nav-scroll-btn:hover:not(:disabled) {
+            background: rgba(91, 140, 255, .15);
+            border-color: rgba(91, 140, 255, .45);
+            color: var(--wh);
+        }
+        .sb .nav-scroll-btn:disabled {
+            opacity: .28;
+            cursor: default;
+        }
+        .sb.rail .nav-scroll-bar { display: none !important; }
+
+        .sb .pill {
+            position: absolute; top: 0; left: 0; z-index: 0; border-radius: 12px; pointer-events: none; opacity: 0;
+            background: linear-gradient(90deg, rgba(91, 140, 255, .24), rgba(91, 140, 255, .05));
+            box-shadow: inset 0 0 0 1px rgba(91, 140, 255, .3);
+            transition: transform .55s var(--spring), height .3s, width .3s, left .3s, opacity .25s;
+        }
+        .sb .pill.snap { transition: opacity .25s; }
+        .sb .pill::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--blue); box-shadow: 0 0 12px var(--blue); }
+
+        .sb .link, .sb .gh {
+            position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; width: 100%; height: 40px; padding: 0 13px; border-radius: 12px;
+            color: var(--tx); text-decoration: none; background: none; border: 0; cursor: pointer; font-size: .92rem; font-weight: 500; text-align: left;
+            transition: color .2s;
+        }
+        .sb .link:hover, .sb .gh:hover { color: var(--wh); }
+        .sb .link .ic, .sb .gh .ic { color: var(--mu); transition: color .25s, transform .4s var(--spring); }
+        .sb .link:hover .ic, .sb .gh:hover .ic { transform: translateX(2px) scale(1.08); color: var(--tx); }
+        .sb .link[aria-current] { color: var(--wh); }
+        .sb .link[aria-current] > .ic, .sb .grp.has-active > .gh > .ic { color: var(--blue); }
+        .sb .link:focus-visible, .sb .gh:focus-visible, .sb .act:focus-visible, .sb .edge:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .sb .t, .sb .gl { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sb .chev { width: 16px; height: 16px; transition: transform .4s var(--spring); }
+        .sb .grp.open > .gh .chev { transform: rotate(180deg); }
+        .sb .grp.open > .gh { color: var(--wh); }
+        .sb .nav-count {
+            background: #4f46e5; color: #fff; min-width: 22px; height: 22px; border-radius: 6px;
+            font-weight: 600; font-size: .72rem; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+        }
+
+        .sb .gb { display: none; }
+        .sb .grp.open .gb { display: block; }
+        .sb .gi { position: relative; padding-left: 33px; }
+        .sb .gi::before { content: ''; position: absolute; left: 26px; top: 0; bottom: 22px; width: 1px; background: var(--line2); }
+        .sb .sub { height: 38px; font-size: .9rem; color: var(--mu); padding-left: 14px; }
+        .sb .sub::before { content: ''; position: absolute; left: -8px; top: 50%; width: 9px; height: 1px; background: var(--line2); }
+        .sb .sub[aria-current]::before { background: var(--blue); width: 11px; left: -9px; }
+
+        .sb .res { display: flex; flex-direction: column; gap: 4px; }
+        .sb .r { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 13px; border-radius: 12px; border: 0; background: none; cursor: pointer; color: var(--tx); }
+        .sb .r small { color: var(--mu); font-size: .78rem; }
+        .sb .r.on, .sb .r:hover { background: rgba(91, 140, 255, .12); box-shadow: inset 0 0 0 1px rgba(91, 140, 255, .28); }
+        .sb .r mark { background: none; color: var(--blue); font-weight: 600; padding: 0; }
+        .sb .none { padding: 14px; color: var(--mu); font-size: .9rem; line-height: 1.5; }
+
+        .sb .foot { padding: 12px 14px 16px; border-top: 1px solid var(--line); }
+        .sb .pf { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px var(--line); }
+        .sb .av { position: relative; flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: #fff; background: linear-gradient(135deg, #8B6CFF, #4F8BFF); }
+        .sb .av img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .sb .av::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); border: 2px solid var(--side); animation: sbPing 2.4s ease-out infinite; }
+        @keyframes sbPing { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 80%, 100% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); } }
+        .sb .who { min-width: 0; display: flex; flex-direction: column; }
+        .sb .who b { color: var(--wh); font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb .who small { color: var(--mu); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb .acts { display: flex; gap: 8px; margin-top: 10px; }
+        .sb .act {
+            flex: 1; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+            font-size: .86rem; font-weight: 500; text-decoration: none;
+            background: rgba(255, 255, 255, .04); border: 1px solid var(--line); color: var(--tx); position: relative; overflow: hidden; transition: background .2s, color .2s;
+        }
+        .sb .act:hover { background: rgba(255, 255, 255, .08); color: var(--wh); }
+        .sb .out { color: #FF9188; border-color: rgba(255, 107, 94, .3); background: rgba(255, 107, 94, .06); user-select: none; touch-action: none; }
+        .sb .out:hover { background: rgba(255, 107, 94, .1); color: #FFB0A8; }
+        .sb .out::before { content: ''; position: absolute; inset: 0; background: rgba(255, 107, 94, .35); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+        .sb .out > * { position: relative; }
+
+        #tip {
+            position: fixed; z-index: 1200; translate: 0 -50%; padding: .35rem .65rem; border-radius: 8px; font-size: .82rem;
+            color: var(--wh); background: #161D2E; border: 1px solid var(--line2); pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap;
+        }
+        #tip.show { opacity: 1; }
+        .sb .fade, .sb .fade:not(.show) { opacity: 1; transition: opacity .25s, max-width .5s var(--ease); }
+
+        @media (min-width: 901px) {
+            .sb.rail { --w: 76px; }
+            .sb.rail .edge { transform: rotate(180deg); }
+            .sb.rail .fade, .sb.rail .fade:not(.show) { display: none !important; }
+            .sb.rail .top { padding: 18px 14px 14px; justify-content: center; }
+            .sb.rail .mark img { max-width: 38px; height: 32px; }
+            .sb.rail .search { margin-inline: 16px; justify-content: center; padding: 0; gap: 0; cursor: pointer; }
+            .sb.rail .search input { display: none; }
+            .sb.rail .link, .sb.rail .gh { justify-content: center; padding: 0; gap: 0; }
+            .sb.rail .gb, .sb.rail .grp.open .gb { display: none !important; }
+            .sb.rail .foot { padding-inline: 12px; }
+            .sb.rail .pf { padding: 8px; justify-content: center; gap: 0; }
+            .sb.rail .acts { flex-direction: column; }
+            .sb.rail .act { flex: none; width: 100%; height: 42px; gap: 0; }
+        }
+
+        .scrim { display: none; }
+        @media (max-width: 900px) {
+            .sb { position: fixed; left: 0; top: 0; transform: translateX(-102%); transition: transform .5s var(--ease); }
+            .sb.m-open { transform: none; }
+            .sb .edge { display: none; }
+            .scrim.show { display: block; position: fixed; inset: 0; z-index: 999; background: rgba(3, 5, 10, .6); }
+            .topbar, .content { margin-left: 0 !important; width: 100% !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sb *, .sb *::before, .sb *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
         }
 
         /* Main Content Adjustment */
@@ -1562,367 +1852,810 @@
             opacity: 1;
         }
     </style>
+    {% if user.role == 'EMPLOYEE' or user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %}
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═════════ EMPLOYEE PORTAL EDITORIAL PAPER & COBALT THEME ═════════ */
+        body.emp-editorial {
+            --ep-paper: #F5F2EB;
+            --ep-paper-2: #ECE7DC;
+            --ep-bg: #FBFAF7;
+            --ep-card: #FFFFFF;
+            --ep-ink: #16203A;
+            --ep-ink-2: #2A3554;
+            --ep-soft: #5B6274;
+            --ep-faint: #8C8F99;
+            --ep-rule: #DDD6C7;
+            --ep-rule-2: #ECE8DF;
+            --ep-cobalt: #2443D6;
+            --ep-cobalt-t: #E4E8FB;
+            --ep-green: #1F7A4D;
+            --ep-green-t: #E6F3EC;
+            --ep-amber: #B4620E;
+            --ep-amber-t: #FBF0E3;
+            --ep-red: #B5321F;
+            --ep-red-t: #F8E4DF;
+            --ep-serif: "Newsreader", Georgia, serif;
+            --ep-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+            --ep-mono: "IBM Plex Mono", ui-monospace, monospace;
+            --sidebar-width: 264px;
+            background-color: var(--ep-bg) !important;
+            color: var(--ep-ink) !important;
+            font-family: var(--ep-sans) !important;
+        }
+        @media (min-width: 901px) {
+            body.emp-editorial.sb-rail { --sidebar-width: 76px; }
+        }
+
+        /* Editorial Sidebar */
+        body.emp-editorial .sb {
+            --w: 264px;
+            font-family: var(--ep-sans) !important;
+            color: var(--ep-ink) !important;
+        }
+        @media (min-width: 901px) {
+            body.emp-editorial .sb.rail {
+                --w: 76px;
+            }
+            body.emp-editorial .sb.rail .top {
+                padding: 18px 14px 14px !important;
+                justify-content: center;
+            }
+            body.emp-editorial .sb.rail .search {
+                margin: 0 16px 8px !important;
+                padding: 0 !important;
+            }
+        }
+        body.emp-editorial .sb .in {
+            background: var(--ep-paper) !important;
+            border-right: 1px solid var(--ep-rule) !important;
+            box-shadow: none !important;
+        }
+        body.emp-editorial .sb .in::before { display: none !important; }
+        body.emp-editorial .sb .edge {
+            background: var(--ep-card) !important;
+            border: 1px solid var(--ep-rule) !important;
+            color: var(--ep-soft) !important;
+        }
+        body.emp-editorial .sb .edge:hover {
+            background: var(--ep-paper-2) !important;
+            color: var(--ep-ink) !important;
+            border-color: var(--ep-rule) !important;
+        }
+        body.emp-editorial .sb .top {
+            padding: 20px 18px 14px;
+            height: auto;
+        }
+        body.emp-editorial .sb .brand {
+            font-family: var(--ep-serif) !important;
+            font-weight: 500 !important;
+            font-size: 20px !important;
+            color: var(--ep-ink) !important;
+            line-height: 1.1;
+        }
+        body.emp-editorial .sb .brand-sub {
+            display: block;
+            font-family: var(--ep-mono);
+            font-size: 10px;
+            color: var(--ep-soft);
+            letter-spacing: .06em;
+            margin-top: 2px;
+        }
+        body.emp-editorial .sb .search {
+            background: transparent !important;
+            box-shadow: none !important;
+            border-bottom: 1px solid var(--ep-rule) !important;
+            border-radius: 0 !important;
+            margin: 0 16px 8px !important;
+            padding: 6px 4px !important;
+            height: 36px !important;
+            color: var(--ep-soft) !important;
+        }
+        body.emp-editorial .sb .search:focus-within {
+            border-bottom-color: var(--ep-cobalt) !important;
+            color: var(--ep-cobalt) !important;
+        }
+        body.emp-editorial .sb .search input {
+            color: var(--ep-ink) !important;
+            font-size: 13.5px !important;
+        }
+        body.emp-editorial .sb .search input::placeholder { color: var(--ep-soft) !important; }
+        body.emp-editorial .sb .kbd {
+            font-family: var(--ep-mono) !important;
+            font-size: 10px !important;
+            border: 1px solid var(--ep-rule) !important;
+            border-bottom-width: 2px !important;
+            border-radius: 4px !important;
+            padding: 1px 5px !important;
+            background: var(--ep-bg) !important;
+            color: var(--ep-soft) !important;
+        }
+        body.emp-editorial .emp-glabel {
+            font-family: var(--ep-mono);
+            font-size: 10px;
+            letter-spacing: .12em;
+            color: #8A8676;
+            text-transform: uppercase;
+            padding: 12px 10px 4px;
+            white-space: nowrap;
+        }
+        body.emp-editorial .emp-glabel span {
+            color: var(--ep-cobalt);
+            margin-right: 6px;
+        }
+        body.emp-editorial .sb.rail .emp-glabel { display: none !important; }
+        body.emp-editorial .sb .nav { padding: 4px 12px 12px !important; }
+        body.emp-editorial .sb .link {
+            color: #353B4D !important;
+            border-radius: 7px !important;
+            padding: 8px 10px !important;
+            margin: 1px 0 !important;
+            font-size: 14px !important;
+            height: 36px !important;
+        }
+        body.emp-editorial .sb .link:hover {
+            color: var(--ep-ink) !important;
+            background: var(--ep-paper-2) !important;
+        }
+        body.emp-editorial .sb .link[aria-current="page"] {
+            color: var(--ep-ink) !important;
+            font-weight: 500 !important;
+            background: var(--ep-card) !important;
+            box-shadow: 0 0 0 1px var(--ep-rule) inset, 0 1px 0 var(--ep-rule) !important;
+        }
+        body.emp-editorial .sb .link[aria-current="page"] .ic {
+            color: var(--ep-cobalt) !important;
+        }
+        body.emp-editorial .sb .gh {
+            color: #353B4D !important;
+            border-radius: 7px !important;
+            padding: 8px 10px !important;
+            margin: 1px 0 !important;
+            font-size: 14px !important;
+            height: 36px !important;
+        }
+        body.emp-editorial .sb .gh:hover {
+            color: var(--ep-ink) !important;
+            background: var(--ep-paper-2) !important;
+        }
+        body.emp-editorial .sb .grp.open .gh,
+        body.emp-editorial .sb .grp.has-active .gh {
+            color: var(--ep-ink) !important;
+            font-weight: 500 !important;
+        }
+        body.emp-editorial .sb .grp.has-active .gh .ic {
+            color: var(--ep-cobalt) !important;
+        }
+        body.emp-editorial .sb .gi {
+            border-left: 1px solid var(--ep-rule) !important;
+            margin-left: 19px !important;
+            padding-left: 10px !important;
+        }
+        body.emp-editorial .sb .link.sub {
+            height: 32px !important;
+            font-size: 13.5px !important;
+            color: var(--ep-soft) !important;
+        }
+        body.emp-editorial .sb .link.sub:hover,
+        body.emp-editorial .sb .link.sub[aria-current="page"] {
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .sb .nav-count {
+            background: var(--ep-cobalt-t) !important;
+            color: var(--ep-cobalt) !important;
+            font-family: var(--ep-mono) !important;
+            font-size: 10px !important;
+        }
+        body.emp-editorial .topbar #employeeSearchInput {
+            background: var(--ep-card) !important;
+            border: 1px solid #E3DFD5 !important;
+            border-radius: 8px !important;
+            color: var(--ep-ink) !important;
+            font-size: 13.5px !important;
+        }
+        body.emp-editorial .topbar #employeeSearchInput:focus {
+            border-color: var(--ep-cobalt) !important;
+            box-shadow: 0 0 0 3px rgba(36, 67, 214, .12) !important;
+        }
+        body.emp-editorial .sb .pill {
+            background: var(--ep-card) !important;
+            border-radius: 7px !important;
+            box-shadow: 0 0 0 1px var(--ep-rule) inset, 0 1px 0 var(--ep-rule) !important;
+        }
+        body.emp-editorial .sb .pill::before {
+            content: "";
+            position: absolute;
+            left: -12px;
+            top: 8px;
+            bottom: 8px;
+            width: 4px;
+            border-radius: 0 3px 3px 0;
+            background: var(--ep-cobalt);
+        }
+        body.emp-editorial .sb .nav-scroll-bar { display: none !important; }
+        body.emp-editorial .sb .foot {
+            border-top: 1px solid var(--ep-rule) !important;
+            padding: 14px 16px 18px !important;
+            background: transparent !important;
+        }
+        body.emp-editorial .sb .pf {
+            background: var(--ep-card) !important;
+            border: 1px solid var(--ep-rule) !important;
+            box-shadow: none !important;
+            border-radius: 10px !important;
+            padding: 11px 12px !important;
+            position: relative;
+        }
+        body.emp-editorial .sb .pf::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 30px;
+            height: 7px;
+            margin-left: -15px;
+            border-radius: 4px;
+            background: var(--ep-paper);
+            border: 1px solid var(--ep-rule);
+        }
+        body.emp-editorial .sb .av {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 50% !important;
+            background: var(--ep-cobalt-t) !important;
+            color: var(--ep-cobalt) !important;
+            font-family: var(--ep-serif) !important;
+            font-weight: 500 !important;
+        }
+        body.emp-editorial .sb .av img { border-radius: 50% !important; }
+        body.emp-editorial .sb .av::after {
+            background: var(--ep-green) !important;
+            border-color: var(--ep-card) !important;
+            width: 10px !important;
+            height: 10px !important;
+            right: -1px !important;
+            bottom: -1px !important;
+        }
+        body.emp-editorial .sb .who b {
+            color: var(--ep-ink) !important;
+            font-weight: 500 !important;
+            font-size: 13.5px !important;
+        }
+        body.emp-editorial .sb .who small {
+            color: var(--ep-soft) !important;
+            font-family: var(--ep-mono) !important;
+            font-size: 10.5px !important;
+        }
+        body.emp-editorial .sb .act {
+            height: 34px !important;
+            border-radius: 7px !important;
+            font-size: 12.5px !important;
+            background: transparent !important;
+            border: 1px solid var(--ep-rule) !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .sb .act:hover {
+            background: var(--ep-paper-2) !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .sb .out {
+            color: var(--ep-red) !important;
+            border-color: var(--ep-rule) !important;
+            background: transparent !important;
+        }
+        body.emp-editorial .sb .out:hover {
+            background: var(--ep-red-t) !important;
+            color: var(--ep-red) !important;
+        }
+        body.emp-editorial #tip {
+            background: var(--ep-ink) !important;
+            color: #fff !important;
+            border-color: var(--ep-ink-2) !important;
+        }
+
+        /* Editorial Frosted Topbar */
+        body.emp-editorial .topbar {
+            background: rgba(251, 250, 247, .88) !important;
+            backdrop-filter: blur(8px) !important;
+            border-bottom: 1px solid #EEEBE4 !important;
+            box-shadow: none !important;
+            padding: 12px 32px !important;
+        }
+        body.emp-editorial .topbar h4 {
+            font-family: var(--ep-serif) !important;
+            font-weight: 500 !important;
+            font-size: 20px !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .topbar .btn-light,
+        body.emp-editorial #notificationBtn,
+        body.emp-editorial #notificationBell,
+        #notificationBell {
+            width: 38px !important;
+            height: 38px !important;
+            padding: 0 !important;
+            display: inline-grid !important;
+            place-items: center !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E3DFD5 !important;
+            border-radius: 8px !important;
+            color: #16203A !important;
+            text-decoration: none !important;
+            transition: background .2s ease, border-color .2s ease;
+        }
+        #notificationBell:hover {
+            background: #F5F2EB !important;
+            border-color: #DDD6C7 !important;
+        }
+        #notificationBell i {
+            font-size: 16px !important;
+            color: #16203A !important;
+        }
+        #notificationBadge {
+            top: -6px !important;
+            right: -6px !important;
+            left: auto !important;
+            transform: none !important;
+            font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+            font-size: 10px !important;
+            font-weight: 500 !important;
+            background: #16203A !important;
+            color: #FFFFFF !important;
+            border-radius: 10px !important;
+            padding: 2px 6px !important;
+            line-height: 1.2 !important;
+            border: 1.5px solid #FBFAF7;
+        }
+        body.emp-editorial .notification-dropdown {
+            border: 1px solid #DDD6C7 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 18px 40px -12px rgba(22, 32, 58, .18) !important;
+            background: #FFFFFF !important;
+        }
+        body.emp-editorial #userInfoSection {
+            margin-right: 4px !important;
+            line-height: 1.2;
+        }
+        body.emp-editorial #userInfoSection > div:first-child {
+            font-weight: 500 !important;
+            font-size: 13.5px !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial #userInfoSection > div:nth-child(2) {
+            font-family: var(--ep-mono) !important;
+            font-size: 10.5px !important;
+            color: var(--ep-soft) !important;
+        }
+        body.emp-editorial #dropdownUser1 img {
+            width: 36px !important;
+            height: 36px !important;
+            border: 1px solid #DDD6C7 !important;
+            box-shadow: none !important;
+        }
+        body.emp-editorial .topbar .dropdown-menu {
+            border: 1px solid #DDD6C7 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 16px 36px -12px rgba(22, 32, 58, .18) !important;
+        }
+
+        /* Global Editorial Content Styles for EVERY Sidebar Page */
+        body.emp-editorial .content {
+            background-color: var(--ep-bg) !important;
+            padding: 28px 36px 64px !important;
+            color: var(--ep-ink);
+        }
+        @media (max-width: 860px) {
+            body.emp-editorial .content { padding: 20px 16px 48px !important; }
+        }
+        body.emp-editorial .content h1,
+        body.emp-editorial .content h2,
+        body.emp-editorial .content h3,
+        body.emp-editorial .content .page-title,
+        body.emp-editorial .content .card-title {
+            font-family: var(--ep-serif);
+            font-weight: 500;
+            color: var(--ep-ink);
+            letter-spacing: -.015em;
+        }
+        body.emp-editorial .content .card,
+        body.emp-editorial .content .modal-content {
+            background: var(--ep-card) !important;
+            border: 1px solid var(--ep-rule-2) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 2px rgba(22, 32, 58, .03) !important;
+        }
+        body.emp-editorial .content .card-header {
+            background: transparent !important;
+            border-bottom: 1px solid var(--ep-rule) !important;
+            padding: 16px 20px !important;
+        }
+        body.emp-editorial .content .table {
+            color: var(--ep-ink);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--ep-rule-2);
+        }
+        body.emp-editorial .content .table thead th {
+            font-family: var(--ep-mono);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--ep-soft);
+            font-weight: 500;
+            border-bottom: 1px solid var(--ep-ink) !important;
+            background: transparent !important;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        body.emp-editorial .content .table tbody tr:hover {
+            background-color: rgba(245, 242, 235, .55) !important;
+        }
+        body.emp-editorial .content .btn-primary {
+            background: var(--ep-ink) !important;
+            border-color: var(--ep-ink) !important;
+            color: #fff !important;
+            border-radius: 8px !important;
+            font-weight: 500;
+        }
+        body.emp-editorial .content .btn-primary:hover {
+            background: var(--ep-cobalt) !important;
+            border-color: var(--ep-cobalt) !important;
+        }
+        body.emp-editorial .content .btn-outline-primary {
+            color: var(--ep-cobalt) !important;
+            border-color: var(--ep-rule) !important;
+            border-radius: 8px !important;
+        }
+        body.emp-editorial .content .btn-outline-primary:hover {
+            background: var(--ep-paper) !important;
+            border-color: var(--ep-ink) !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .content .form-control,
+        body.emp-editorial .content .form-select {
+            border: 1px solid var(--ep-rule) !important;
+            border-radius: 8px !important;
+            background-color: var(--ep-card) !important;
+            color: var(--ep-ink) !important;
+        }
+        body.emp-editorial .content .form-control:focus,
+        body.emp-editorial .content .form-select:focus {
+            border-color: var(--ep-cobalt) !important;
+            box-shadow: 0 0 0 3px rgba(36, 67, 214, .12) !important;
+        }
+        body.emp-editorial .content .nav-tabs {
+            border-bottom: 1px solid var(--ep-rule-2) !important;
+        }
+        body.emp-editorial .content .nav-tabs .nav-link {
+            border: 0 !important;
+            color: var(--ep-soft);
+            font-weight: 500;
+            border-bottom: 2px solid transparent !important;
+            padding: 10px 14px;
+        }
+        body.emp-editorial .content .nav-tabs .nav-link.active {
+            color: var(--ep-ink) !important;
+            background: transparent !important;
+            border-bottom: 2px solid var(--ep-cobalt) !important;
+        }
+        /* Editorial overrides for My Profile & shared hero banners */
+        body.emp-editorial .kp-hero,
+        body.emp-editorial .profile-hero {
+            background: var(--ep-ink) !important;
+            background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 64px) !important;
+            border: 1px solid var(--ep-ink-2) !important;
+            box-shadow: none !important;
+            border-radius: 16px !important;
+        }
+        body.emp-editorial .kp-hero h1,
+        body.emp-editorial .kp-hero h2,
+        body.emp-editorial .kp-hero .kp-name {
+            font-family: var(--ep-serif) !important;
+            font-weight: 400 !important;
+            color: #FFFFFF !important;
+        }
+        body.emp-editorial .kp-stat-card,
+        body.emp-editorial .kp-card,
+        body.emp-editorial .kp-nav-card {
+            background: var(--ep-card) !important;
+            border: 1px solid var(--ep-rule-2) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 2px rgba(22, 32, 58, .03) !important;
+        }
+        body.emp-editorial .kp-nav-item.active {
+            background: var(--ep-paper) !important;
+            color: var(--ep-cobalt) !important;
+            border-left: 3px solid var(--ep-cobalt) !important;
+        }
+    </style>
+    {% endif %}
+    <style>
+        /* Notification Bell & Badge across all portals */
+        #notificationBell {
+            width: 38px !important;
+            height: 38px !important;
+            padding: 0 !important;
+            display: inline-grid !important;
+            place-items: center !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E3DFD5 !important;
+            border-radius: 8px !important;
+            color: #16203A !important;
+            text-decoration: none !important;
+            transition: background .2s ease, border-color .2s ease;
+        }
+        #notificationBell:hover {
+            background: #F5F2EB !important;
+            border-color: #DDD6C7 !important;
+        }
+        #notificationBell i {
+            font-size: 16px !important;
+            color: #16203A !important;
+        }
+        #notificationBadge {
+            top: -6px !important;
+            right: -6px !important;
+            left: auto !important;
+            transform: none !important;
+            font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+            font-size: 10px !important;
+            font-weight: 500 !important;
+            background: #16203A !important;
+            color: #FFFFFF !important;
+            border-radius: 10px !important;
+            padding: 2px 6px !important;
+            line-height: 1.2 !important;
+            border: 1.5px solid #FBFAF7;
+        }
+    </style>
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body{% if user.role == 'EMPLOYEE' or user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %} class="emp-editorial"{% endif %}>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <div class="brand-section">
+    <!-- Sidebar SVG Sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></symbol>
+      <symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.4"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+      <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.1"/></symbol>
+      <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/><path d="M20 20c0 1.5-2 2-5 2"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    </svg>
+
+    <div class="scrim" id="scrim"></div>
+
+    <aside class="sb" id="sb">
+      <button class="edge" id="edge" type="button" aria-label="Collapse or expand sidebar"><svg class="ic"><use href="#i-left"/></svg></button>
+      <div class="in">
+        <div class="top">
+          <div class="mark">
             {% if request.user.company %}
                 {% if request.user.company.slug == 'softstandard' %}
-                <img src="https://softstandard.com/wp-content/uploads/2016/05/logo.jpg" alt="Softstandard Logo">
+                <img src="https://softstandard.com/wp-content/uploads/2016/05/logo.jpg" alt="Softstandard">
                 {% elif request.user.company.slug == 'bluebix' %}
-                <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw" alt="Bluebix Logo" style="background: white; padding: 4px; border-radius: 4px;">
+                <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw" alt="Bluebix" style="background:#fff;padding:3px;border-radius:6px;">
                 {% elif request.user.company.slug == 'petabytz' %}
-                <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz Logo">
+                <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz">
                 {% elif request.user.company.logo %}
-                <img src="{{ request.user.company.logo.url }}" alt="{{ request.user.company.name }} Logo">
+                <img src="{{ request.user.company.logo.url }}" alt="{{ request.user.company.name }}">
                 {% else %}
-                <img src="{% static 'img/petabytz_logo.jpg' %}" alt="HRMS Logo">
+                <span class="mark-letter">{{ request.user.company.name|slice:":1" }}</span>
                 {% endif %}
             {% else %}
-                <img src="{% static 'img/petabytz_logo.jpg' %}" alt="HRMS Logo" style="height: 48px; width: auto; max-width: 100%; border-radius: 4px;">
+                <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz">
             {% endif %}
+          </div>
+          <div class="fade">
+            <span class="brand">{% if request.user.company %}{{ request.user.company.name }}{% else %}PetaBytz{% endif %}</span>
+            {% if user.role == 'EMPLOYEE' %}<small class="brand-sub">EMPLOYEE · HRMS</small>{% elif user.role == 'COMPANY_ADMIN' %}<small class="brand-sub">ADMIN · HRMS</small>{% elif user.role == 'MANAGER' %}<small class="brand-sub">MANAGER · HRMS</small>{% endif %}
+          </div>
         </div>
 
-        <!-- Dashboard -->
-        {% if user.role != 'SUPERADMIN' %}
-            {% if user.role == 'COMPANY_ADMIN' %}
-            {# COMPANY_ADMIN always goes to the admin dashboard, even if they also have is_finance_manager=True #}
-            <a href="{% url 'dashboard' %}"
-                class="{% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == '' %}active{% endif %}">
-                <i class="fas fa-home"></i> <span>Dashboard</span>
-            </a>
-            {% elif user.role == 'FINANCE_MANAGER' or user.is_finance_manager %}
-            <a href="{% url 'finance_portal:dashboard' %}?view=payroll"
-                class="{% if request.resolver_match.namespace == 'finance_portal' and request.resolver_match.url_name == 'dashboard' and request.GET.view == 'payroll' or request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == '' %}active{% endif %}">
-                <i class="fas fa-home"></i> <span>Dashboard</span>
+        <label class="search" id="searchBox" data-tip="Search menu">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="Search menu" autocomplete="off" aria-label="Search menu">
+          <span class="kbd fade">Ctrl K</span>
+        </label>
+
+        <nav class="nav" id="nav" aria-label="Main">
+          <span class="pill" id="pill"></span>
+
+          {% if user.role != 'SUPERADMIN' %}
+            {% if user.role == 'FINANCE_MANAGER' or user.is_finance_manager %}
+            <a class="link" href="{% url 'finance_portal:dashboard' %}?view=payroll" data-tip="Dashboard" {% if request.resolver_match.namespace == 'finance_portal' and request.resolver_match.url_name == 'dashboard' and request.GET.view == 'payroll' or request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == '' %}aria-current="page"{% endif %}>
+              <svg class="ic"><use href="#i-dash"/></svg><span class="t fade">Dashboard</span>
             </a>
             {% elif user.role == 'TECH_SUPPORT' %}
-            <a href="{% url 'finance_portal:dashboard' %}"
-                class="{% if request.resolver_match.namespace == 'finance_portal' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                <i class="fas fa-home"></i> <span>Dashboard</span>
+            <a class="link" href="{% url 'finance_portal:dashboard' %}" data-tip="Dashboard" {% if request.resolver_match.namespace == 'finance_portal' and request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+              <svg class="ic"><use href="#i-dash"/></svg><span class="t fade">Dashboard</span>
             </a>
             {% else %}
-            <a href="{% url 'dashboard' %}"
-                class="{% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == '' %}active{% endif %}">
-                <i class="fas fa-home"></i> <span>Dashboard</span>
+            <a class="link" href="{% url 'dashboard' %}" data-tip="Dashboard" {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == '' %}aria-current="page"{% endif %}>
+              <svg class="ic"><use href="#i-dash"/></svg><span class="t fade">Dashboard</span>
             </a>
             {% endif %}
-        {% endif %}
+          {% endif %}
 
-        {% if user.role == 'SUPERADMIN' %}
-        <!-- Super Admin Menu -->
-        <div class="sidebar-section-title ps-0 mt-0 mb-0 py-1">Global Admin</div>
-        <a href="{% url 'superadmin:dashboard' %}" class="{% if 'superadmin' in request.path and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-            <i class="fas fa-globe"></i> <span>Global View</span>
-        </a>
+          {% if user.role == 'SUPERADMIN' %}
+          <a class="link" href="{% url 'superadmin:dashboard' %}" data-tip="Global View" {% if 'superadmin' in request.path and request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+            <svg class="ic"><use href="#i-globe"/></svg><span class="t fade">Global View</span>
+          </a>
+          <section class="grp {% if 'superadmin' in request.path and request.resolver_match.url_name != 'dashboard' or 'role-config' in request.path or 'payroll-settings' in request.path or 'analytics' in request.path %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="false" data-tip="Power Hub"><svg class="ic"><use href="#i-set"/></svg><span class="gl fade">Power Hub</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'superadmin:companies' %}" {% if 'companies' in request.path and 'superadmin' in request.path %}aria-current="page"{% endif %}><span class="t">System &amp; Platform</span></a>
+              <a class="link sub" href="{% url 'companies:role_configuration' %}" {% if 'role-config' in request.path %}aria-current="page"{% endif %}><span class="t">RBAC Management</span></a>
+              <a class="link sub" href="{% url 'superadmin:employees' %}" {% if 'employees' in request.path and 'superadmin' in request.path %}aria-current="page"{% endif %}><span class="t">Employee Governance</span></a>
+              <a class="link sub" href="{% url 'superadmin:attendance_today' %}" {% if 'attendance-today' in request.path %}aria-current="page"{% endif %}><span class="t">Attendance &amp; Leave Ops</span></a>
+              <a class="link sub" href="{% url 'payroll_settings' %}" {% if 'payroll-settings' in request.path %}aria-current="page"{% endif %}><span class="t">Payroll &amp; Compliance</span></a>
+              <a class="link sub" href="{% url 'attendance_analytics' %}" {% if 'analytics' in request.path %}aria-current="page"{% endif %}><span class="t">Analytics &amp; Audit</span></a>
+              <a class="link sub" href="{% url 'superadmin:workflow_configuration' %}" {% if 'workflow' in request.path %}aria-current="page"{% endif %}><span class="t">Workflow Engine</span></a>
+              <a class="link sub" href="{% url 'superadmin:biometric_integration' %}" {% if 'biometric' in request.path %}aria-current="page"{% endif %}><span class="t">Integrations &amp; API</span></a>
+              <a class="link sub" href="{% url 'superadmin:platform_settings' %}" {% if 'platform-settings' in request.path %}aria-current="page"{% endif %}><span class="t">Security &amp; Hardening</span></a>
+              <a class="link sub" href="{% url 'ai_hub' %}" {% if 'ai/' in request.path %}aria-current="page"{% endif %}><span class="t">AI &amp; Automation</span></a>
+            </div></div>
+          </section>
+          {% endif %}
 
-        <!-- Power Hub Collapsible Menu -->
-        <a href="#menuPowerHub" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center collapsed"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">⚡ Power Hub</span>
-            <i class="fas fa-chevron-down small text-muted"></i>
-        </a>
-        <div class="collapse" id="menuPowerHub">
-            <div class="sub-menu">
-                <!-- 1. System & Platform Control -->
-                <a href="{% url 'superadmin:companies' %}" class="{% if 'companies' in request.path and 'superadmin' in request.path %}active{% endif %}">
-                    <i class="fas fa-cogs"></i> System &amp; Platform
-                </a>
-                <!-- 2. RBAC Management -->
-                <a href="{% url 'companies:role_configuration' %}" class="{% if 'role-config' in request.path %}active{% endif %}">
-                    <i class="fas fa-user-shield"></i> RBAC Management
-                </a>
-                <!-- 3. Employee Governance -->
-                <a href="{% url 'superadmin:employees' %}" class="{% if 'employees' in request.path and 'superadmin' in request.path %}active{% endif %}">
-                    <i class="fas fa-address-book"></i> Employee Governance
-                </a>
-                <!-- 4. Attendance & Leave Ops -->
-                <a href="{% url 'superadmin:attendance_today' %}" class="{% if 'attendance-today' in request.path %}active{% endif %}">
-                    <i class="fas fa-stopwatch"></i> Attendance &amp; Leave Ops
-                </a>
-                <!-- 5. Payroll & Compliance -->
-                <a href="{% url 'payroll_settings' %}" class="{% if 'payroll-settings' in request.path %}active{% endif %}">
-                    <i class="fas fa-money-check-alt"></i> Payroll &amp; Compliance
-                </a>
-                <!-- 6. Analytics & Audit -->
-                <a href="{% url 'attendance_analytics' %}" class="{% if 'analytics' in request.path %}active{% endif %}">
-                    <i class="fas fa-chart-pie"></i> Analytics &amp; Audit
-                </a>
-                <!-- 7. Workflow & Approval -->
-                <a href="{% url 'superadmin:workflow_configuration' %}" class="{% if 'workflow' in request.path %}active{% endif %}">
-                    <i class="fas fa-project-diagram"></i> Workflow Engine
-                </a>
-                <!-- 8. Integrations & API -->
-                <a href="{% url 'superadmin:biometric_integration' %}" class="{% if 'biometric' in request.path %}active{% endif %}">
-                    <i class="fas fa-plug"></i> Integrations &amp; API
-                </a>
-                <!-- 9. Security & Hardening -->
-                <a href="{% url 'superadmin:platform_settings' %}" class="{% if 'platform-settings' in request.path %}active{% endif %}">
-                    <i class="fas fa-user-lock"></i> Security &amp; Hardening
-                </a>
-                <!-- 10. AI & Automation -->
-                <a href="{% url 'ai_hub' %}" class="{% if 'ai/' in request.path %}active{% endif %}">
-                    <i class="fas fa-brain"></i> AI &amp; Automation
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-        {% if user.role != 'SUPERADMIN' %}
-        <!-- Direct Menu Items (Previously under ME section) -->
-        <a href="{% url 'personal_home' %}"
-            class="{% if request.resolver_match.url_name == 'personal_home' %}active{% endif %}">
-            <i class="fas fa-user-circle"></i> <span>Home</span>
-        </a>
-        <a href="{% url 'employee_profile' %}" class="{% if 'profile' in request.path %}active{% endif %}">
-            <i class="fas fa-id-card"></i> <span>My Profile</span>
-        </a>
-        <a href="{% url 'my_leaves' %}"
-            class="{% if 'leaves' in request.path and 'me' in request.path %}active{% endif %}">
-            <i class="fas fa-calendar-check"></i> <span>Leave</span>
-        </a>
-        <a href="{% url 'regularization_apply' %}"
-            class="{% if 'regularization/apply' in request.path %}active{% endif %}">
-            <i class="fas fa-clock"></i> <span>Regularize</span>
-        </a>
-        <a href="{% url 'my_finance' %}" class="{% if request.resolver_match.url_name == 'my_finance' %}active{% endif %}">
-            <i class="fas fa-rupee-sign"></i> <span>Finance</span>
-        </a>
-        <a href="{% url 'handbooks:handbook_list' %}" class="{% if 'handbooks' in request.path %}active{% endif %}">
-            <i class="fas fa-book-reader"></i> <span>Employee Handbook</span>
-        </a>
-        <a href="{% url 'policy' %}" class="{% if 'policy' in request.path %}active{% endif %}">
-            <i class="fas fa-file-contract"></i> <span>Policy</span>
-        </a>
-        <a href="{% url 'employee_org_chart' %}" class="{% if 'org-chart' in request.path %}active{% endif %}">
-            <i class="fas fa-sitemap"></i> <span>Organisation</span>
-        </a>
-        <!-- Activity Intelligence (Hidden as requested) -->
-        <a href="{% url 'activity-dashboard' %}" class="d-none {% if 'activity-tracking' in request.path %}active{% endif %}" style="display: none !important;">
-            <i class="fas fa-desktop"></i> <span>Activity Intelligence</span>
-        </a>
-        {% endif %}
-
-        <!-- Employees / Team (Collapsible) -->
-        {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'MANAGER' %}
-        <a href="#menuEmployees" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">
-                {% if user.role == 'MANAGER' %}
-                Team
-                {% else %}
-                Employees
-                {% endif %}
-            </span>
-            <i class="fas fa-chevron-down small text-muted"></i>
-        </a>
-        <div class="collapse {% if 'employees' in request.path or 'org-chart' in request.path or 'analytics' in request.path %}show{% endif %}"
-            id="menuEmployees">
-            <div class="sub-menu">
-                <a href="{% url 'org_chart' %}" class="{% if 'org-chart' in request.path %}active{% endif %}">
-                    <i class="fas fa-sitemap"></i> Organisation
-                </a>
-                {% if user.role == "COMPANY_ADMIN" or user.role == "EMPLOYEE_MANAGER" %}
-                <a href="{% url 'add_employee_step0' %}" class="{% if 'add' in request.path %}active{% endif %}">
-                    <i class="fas fa-user-plus"></i> Add Employee
-                </a>
-                {% endif %}
-                <a href="{% url 'employee_list' %}"
-                    class="{% if 'employee_list' == request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-users"></i>
-                    {% if user.role == 'MANAGER' %}
-                    My Team
-                    {% else %}
-                    All Employees
-                    {% endif %}
-                </a>
-                <a href="{% url 'attendance_analytics' %}"
-                    class="{% if 'analytics' in request.path %}active{% endif %}">
-                    <i class="fas fa-chart-line"></i> Analytics
-                </a>
-                <a href="{% url 'attendance_report' %}" class="{% if 'report' in request.path %}active{% endif %}">
-                    <i class="fas fa-file-invoice"></i> Reports
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Leaves (Collapsible) -->
-        {% if user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %}
-        <a href="#menuLeaves" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">Leaves</span>
-            <i class="fas fa-chevron-down small text-muted"></i>
-        </a>
-        <div class="collapse {% if 'leaves/requests' in request.path or 'leaves/history' in request.path or 'exit-initiatives' in request.path %}show{% endif %}"
-            id="menuLeaves">
-            <div class="sub-menu">
-                <a href="{% url 'leave_requests' %}"
-                    class="{% if 'requests' in request.path and 'regularization' not in request.path %}active{% endif %}">
-                    <i class="fas fa-envelope-open-text"></i> Leave Requests
-                </a>
-                <a href="{% url 'regularization_list' %}"
-                    class="{% if 'regularization/requests' in request.path %}active{% endif %}">
-                    <i class="fas fa-check-double"></i> Regularization Requests
-                </a>
-                <a href="{% url 'leave_history' %}" class="{% if 'history' in request.path %}active{% endif %}">
-                    <i class="fas fa-history"></i> Leave History
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Exit Initiatives -->
-        {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'MANAGER' %}
-        <a href="{% url 'exit_initiatives_list' %}"
-            class="{% if 'exit-initiatives' in request.path %}active{% endif %}">
-            <i class="fas fa-door-open"></i> <span>Exit Initiatives</span>
-        </a>
-        {% endif %}
-
-        {% if user.is_finance_manager or user.role == 'FINANCE_MANAGER' or user.role == 'SUPERADMIN' or user.is_superuser or user.role == 'TECH_SUPPORT' %}
-        <!-- Finance Manager Portal -->
-        <a href="#menuFinancePortal" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">🏦 Finance Portal</span>
-            <div class="d-flex align-items-center gap-2">
-                {% if pending_purchase_requests_count > 0 %}
-                <span style="background-color: #4f46e5; color: #ffffff; min-width: 24px; height: 24px; border-radius: 6px; font-weight: 600; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center; line-height: 1;">{{ pending_purchase_requests_count }}</span>
-                {% endif %}
-                {% if user.role == 'TECH_SUPPORT' %}
-                <span style="font-size: 10px; background: rgba(245,158,11,0.15); color: #f59e0b; border-radius: 4px; padding: 1px 5px; font-weight: 600;">VIEW</span>
-                {% endif %}
-                <i class="fas fa-chevron-down small text-muted"></i>
-            </div>
-        </a>
-        <div class="collapse {% if request.resolver_match.namespace == 'finance_portal' %}show{% endif %}" id="menuFinancePortal">
-            <div class="sub-menu">
-                <a href="{% url 'finance_portal:bank_accounts' %}" class="{% if 'finance/bank-accounts' in request.path %}active{% endif %}">
-                    <i class="fas fa-university"></i> Bank Accounts
-                </a>
-                <a href="{% url 'finance_portal:purchases' %}" class="{% if 'finance/purchases' in request.path %}active{% endif %} d-flex justify-content-between align-items-center">
-                    <span><i class="fas fa-shopping-bag"></i> Purchase Requests</span>
-                    {% if pending_purchase_requests_count > 0 %}
-                    <span style="background-color: #4f46e5; color: #ffffff; min-width: 22px; height: 22px; border-radius: 6px; font-weight: 600; font-size: 0.75rem; display: inline-flex; align-items: center; justify-content: center; line-height: 1;">{{ pending_purchase_requests_count }}</span>
-                    {% endif %}
-                </a>
-                <a href="{% url 'finance_portal:transaction_submit' %}" class="{% if 'finance/transactions' in request.path %}active{% endif %}">
-                    <i class="fas fa-receipt"></i> Transactions
-                </a>
-                <a href="{% url 'finance_portal:reconcile_statement' %}" class="{% if 'finance/reconcile' in request.path %}active{% endif %}">
-                    <i class="fas fa-file-invoice"></i> Reconcile Statements
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-
-        {% if user.role == 'COMPANY_ADMIN' %}
-        <!-- Payroll (Collapsible) -->
-        <a href="#menuPayroll" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">Payroll</span>
-            <i class="fas fa-chevron-down small text-muted"></i>
-        </a>
-        <div class="collapse {% if 'payroll' in request.path %}show{% endif %}" id="menuPayroll">
-            <div class="sub-menu">
-                <a href="{% url 'payroll_dashboard' %}" class="{% if 'payroll' in request.path %}active{% endif %}">
-                    <i class="fas fa-money-check-alt"></i> Run Payroll
-                </a>
-            </div>
-        </div>
-
-        <!-- Configuration (Collapsible) -->
-        <a href="#menuConfig" class="sidebar-dropdown-toggle d-flex justify-content-between align-items-center"
-            data-bs-toggle="collapse" role="button" aria-expanded="false">
-            <span class="sidebar-section-title ps-0 mt-0 mb-0 py-1">Configuration</span>
-            <i class="fas fa-chevron-down small text-muted"></i>
-        </a>
-        <div class="collapse {% if 'config' in request.path %}show{% endif %}" id="menuConfig">
-            <div class="sub-menu">
-                <a href="{% url 'companies:shift_list' %}" class="{% if 'shifts' in request.path %}active{% endif %}">
-                    <i class="fas fa-clock"></i> Shift Settings
-                </a>
-                <a href="{% url 'companies:week_off_config' %}"
-                    class="{% if 'week-off-config' in request.path %}active{% endif %}">
-                    <i class="fas fa-calendar-week"></i> Week-Off Config
-                </a>
-                <a href="{% url 'holidays' %}" class="{% if 'holidays' in request.path %}active{% endif %}">
-                    <i class="fas fa-umbrella-beach"></i> Holidays
-                </a>
-                <a href="{% url 'companies:domain_configuration' %}"
-                    class="{% if 'domain-configuration' in request.path %}active{% endif %}">
-                    <i class="fas fa-globe"></i> Domain Configuration
-                </a>
-                <a href="{% url 'companies:role_configuration' %}"
-                    class="{% if 'role-config' in request.path %}active{% endif %}">
-                    <i class="fas fa-user-tag"></i> Role Configuration
-                </a>
-                <a href="{% url 'leave_configuration' %}"
-                    class="{% if 'leave/configuration' in request.path %}active{% endif %}">
-                    <i class="fas fa-cog"></i> Leave Configuration
-                </a>
-                <a href="{% url 'handbooks:admin_handbook_list' %}"
-                    class="{% if 'handbooks/admin' in request.path %}active{% endif %}">
-                    <i class="fas fa-book"></i> Employee Handbook
-                </a>
-                <a href="{% url 'policies:admin_policy_list' %}"
-                    class="{% if 'policies/admin' in request.path %}active{% endif %}">
-                    <i class="fas fa-file-contract"></i> Policies
-                </a>
-                <a href="{% url 'companies:announcement_configuration' %}"
-                    class="{% if 'announcement-configuration' in request.path %}active{% endif %}">
-                    <i class="fas fa-bullhorn"></i> Announcements
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Support Ticket Link (Jira-style Internal Support) -->
-        <a href="{% url 'support_ticket_list' %}"
-           class="{% if 'support' in request.path %}active{% endif %}">
-            <i class="fas fa-headset" style="color: #10b981;"></i> <span>Support Team</span>
-        </a>
-
-        <!-- AI Features Section (Hidden) -->
-
-
-        <div class="logout-container mt-auto">
-            {% if user.is_authenticated %}
-            <div class="user-mini-profile">
-                {% if user.employee_profile and user.employee_profile.profile_picture %}
-                <img src="{{ user.employee_profile.profile_picture.url }}" class="user-mini-img" alt="User">
-                {% else %}
-                <img src="https://ui-avatars.com/api/?name={{ user.first_name|default:user.email }}&background=6366f1&color=fff"
-                    class="user-mini-img" alt="User">
-                {% endif %}
-                <div class="user-mini-info">
-                    <div>{{ user.get_full_name|truncatechars:20 }}</div>
-                    <div>
-                        {% if user.employee_profile and user.employee_profile.designation %}
-                        {{ user.employee_profile.designation|truncatechars:20 }}
-                        {% else %}
-                        {{ user.role|title|truncatechars:20 }}
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
+          {% if user.role != 'SUPERADMIN' %}
+            {% if user.role == 'COMPANY_ADMIN' %}
+            <section class="grp {% if request.resolver_match.url_name == 'personal_home' or 'profile' in request.path or 'leaves' in request.path and 'me' in request.path or 'regularization/apply' in request.path or request.resolver_match.url_name == 'my_finance' or 'handbooks' in request.path and 'admin' not in request.path or 'policy' in request.path or request.resolver_match.url_name == 'employee_org_chart' %}open has-active{% endif %}">
+              <button class="gh" type="button" aria-expanded="{% if request.resolver_match.url_name == 'personal_home' or 'profile' in request.path or 'leaves' in request.path and 'me' in request.path or 'regularization/apply' in request.path or request.resolver_match.url_name == 'my_finance' or 'handbooks' in request.path and 'admin' not in request.path or 'policy' in request.path or request.resolver_match.url_name == 'employee_org_chart' %}true{% else %}false{% endif %}" data-tip="My workspace"><svg class="ic"><use href="#i-work"/></svg><span class="gl fade">My workspace</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+              <div class="gb"><div class="gi">
+                <a class="link sub" href="{% url 'personal_home' %}" {% if request.resolver_match.url_name == 'personal_home' %}aria-current="page"{% endif %}><span class="t">Home</span></a>
+                <a class="link sub" href="{% url 'employee_profile' %}" {% if 'profile' in request.path %}aria-current="page"{% endif %}><span class="t">My Profile</span></a>
+                <a class="link sub" href="{% url 'my_leaves' %}" {% if 'leaves' in request.path and 'me' in request.path %}aria-current="page"{% endif %}><span class="t">Leave</span></a>
+                <a class="link sub" href="{% url 'regularization_apply' %}" {% if 'regularization/apply' in request.path %}aria-current="page"{% endif %}><span class="t">Regularize</span></a>
+                <a class="link sub" href="{% url 'my_finance' %}" {% if request.resolver_match.url_name == 'my_finance' %}aria-current="page"{% endif %}><span class="t">Finance</span></a>
+                <a class="link sub" href="{% url 'handbooks:handbook_list' %}" {% if 'handbooks' in request.path %}aria-current="page"{% endif %}><span class="t">Employee Handbook</span></a>
+                <a class="link sub" href="{% url 'policy' %}" {% if 'policy' in request.path %}aria-current="page"{% endif %}><span class="t">Policy</span></a>
+                <a class="link sub" href="{% url 'employee_org_chart' %}" {% if request.resolver_match.url_name == 'employee_org_chart' %}aria-current="page"{% endif %}><span class="t">Organisation</span></a>
+              </div></div>
+            </section>
+            {% else %}
+            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>01</span>Me</div>{% endif %}
+            <a class="link" href="{% url 'personal_home' %}" data-tip="Home" {% if request.resolver_match.url_name == 'personal_home' %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-work"/></svg><span class="t fade">Home</span></a>
+            <a class="link" href="{% url 'employee_profile' %}" data-tip="My Profile" {% if 'profile' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-users"/></svg><span class="t fade">My Profile</span></a>
+            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>02</span>Time</div>{% endif %}
+            <a class="link" href="{% url 'my_leaves' %}" data-tip="Leave" {% if 'leaves' in request.path and 'me' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-cal"/></svg><span class="t fade">Leave</span></a>
+            <a class="link" href="{% url 'regularization_apply' %}" data-tip="Regularize" {% if 'regularization/apply' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-cal"/></svg><span class="t fade">Regularize</span></a>
+            {% if user.role == 'EMPLOYEE' %}<div class="emp-glabel fade"><span>03</span>Company</div>{% endif %}
+            <a class="link" href="{% url 'my_finance' %}" data-tip="Finance" {% if request.resolver_match.url_name == 'my_finance' %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-wallet"/></svg><span class="t fade">Finance</span></a>
+            <a class="link" href="{% url 'handbooks:handbook_list' %}" data-tip="Employee Handbook" {% if 'handbooks' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-work"/></svg><span class="t fade">Employee Handbook</span></a>
+            <a class="link" href="{% url 'policy' %}" data-tip="Policy" {% if 'policy' in request.path %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-set"/></svg><span class="t fade">Policy</span></a>
+            <a class="link" href="{% url 'employee_org_chart' %}" data-tip="Organisation" {% if request.resolver_match.url_name == 'employee_org_chart' %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-users"/></svg><span class="t fade">Organisation</span></a>
             {% endif %}
+          {% endif %}
 
-            <a href="{% url 'change_password' %}" class="text-decoration-none text-light mb-2 ps-2"
-                style="font-size: 0.85rem;"><i class="fas fa-key me-2 text-secondary"></i> Change Password</a>
-            <form action="{% url 'logout' %}" method="post" class="d-block">
-                {% csrf_token %}
-                <button type="submit" class="btn-logout">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
-            </form>
+          {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'MANAGER' %}
+          <section class="grp {% if request.resolver_match.url_name == 'org_chart' or request.resolver_match.url_name == 'add_employee_step0' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'attendance_analytics' or request.resolver_match.url_name == 'attendance_report' %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="{% if request.resolver_match.url_name == 'org_chart' or request.resolver_match.url_name == 'add_employee_step0' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'attendance_analytics' or request.resolver_match.url_name == 'attendance_report' %}true{% else %}false{% endif %}" data-tip="{% if user.role == 'MANAGER' %}Team{% else %}Employees{% endif %}"><svg class="ic"><use href="#i-users"/></svg><span class="gl fade">{% if user.role == 'MANAGER' %}Team{% else %}Employees{% endif %}</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'org_chart' %}" {% if request.resolver_match.url_name == 'org_chart' %}aria-current="page"{% endif %}><span class="t">Organisation</span></a>
+              {% if user.role == "COMPANY_ADMIN" or user.role == "EMPLOYEE_MANAGER" %}
+              <a class="link sub" href="{% url 'add_employee_step0' %}" {% if request.resolver_match.url_name == 'add_employee_step0' %}aria-current="page"{% endif %}><span class="t">Add Employee</span></a>
+              {% endif %}
+              <a class="link sub" href="{% url 'employee_list' %}" {% if 'employee_list' == request.resolver_match.url_name %}aria-current="page"{% endif %}><span class="t">{% if user.role == 'MANAGER' %}My Team{% else %}All Employees{% endif %}</span></a>
+              <a class="link sub" href="{% url 'attendance_analytics' %}" {% if request.resolver_match.url_name == 'attendance_analytics' %}aria-current="page"{% endif %}><span class="t">Analytics</span></a>
+              <a class="link sub" href="{% url 'attendance_report' %}" {% if request.resolver_match.url_name == 'attendance_report' %}aria-current="page"{% endif %}><span class="t">Reports</span></a>
+            </div></div>
+          </section>
+          {% endif %}
+
+          {% if user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %}
+          <section class="grp {% if 'leaves/requests' in request.path or 'leaves/history' in request.path or 'regularization/requests' in request.path %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="{% if 'leaves/requests' in request.path or 'leaves/history' in request.path or 'regularization/requests' in request.path %}true{% else %}false{% endif %}" data-tip="Leaves"><svg class="ic"><use href="#i-cal"/></svg><span class="gl fade">Leaves</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'leave_requests' %}" {% if 'requests' in request.path and 'regularization' not in request.path %}aria-current="page"{% endif %}><span class="t">Leave Requests</span></a>
+              <a class="link sub" href="{% url 'regularization_list' %}" {% if 'regularization/requests' in request.path %}aria-current="page"{% endif %}><span class="t">Regularization Requests</span></a>
+              <a class="link sub" href="{% url 'leave_history' %}" {% if 'history' in request.path %}aria-current="page"{% endif %}><span class="t">Leave History</span></a>
+            </div></div>
+          </section>
+          {% endif %}
+
+          {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'MANAGER' %}
+          <a class="link" href="{% url 'exit_initiatives_list' %}" data-tip="Exit initiatives" {% if 'exit-initiatives' in request.path %}aria-current="page"{% endif %}>
+            <svg class="ic"><use href="#i-exit"/></svg><span class="t fade">Exit Initiatives</span>
+          </a>
+          {% endif %}
+
+          {% if user.is_finance_manager or user.role == 'FINANCE_MANAGER' or user.role == 'SUPERADMIN' or user.is_superuser or user.role == 'TECH_SUPPORT' %}
+          <section class="grp {% if request.resolver_match.namespace == 'finance_portal' and request.GET.view != 'payroll' %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="{% if request.resolver_match.namespace == 'finance_portal' and request.GET.view != 'payroll' %}true{% else %}false{% endif %}" data-tip="Finance portal">
+              <svg class="ic"><use href="#i-bank"/></svg>
+              <span class="gl fade">Finance Portal</span>
+              {% if pending_purchase_requests_count > 0 %}<span class="nav-count fade">{{ pending_purchase_requests_count }}</span>{% endif %}
+              <svg class="ic chev fade"><use href="#i-chev"/></svg>
+            </button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'finance_portal:bank_accounts' %}" {% if 'finance/bank-accounts' in request.path %}aria-current="page"{% endif %}><span class="t">Bank Accounts</span></a>
+              <a class="link sub" href="{% url 'finance_portal:purchases' %}" {% if 'finance/purchases' in request.path %}aria-current="page"{% endif %}><span class="t">Purchase Requests</span>{% if pending_purchase_requests_count > 0 %}<span class="nav-count">{{ pending_purchase_requests_count }}</span>{% endif %}</a>
+              <a class="link sub" href="{% url 'finance_portal:transaction_submit' %}" {% if 'finance/transactions' in request.path %}aria-current="page"{% endif %}><span class="t">Transactions</span></a>
+              <a class="link sub" href="{% url 'finance_portal:reconcile_statement' %}" {% if 'finance/reconcile' in request.path %}aria-current="page"{% endif %}><span class="t">Reconcile Statements</span></a>
+            </div></div>
+          </section>
+          {% endif %}
+
+          {% if user.role == 'COMPANY_ADMIN' %}
+          <section class="grp {% if request.resolver_match.url_name == 'payroll_dashboard' %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="{% if request.resolver_match.url_name == 'payroll_dashboard' %}true{% else %}false{% endif %}" data-tip="Payroll"><svg class="ic"><use href="#i-wallet"/></svg><span class="gl fade">Payroll</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'payroll_dashboard' %}" {% if request.resolver_match.url_name == 'payroll_dashboard' %}aria-current="page"{% endif %}><span class="t">Run Payroll</span></a>
+            </div></div>
+          </section>
+
+          <section class="grp {% if 'shifts' in request.path or 'week-off-config' in request.path or 'holidays' in request.path or 'domain-configuration' in request.path or 'role-config' in request.path or 'leave/configuration' in request.path or 'handbooks/admin' in request.path or 'policies/admin' in request.path or 'announcement-configuration' in request.path %}open has-active{% endif %}">
+            <button class="gh" type="button" aria-expanded="{% if 'shifts' in request.path or 'week-off-config' in request.path or 'holidays' in request.path or 'domain-configuration' in request.path or 'role-config' in request.path or 'leave/configuration' in request.path or 'handbooks/admin' in request.path or 'policies/admin' in request.path or 'announcement-configuration' in request.path %}true{% else %}false{% endif %}" data-tip="Configuration"><svg class="ic"><use href="#i-set"/></svg><span class="gl fade">Configuration</span><svg class="ic chev fade"><use href="#i-chev"/></svg></button>
+            <div class="gb"><div class="gi">
+              <a class="link sub" href="{% url 'companies:shift_list' %}" {% if 'shifts' in request.path %}aria-current="page"{% endif %}><span class="t">Shift Settings</span></a>
+              <a class="link sub" href="{% url 'companies:week_off_config' %}" {% if 'week-off-config' in request.path %}aria-current="page"{% endif %}><span class="t">Week-Off Config</span></a>
+              <a class="link sub" href="{% url 'holidays' %}" {% if 'holidays' in request.path %}aria-current="page"{% endif %}><span class="t">Holidays</span></a>
+              <a class="link sub" href="{% url 'companies:domain_configuration' %}" {% if 'domain-configuration' in request.path %}aria-current="page"{% endif %}><span class="t">Domain Configuration</span></a>
+              <a class="link sub" href="{% url 'companies:role_configuration' %}" {% if 'role-config' in request.path %}aria-current="page"{% endif %}><span class="t">Role Configuration</span></a>
+              <a class="link sub" href="{% url 'leave_configuration' %}" {% if 'leave/configuration' in request.path %}aria-current="page"{% endif %}><span class="t">Leave Configuration</span></a>
+              <a class="link sub" href="{% url 'handbooks:admin_handbook_list' %}" {% if 'handbooks/admin' in request.path %}aria-current="page"{% endif %}><span class="t">Employee Handbook</span></a>
+              <a class="link sub" href="{% url 'policies:admin_policy_list' %}" {% if 'policies/admin' in request.path %}aria-current="page"{% endif %}><span class="t">Policies</span></a>
+              <a class="link sub" href="{% url 'companies:announcement_configuration' %}" {% if 'announcement-configuration' in request.path %}aria-current="page"{% endif %}><span class="t">Announcements</span></a>
+            </div></div>
+          </section>
+          {% endif %}
+
+          <a class="link" href="{% url 'support_ticket_list' %}" data-tip="Support team" {% if 'support' in request.path %}aria-current="page"{% endif %}>
+            <svg class="ic"><use href="#i-help"/></svg><span class="t fade">Support Team</span>
+          </a>
+        </nav>
+
+        <div class="res" id="res" hidden></div>
+
+        <div class="nav-scroll-bar" id="navScrollBar">
+          <button type="button" class="nav-scroll-btn" id="navScrollUp" aria-label="Scroll menu up" title="Scroll up">
+            <i class="fas fa-chevron-up"></i>
+          </button>
+          <button type="button" class="nav-scroll-btn" id="navScrollDown" aria-label="Scroll menu down" title="Scroll down">
+            <i class="fas fa-chevron-down"></i>
+          </button>
         </div>
-    </div>
+
+        <div class="foot">
+          {% if user.is_authenticated %}
+          <div class="pf" data-tip="{{ user.get_full_name|default:user.email }}">
+            <div class="av">
+              {% if user.employee_profile and user.employee_profile.profile_picture %}
+              <img src="{{ user.employee_profile.profile_picture.url }}" alt="User">
+              {% else %}
+              {{ user.first_name|default:user.email|slice:":2"|upper }}
+              {% endif %}
+            </div>
+            <div class="who fade">
+              <b>{{ user.get_full_name|default:user.email|truncatechars:22 }}</b>
+              <small>{% if user.employee_profile and user.employee_profile.designation %}{{ user.employee_profile.designation|truncatechars:24 }}{% else %}{{ user.role|title|truncatechars:24 }}{% endif %}</small>
+            </div>
+          </div>
+          {% endif %}
+          <div class="acts">
+            <a class="act" href="{% url 'change_password' %}" data-tip="Change password"><svg class="ic"><use href="#i-key"/></svg><span class="fade">Password</span></a>
+            <button class="act out" id="out" type="button" data-tip="Hold to log out" aria-label="Log out (press and hold)"><svg class="ic"><use href="#i-out"/></svg><span class="fade" id="outLbl">Log out</span></button>
+          </div>
+          <form id="sidebarLogoutForm" action="{% url 'logout' %}" method="post" style="display:none">{% csrf_token %}</form>
+        </div>
+      </div>
+    </aside>
+    <script>
+      if (window.innerWidth > 900 && localStorage.getItem('sb_rail') === '1') {
+        document.getElementById('sb').classList.add('rail');
+        document.body.classList.add('sb-rail');
+      }
+    </script>
+    <div id="tip"></div>
 
     <!-- Topbar -->
     <div class="topbar">
@@ -3508,6 +4241,151 @@
     });
     </script>
     {% endif %}
+
+    <script>
+        (function () {
+            const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+            const sb = $('#sb'), nav = $('#nav'), pill = $('#pill'), q = $('#q'), res = $('#res'), tip = $('#tip');
+            if (!sb || !nav) return;
+            const desktop = () => innerWidth > 900, isRail = () => desktop() && sb.classList.contains('rail');
+            let active = $('.link[aria-current]', nav);
+            $$('.nav > .link, .nav > .grp', sb).forEach((el, i) => el.style.setProperty('--i', i));
+
+            function place() {
+                const g = active && active.closest('.grp');
+                const el = g && (!g.classList.contains('open') || isRail()) ? $('.gh', g) : active;
+                if (!el || nav.hidden) { pill.style.opacity = 0; return; }
+                const n = nav.getBoundingClientRect(), a = el.getBoundingClientRect();
+                pill.style.opacity = 1;
+                pill.style.width = a.width + 'px'; pill.style.height = a.height + 'px'; pill.style.left = (a.left - n.left) + 'px';
+                pill.style.transform = 'translateY(' + (a.top - n.top + nav.scrollTop) + 'px)';
+            }
+            function track(ms = 560) {
+                pill.classList.add('snap'); const end = performance.now() + ms;
+                (function f() { place(); performance.now() < end ? requestAnimationFrame(f) : pill.classList.remove('snap'); })();
+            }
+
+            function openGroup(g, open = true) {
+                $$('.grp', nav).forEach(x => { if (x !== g) { x.classList.remove('open'); $('.gh', x).setAttribute('aria-expanded', 'false'); } });
+                g.classList.toggle('open', open); $('.gh', g).setAttribute('aria-expanded', open); track(200);
+                if (typeof updateScrollBtns === 'function') updateScrollBtns();
+                if (open) {
+                    requestAnimationFrame(() => {
+                        const navRect = nav.getBoundingClientRect();
+                        const grpRect = g.getBoundingClientRect();
+                        if (grpRect.bottom > navRect.bottom) {
+                            nav.scrollTo({ top: Math.max(0, g.offsetTop - 8), behavior: 'smooth' });
+                        }
+                        if (typeof updateScrollBtns === 'function') updateScrollBtns();
+                    });
+                }
+            }
+            $$('.gh', nav).forEach(h => h.addEventListener('click', () => {
+                const g = h.parentElement;
+                if (isRail()) { setRail(false); setTimeout(() => openGroup(g, true), 250); return; }
+                openGroup(g, !g.classList.contains('open'));
+            }));
+
+            function setRail(on) {
+                sb.classList.toggle('rail', on);
+                document.body.classList.toggle('sb-rail', on);
+                try { localStorage.setItem('sb_rail', on ? '1' : '0'); } catch (e) {}
+                track(700);
+            }
+            const edge = $('#edge');
+            if (edge) edge.addEventListener('click', () => setRail(!sb.classList.contains('rail')));
+
+            const scrim = $('#scrim'), mobileToggle = $('#mobileMenuToggle');
+            const closeDrawer = () => { sb.classList.remove('m-open'); if (scrim) scrim.classList.remove('show'); };
+            if (mobileToggle) mobileToggle.addEventListener('click', () => { sb.classList.add('m-open'); if (scrim) scrim.classList.add('show'); setTimeout(place, 520); });
+            if (scrim) scrim.addEventListener('click', closeDrawer);
+
+            sb.addEventListener('pointermove', e => {
+                const r = sb.getBoundingClientRect();
+                sb.style.setProperty('--mx', e.clientX - r.left + 'px');
+                sb.style.setProperty('--my', e.clientY - r.top + 'px');
+            });
+            sb.addEventListener('pointerover', e => {
+                const el = e.target.closest('[data-tip]');
+                if (!el || !isRail()) { tip.classList.remove('show'); return; }
+                const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip;
+                tip.style.top = r.top + r.height / 2 + 'px'; tip.style.left = r.right + 14 + 'px'; tip.classList.add('show');
+            });
+            sb.addEventListener('pointerleave', () => tip.classList.remove('show'));
+
+            const items = $$('.link', nav).map(l => {
+                const g = l.closest('.grp');
+                return { l, name: ($('.t', l) || l).textContent.trim(), path: g ? $('.gl', g).textContent.trim() : 'Home' };
+            });
+            let hits = [], sel = 0;
+            const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            function hl(s, t) { const i = s.toLowerCase().indexOf(t); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + t.length)) + '</mark>' + esc(s.slice(i + t.length)); }
+            function paint() { $$('.r', res).forEach((b, k) => b.classList.toggle('on', k === sel)); }
+            function render() {
+                const t = q.value.trim().toLowerCase(); nav.hidden = !!t; res.hidden = !t;
+                if (!t) { requestAnimationFrame(place); return; }
+                hits = items.filter(i => (i.name + ' ' + i.path).toLowerCase().includes(t)); sel = 0;
+                res.innerHTML = hits.length ? hits.map((i, k) => '<button class="r" type="button" data-k="' + k + '"><b>' + hl(i.name, t) + '</b><small>' + esc(i.path) + '</small></button>').join('') : '<p class="none">Nothing matches "' + esc(q.value.trim()) + '". Try a shorter word.</p>';
+                paint();
+            }
+            function pick(k) { if (!hits[k]) return; location.href = hits[k].l.href; }
+            if (q) {
+                q.addEventListener('input', render);
+                res.addEventListener('click', e => { const b = e.target.closest('.r'); if (b) pick(+b.dataset.k); });
+                q.addEventListener('keydown', e => {
+                    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, hits.length - 1); paint(); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); paint(); }
+                    else if (e.key === 'Enter') { pick(sel); }
+                    else if (e.key === 'Escape') { q.value = ''; render(); q.blur(); }
+                });
+                const sbBox = $('#searchBox');
+                if (sbBox) sbBox.addEventListener('click', () => { if (isRail()) { setRail(false); setTimeout(() => q.focus(), 300); } });
+                addEventListener('keydown', e => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                        e.preventDefault();
+                        if (!desktop()) { sb.classList.add('m-open'); if (scrim) scrim.classList.add('show'); }
+                        if (isRail()) { setRail(false); setTimeout(() => q.focus(), 300); } else q.focus();
+                    }
+                });
+            }
+
+            const out = $('#out'), lbl = $('#outLbl'), logoutForm = $('#sidebarLogoutForm');
+            if (out && lbl) {
+                let t0 = 0, raf = 0;
+                function hold() {
+                    if (t0) return; t0 = performance.now(); lbl.textContent = 'Keep holding';
+                    (function f() {
+                        const p = Math.min((performance.now() - t0) / 800, 1); out.style.setProperty('--hold', p);
+                        if (p >= 1) { lbl.textContent = 'Signed out'; if (logoutForm) logoutForm.submit(); return; }
+                        raf = requestAnimationFrame(f);
+                    })();
+                }
+                function release() { cancelAnimationFrame(raf); t0 = 0; out.style.setProperty('--hold', 0); lbl.textContent = 'Log out'; }
+                out.addEventListener('pointerdown', hold);
+                ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => out.addEventListener(ev, release));
+                out.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); hold(); } });
+                out.addEventListener('keyup', release);
+            }
+
+            const btnUp = $('#navScrollUp'), btnDown = $('#navScrollDown'), scrollBar = $('#navScrollBar');
+            function updateScrollBtns() {
+                if (!nav || !scrollBar) return;
+                const canScroll = nav.scrollHeight > nav.clientHeight + 2;
+                scrollBar.style.display = canScroll && !nav.hidden ? 'flex' : 'none';
+                if (btnUp) btnUp.disabled = nav.scrollTop <= 2;
+                if (btnDown) btnDown.disabled = nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 2;
+            }
+            if (btnUp) btnUp.addEventListener('click', () => nav.scrollBy({ top: -140, behavior: 'smooth' }));
+            if (btnDown) btnDown.addEventListener('click', () => nav.scrollBy({ top: 140, behavior: 'smooth' }));
+            nav.addEventListener('scroll', updateScrollBtns);
+
+            new ResizeObserver(() => { place(); updateScrollBtns(); }).observe(nav);
+            addEventListener('resize', () => { place(); updateScrollBtns(); });
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { place(); updateScrollBtns(); });
+            place();
+            updateScrollBtns();
+        })();
+    </script>
 </body>
 
 </html>

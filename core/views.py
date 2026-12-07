@@ -102,12 +102,12 @@ def dashboard(request):
     if user.role == User.Role.SUPERADMIN:
         return redirect("superadmin:dashboard")
 
+    # Finance managers (by role string or by explicit flag) go straight to the Centralized Payroll Portal
+    if user.role == "FINANCE_MANAGER" or getattr(user, "is_finance_manager", False):
+        return redirect(f"{reverse('finance_portal:dashboard')}?view=payroll")
+
     if user.role == User.Role.COMPANY_ADMIN:
         return admin_dashboard(request)
-
-    # Finance managers (by role string or by explicit flag) go straight to the Finance Portal
-    if user.role == "FINANCE_MANAGER" or getattr(user, "is_finance_manager", False):
-        return redirect("finance_portal:dashboard")
 
     # Tech Support goes to Finance Portal (read-only overview)
     if user.role == "TECH_SUPPORT":
@@ -1451,7 +1451,7 @@ def personal_home(request):
             att.date: att for att in Attendance.objects.filter(employee=employee, date__range=[start_date, end_date])
         }
 
-        # Fetch leaves
+        # Fetch leaves (approved and pending)
         leaves = LeaveRequest.objects.filter(
             employee=employee, status="APPROVED", start_date__lte=end_date, end_date__gte=start_date
         )
@@ -1460,6 +1460,16 @@ def personal_home(request):
             curr = max(leave.start_date, start_date)
             while curr <= min(leave.end_date, end_date):
                 leave_dates[curr] = "LEAVE"
+                curr += timedelta(days=1)
+
+        pending_leaves = LeaveRequest.objects.filter(
+            employee=employee, status="PENDING", start_date__lte=end_date, end_date__gte=start_date
+        )
+        pending_leave_dates = {}
+        for pl in pending_leaves:
+            curr = max(pl.start_date, start_date)
+            while curr <= min(pl.end_date, end_date):
+                pending_leave_dates[curr] = pl
                 curr += timedelta(days=1)
 
         # Fetch Holidays (location-specific only)
@@ -1707,8 +1717,15 @@ def personal_home(request):
         context["team_members_data"] = team_members_data
 
         # --- Enrich history with GPS location data for map display ---
-        # Batch-fetch all sessions and location logs across the date range to eliminate N+1 queries
-        from employees.models import AttendanceSession, LocationLog
+        # Batch-fetch all sessions, location logs, and regularization requests across the date range
+        from employees.models import AttendanceSession, LocationLog, RegularizationRequest
+
+        reg_requests_by_date = {}
+        for req in RegularizationRequest.objects.filter(
+            employee=employee,
+            date__range=[start_date, end_date],
+        ).order_by("-created_at"):
+            reg_requests_by_date.setdefault(req.date, req)
 
         all_sessions = AttendanceSession.objects.filter(
             employee=employee,
@@ -1878,6 +1895,8 @@ def personal_home(request):
                 except Exception:
                     pass
 
+                reg_req = reg_requests_by_date.get(record.date)
+                pending_leave = pending_leave_dates.get(record.date)
                 enriched_history.append(
                     {
                         "obj": record,
@@ -1898,10 +1917,17 @@ def personal_home(request):
                         "clock_out_lng": clock_out_lng,
                         "session_type": record.current_session_type or "WEB",
                         "is_currently_clocked_in": record.is_currently_clocked_in,
+                        "regularization_status": reg_req.status if reg_req else None,
+                        "leave_status": "PENDING"
+                        if pending_leave
+                        else ("APPROVED" if record.date in leave_dates else None),
+                        "pending_leave_type": pending_leave.get_leave_type_display() if pending_leave else None,
                     }
                 )
             else:
                 # dict record (weekly off, holiday, etc.)
+                reg_req = reg_requests_by_date.get(record["date"])
+                pending_leave = pending_leave_dates.get(record["date"])
                 enriched_history.append(
                     {
                         "obj": None,
@@ -1922,6 +1948,11 @@ def personal_home(request):
                         "clock_out_lng": None,
                         "session_type": None,
                         "is_currently_clocked_in": False,
+                        "regularization_status": reg_req.status if reg_req else None,
+                        "leave_status": "PENDING"
+                        if pending_leave
+                        else ("APPROVED" if record["date"] in leave_dates else None),
+                        "pending_leave_type": pending_leave.get_leave_type_display() if pending_leave else None,
                     }
                 )
 

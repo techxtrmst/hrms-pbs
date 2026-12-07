@@ -800,7 +800,7 @@
             <div class="row g-4">
                 <!-- Attendance Table -->
                 <div class="col-lg-7">
-                    <div class="modern-table">
+                    <div class="modern-table" style="overflow: visible;">
                         <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
                             <h5 class="m-0 fw-bold text-dark"><i class="fas fa-history me-2 text-primary"></i>
                                 Attendance Log</h5>
@@ -822,7 +822,7 @@
                                         data-bs-toggle="dropdown">
                                         {{ current_month }}
                                     </button>
-                                    <ul class="dropdown-menu">
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="max-height: 240px; overflow-y: auto; z-index: 1050;">
                                         <li><a class="dropdown-item" href="?month=1&year={{ current_year }}">January</a>
                                         </li>
                                         <li><a class="dropdown-item"

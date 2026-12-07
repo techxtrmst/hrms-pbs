@@ -1404,6 +1404,130 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent !important; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1 !important; border-radius: 20px !important; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8 !important; }
+
+    /* ═════════ ADMIN EDITORIAL PAPER & COBALT OVERRIDES ═════════ */
+    body.emp-editorial {
+        --keka-primary: #2443D6;
+        --keka-primary-hover: #1D37B5;
+        --keka-bg: #FBFAF7;
+        --keka-card-bg: #FFFFFF;
+        --keka-text-primary: #16203A;
+        --keka-text-secondary: #5B6274;
+        --keka-text-muted: #8C8F99;
+        --keka-border: #ECE8DF;
+        font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif !important;
+        background-color: #FBFAF7 !important;
+    }
+    body.emp-editorial .keka-welcome-banner {
+        background: #16203A !important;
+        background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 64px) !important;
+        animation: none !important;
+        box-shadow: none !important;
+        border: 1px solid #2A3554 !important;
+        border-radius: 16px !important;
+        height: auto !important;
+        min-height: 150px !important;
+        padding: 28px 32px !important;
+    }
+    body.emp-editorial .banner-blob,
+    body.emp-editorial .banner-star,
+    body.emp-editorial .banner-cloud,
+    body.emp-editorial .keka-hologram-container {
+        display: none !important;
+    }
+    body.emp-editorial .welcome-title-text {
+        font-family: "Newsreader", Georgia, serif !important;
+        font-weight: 400 !important;
+        font-size: 34px !important;
+        letter-spacing: -.02em !important;
+        color: #FFFFFF !important;
+    }
+    body.emp-editorial .welcome-subtitle-text {
+        color: #A9AFC0 !important;
+        font-size: 14px !important;
+    }
+    body.emp-editorial .welcome-avatar-circle {
+        background: #E4E8FB !important;
+        color: #2443D6 !important;
+        font-family: "Newsreader", Georgia, serif !important;
+        box-shadow: none !important;
+    }
+    body.emp-editorial .keka-pill-btn {
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+    }
+    body.emp-editorial .keka-pill-btn-white {
+        background: #FFFFFF !important;
+        color: #16203A !important;
+        border: 1px solid #FFFFFF !important;
+    }
+    body.emp-editorial .keka-pill-btn-white:hover {
+        background: #2443D6 !important;
+        border-color: #2443D6 !important;
+        color: #FFFFFF !important;
+    }
+    body.emp-editorial .keka-pill-btn-outline {
+        background: transparent !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255,255,255,.28) !important;
+    }
+    body.emp-editorial .keka-pill-btn-outline:hover {
+        background: rgba(255,255,255,.1) !important;
+    }
+    body.emp-editorial .keka-stat-card,
+    body.emp-editorial .keka-card {
+        background: #FFFFFF !important;
+        border: 1px solid #ECE8DF !important;
+        border-radius: 12px !important;
+        box-shadow: 0 1px 2px rgba(22, 32, 58, .03) !important;
+    }
+    body.emp-editorial .keka-stat-card:hover,
+    body.emp-editorial .keka-card:hover {
+        border-color: #DDD6C7 !important;
+    }
+    body.emp-editorial .keka-stat-num {
+        font-family: "Newsreader", Georgia, serif !important;
+        font-weight: 400 !important;
+        font-size: 38px !important;
+        color: #16203A !important;
+    }
+    body.emp-editorial .keka-stat-label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+        font-size: 11px !important;
+        letter-spacing: .04em !important;
+        color: #5B6274 !important;
+    }
+    body.emp-editorial .keka-card-title {
+        font-family: "Newsreader", Georgia, serif !important;
+        font-weight: 500 !important;
+        font-size: 20px !important;
+        color: #16203A !important;
+        border-bottom: 1px solid #DDD6C7 !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 16px !important;
+    }
+    body.emp-editorial .keka-view-all-link {
+        color: #2443D6 !important;
+        font-family: "IBM Plex Sans", system-ui, sans-serif !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+    }
+    body.emp-editorial .insight-grid-box {
+        background: #FBFAF7 !important;
+        border: 1px solid #ECE8DF !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+    body.emp-editorial .insight-grid-box:hover {
+        background: #F5F2EB !important;
+        border-color: #DDD6C7 !important;
+    }
+    body.emp-editorial .insight-grid-val {
+        font-family: "Newsreader", Georgia, serif !important;
+        font-weight: 400 !important;
+        color: #16203A !important;
+    }
 </style>
 {% endblock %}
 

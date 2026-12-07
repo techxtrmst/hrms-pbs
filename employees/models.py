@@ -475,7 +475,7 @@ class Attendance(models.Model):
 
     def calculate_late_arrival(self):
         """Calculate if employee is late based on their shift schedule and location timezone"""
-        from datetime import datetime, timedelta
+        from datetime import datetime
 
         import pytz
 
@@ -512,14 +512,12 @@ class Attendance(models.Model):
         if not shift:
             return
 
-        # Calculate expected start time with grace period
+        # Calculate expected shift start time
         shift_start = shift.start_time
-        grace_minutes = shift.grace_period_minutes
 
         # Convert to datetime for calculation
         # Use timezone-aware comparison for accurate late calculation (Night Shift Support)
         shift_start_dt = local_tz.localize(datetime.combine(self.date, shift_start))
-        grace_end_dt = shift_start_dt + timedelta(minutes=grace_minutes)
         clock_in_dt = local_clock_in  # Already aware and in local_tz
 
         # Check if shift is flexible
@@ -536,58 +534,42 @@ class Attendance(models.Model):
         self.is_half_day_late = False
         self.late_by_minutes = 0
 
-        # Check Late Logic
+        # Check Late Logic: any clock-in after shift start time is marked Late
         if clock_in_dt > shift_start_dt:
-            if clock_in_dt <= grace_end_dt:
-                # 1. Within Grace Period
-                # Check how many times grace was used this month
-                grace_count = (
-                    Attendance.objects.filter(
-                        employee=self.employee,
-                        date__month=self.date.month,
-                        date__year=self.date.year,
-                        is_grace_used=True,
-                    )
-                    .exclude(pk=self.pk)
-                    .count()
+            self.is_late = True
+            self.late_by_minutes = int((clock_in_dt - shift_start_dt).total_seconds() / 60)
+            self.is_grace_used = True
+
+            # Check how many late logins were already recorded this month
+            grace_count = (
+                Attendance.objects.filter(
+                    employee=self.employee,
+                    date__month=self.date.month,
+                    date__year=self.date.year,
+                    is_grace_used=True,
                 )
+                .exclude(pk=self.pk)
+                .count()
+            )
 
-                if grace_count >= shift.allowed_late_logins:
-                    # Limit Exceeded -> Apply Penalty
-                    if shift.grace_exceeded_action == "HALF_DAY":
-                        self.is_half_day_late = True
-                        if self.status not in ["ON_DUTY", "WFH", "LEAVE"]:
-                            self.status = "HALF_DAY"
-                        # We still mark grace used as they essentially used the time
-                        self.is_grace_used = True
-                    elif shift.grace_exceeded_action == "LOP":
-                        # Send email notification for LOP alert (without changing status)
-                        try:
-                            from .utils import send_lop_notification_email
+            if grace_count >= shift.allowed_late_logins:
+                # Limit Exceeded -> Apply Penalty while keeping is_late=True
+                if shift.grace_exceeded_action == "HALF_DAY":
+                    self.is_half_day_late = True
+                    if self.status not in ["ON_DUTY", "WFH", "LEAVE"]:
+                        self.status = "HALF_DAY"
+                elif shift.grace_exceeded_action == "LOP":
+                    # Send email notification for LOP alert (without changing status)
+                    try:
+                        from .utils import send_lop_notification_email
 
-                            # grace_count is excluding today, so current count is grace_count + 1
-                            send_lop_notification_email(self.employee, grace_count + 1)
-                        except Exception as e:
-                            import logging
+                        # grace_count is excluding today, so current count is grace_count + 1
+                        send_lop_notification_email(self.employee, grace_count + 1)
+                    except Exception as e:
+                        import logging
 
-                            logger = logging.getLogger(__name__)
-                            logger.error(f"Failed to trigger LOP email: {e}")
-
-                        self.is_grace_used = True
-                    else:
-                        # NONE or tracking only
-                        self.is_grace_used = True
-                else:
-                    # Allowed
-                    self.is_grace_used = True
-                    # Status remains PRESENT (or whatever it was initialized as)
-
-            else:
-                # 2. Strictly Late (Beyond Grace)
-                self.is_late = True
-                self.late_by_minutes = int((clock_in_dt - grace_end_dt).total_seconds() / 60)
-                # Usually Late Logic doesn't check grace count, you are just late.
-                # But typically Late also implies "missed grace".
+                        logger = logging.getLogger(__name__)
+                        logger.error(f"Failed to trigger LOP email: {e}")
 
     def calculate_early_departure(self):
         """Calculate if employee left early based on location timezone"""

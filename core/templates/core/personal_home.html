@@ -5,14 +5,17 @@
 {% block extra_css %}
 <!-- Modern Outfit Google Font & Animations -->
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 <style>
     :root {
-        --keka-primary: #5b47fb; /* Classic Keka Purple-Blue */
+        --keka-primary: #5b47fb;
+        /* Classic Keka Purple-Blue */
         --keka-primary-hover: #4a38df;
-        --keka-bg: #f8fafc; /* Crisp, clean background */
+        --keka-bg: #f8fafc;
+        /* Crisp, clean background */
         --keka-card-bg: #ffffff;
-        --keka-text-primary: #1e1b4b; /* Rich dark slate */
+        --keka-text-primary: #1e1b4b;
+        /* Rich dark slate */
         --keka-text-secondary: #475569;
         --keka-text-muted: #94a3b8;
         --keka-success: #10b981;
@@ -29,14 +32,14 @@
     }
 
     .keka-main-container {
-        padding: 24px;
+        padding: clamp(14px, 2.2vw, 24px);
         max-width: 1600px;
         margin: 0 auto;
     }
 
     /* Keka Styling Overrides for Sidebar active links */
     .sidebar-nav-item.active {
-        background: linear-gradient(135deg, var(--keka-primary) 0%, rgba(91,71,251,0.8) 100%) !important;
+        background: linear-gradient(135deg, var(--keka-primary) 0%, rgba(91, 71, 251, 0.8) 100%) !important;
         color: white !important;
         box-shadow: 0 4px 12px rgba(91, 71, 251, 0.2);
     }
@@ -89,8 +92,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
         padding: 12px 0;
     }
+
     .stat-row-keka:not(:last-child) {
         border-bottom: 1px dashed rgba(226, 232, 240, 0.8);
     }
@@ -98,12 +104,15 @@
     .stat-member-info {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
+        flex: 1 1 140px;
+        min-width: 0;
     }
 
     .stat-member-avatar {
         width: 38px;
         height: 38px;
+        flex-shrink: 0;
         border-radius: 50%;
         background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
         color: #0284c7;
@@ -113,14 +122,20 @@
         justify-content: center;
         font-size: 0.9rem;
         border: 2px solid white;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-member-details {
+        min-width: 0;
     }
 
     .stat-member-details .name {
         font-size: 0.85rem;
         font-weight: 700;
         color: var(--keka-text-primary);
+        word-break: break-word;
     }
+
     .stat-member-details .role {
         font-size: 0.72rem;
         color: var(--keka-text-secondary);
@@ -129,6 +144,7 @@
     .stat-number-block {
         text-align: right;
     }
+
     .stat-number-block .label {
         font-size: 0.68rem;
         color: var(--keka-text-muted);
@@ -136,6 +152,7 @@
         letter-spacing: 0.05em;
         font-weight: 600;
     }
+
     .stat-number-block .value {
         font-size: 1.1rem;
         font-weight: 800;
@@ -221,27 +238,30 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 15px;
+        flex-wrap: wrap;
+        gap: 14px;
     }
 
     .actions-time-info {
-        flex: 1;
+        flex: 1 1 160px;
+        min-width: 0;
     }
 
     .actions-time-large {
-        font-size: 2.1rem;
+        font-size: clamp(1.35rem, 2vw, 1.9rem);
         font-weight: 800;
         color: var(--keka-text-primary);
-        letter-spacing: -1px;
-        line-height: 1;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
         margin-bottom: 4px;
+        white-space: nowrap;
     }
 
     .actions-date-sub {
         font-size: 0.8rem;
         color: var(--keka-text-secondary);
         font-weight: 600;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
     }
 
     .actions-btn-primary {
@@ -249,7 +269,7 @@
         color: white;
         border: none;
         border-radius: 8px;
-        padding: 12px 24px;
+        padding: 11px 16px;
         font-weight: 700;
         font-size: 0.9rem;
         width: 100%;
@@ -257,6 +277,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
+        white-space: nowrap;
         box-shadow: 0 4px 12px rgba(91, 71, 251, 0.25);
         transition: all 0.3s ease;
         text-align: center;
@@ -406,20 +427,21 @@
     }
 
     .keka-timeline-table th {
-        font-size: 0.75rem;
+        font-size: 0.7rem;
         text-transform: uppercase;
         color: var(--keka-text-secondary);
         font-weight: 800;
-        letter-spacing: 0.05em;
-        padding: 14px 16px;
+        letter-spacing: 0.04em;
+        padding: 10px 8px;
         border-bottom: 2px solid #f1f5f9;
+        white-space: nowrap;
     }
 
     .keka-timeline-table td {
-        padding: 16px;
+        padding: 11px 8px;
         border-bottom: 1px solid #f1f5f9;
         vertical-align: middle;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         color: var(--keka-text-primary);
     }
 
@@ -431,11 +453,11 @@
     .keka-date-col {
         font-weight: 700;
         color: var(--keka-text-primary);
-        min-width: 110px;
+        min-width: 92px;
     }
 
     .keka-date-col .day-sub {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         color: var(--keka-text-secondary);
         font-weight: 600;
         margin-top: 2px;
@@ -443,7 +465,7 @@
 
     /* Attendance visual — 24-Hour Premium Visual Timeline */
     .keka-visual-wrapper-24 {
-        min-width: 240px;
+        min-width: 155px;
         vertical-align: middle !important;
     }
 
@@ -451,7 +473,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        width: 200px;
+        width: 145px;
         position: relative;
     }
 
@@ -464,13 +486,11 @@
         overflow: visible;
         border: 1px solid #e2e8f0;
         /* Draw perfect vertical grid dividers to match Keka's segments */
-        background-image: repeating-linear-gradient(
-            to right,
-            transparent,
-            transparent calc(100% / 12 - 1px),
-            #e2e8f0 calc(100% / 12 - 1px),
-            #e2e8f0 calc(100% / 12)
-        );
+        background-image: repeating-linear-gradient(to right,
+                transparent,
+                transparent calc(100% / 12 - 1px),
+                #e2e8f0 calc(100% / 12 - 1px),
+                #e2e8f0 calc(100% / 12));
     }
 
     .keka-visual-fill-24 {
@@ -497,12 +517,10 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.5) 50%,
-            rgba(255, 255, 255, 0) 100%
-        );
+        background: linear-gradient(90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.5) 50%,
+                rgba(255, 255, 255, 0) 100%);
         transform: translateX(-100%);
         animation: kekaShimmer 1.5s infinite linear;
     }
@@ -516,7 +534,8 @@
     /* Checkpoint Triangles aligned below the track matching Keka's exact pointer style */
     .keka-checkpoint-triangle {
         position: absolute;
-        bottom: -7.5px; /* sit perfectly right below the 10px track */
+        bottom: -7.5px;
+        /* sit perfectly right below the 10px track */
         transform: translateX(-50%);
         width: 0;
         height: 0;
@@ -528,11 +547,13 @@
     }
 
     .keka-triangle-in {
-        border-bottom: 6.5px solid #10b981; /* bright green for check-in */
+        border-bottom: 6.5px solid #10b981;
+        /* bright green for check-in */
     }
 
     .keka-triangle-out {
-        border-bottom: 6.5px solid #ef4444; /* bright red for check-out */
+        border-bottom: 6.5px solid #ef4444;
+        /* bright red for check-out */
     }
 
     .keka-checkpoint-triangle:hover {
@@ -567,6 +588,7 @@
         transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
         opacity: 0;
     }
+
     .keka-tooltip-card::after {
         content: "";
         position: absolute;
@@ -576,10 +598,12 @@
         border: 8px solid transparent;
         border-top-color: rgba(255, 255, 255, 0.95);
     }
+
     .keka-tooltip-container {
         position: relative;
         cursor: pointer;
     }
+
     .keka-tooltip-container:hover .keka-tooltip-card {
         display: block;
         opacity: 1;
@@ -593,6 +617,7 @@
         gap: 4px;
         margin-bottom: 24px;
     }
+
     .timings-week-day {
         width: 32px;
         height: 32px;
@@ -606,15 +631,18 @@
         background: #f1f5f9;
         transition: all 0.3s ease;
     }
+
     .timings-week-day.active {
         background: var(--keka-primary);
         color: white;
         box-shadow: 0 4px 10px rgba(91, 71, 251, 0.3);
         transform: scale(1.1);
     }
+
     .timings-progress-wrapper {
         margin: 16px 0;
     }
+
     .timings-progress-bar {
         height: 8px;
         background: #e2e8f0;
@@ -622,6 +650,7 @@
         overflow: hidden;
         position: relative;
     }
+
     .timings-progress-fill {
         height: 100%;
         background: linear-gradient(90deg, #5b47fb 0%, #3b82f6 100%);
@@ -630,12 +659,14 @@
         transition: width 1s cubic-bezier(0.25, 1, 0.5, 1);
         box-shadow: 0 1px 3px rgba(91, 71, 251, 0.2);
     }
+
     .timings-progress-fill.keka-active-session {
         background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%) !important;
         box-shadow: 0 0 12px rgba(0, 242, 254, 0.65), 0 0 4px rgba(79, 172, 254, 0.4);
         position: relative;
         overflow: hidden;
     }
+
     .timings-progress-fill.keka-active-session::after {
         content: "";
         position: absolute;
@@ -643,15 +674,14 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.6) 50%,
-            rgba(255, 255, 255, 0) 100%
-        );
+        background: linear-gradient(90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.6) 50%,
+                rgba(255, 255, 255, 0) 100%);
         transform: translateX(-100%);
         animation: kekaShimmer 1.5s infinite linear;
     }
+
     .timings-labels {
         display: flex;
         justify-content: space-between;
@@ -669,10 +699,10 @@
         font-weight: 700;
         font-size: 0.88rem;
         color: var(--keka-primary);
-        background: rgba(91,71,251,0.07);
+        background: rgba(91, 71, 251, 0.07);
         padding: 5px 12px;
         border-radius: 20px;
-        border: 1px solid rgba(91,71,251,0.15);
+        border: 1px solid rgba(91, 71, 251, 0.15);
         letter-spacing: 0.01em;
     }
 
@@ -696,27 +726,32 @@
         transition: all 0.2s ease;
         text-decoration: none;
     }
+
     .loc-btn-in {
-        background: rgba(91,71,251,0.08);
+        background: rgba(91, 71, 251, 0.08);
         color: var(--keka-primary);
-        border: 1px solid rgba(91,71,251,0.18);
+        border: 1px solid rgba(91, 71, 251, 0.18);
     }
+
     .loc-btn-in:hover {
         background: var(--keka-primary);
         color: white;
         transform: scale(1.1);
     }
+
     .loc-btn-out {
-        background: rgba(239,68,68,0.08);
+        background: rgba(239, 68, 68, 0.08);
         color: var(--keka-danger);
-        border: 1px solid rgba(239,68,68,0.18);
+        border: 1px solid rgba(239, 68, 68, 0.18);
         margin-left: 4px;
     }
+
     .loc-btn-out:hover {
         background: var(--keka-danger);
         color: white;
         transform: scale(1.1);
     }
+
     .loc-btn-none {
         background: #f8fafc;
         color: #cbd5e1;
@@ -725,19 +760,27 @@
     }
 
     @keyframes slideUp {
-        from { opacity: 0; transform: translateY(30px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
     }
 
     /* Arrival and general status badges */
     .keka-badge {
-        font-size: 0.75rem;
+        font-size: 0.71rem;
         font-weight: 700;
-        padding: 4px 10px;
+        padding: 4px 8px;
         border-radius: 6px;
         display: inline-flex;
         align-items: center;
         gap: 4px;
+        white-space: nowrap;
     }
 
     .keka-badge-ontime {
@@ -823,6 +866,7 @@
     .popover-time-item span.green {
         color: var(--keka-success);
     }
+
     .popover-time-item span.red {
         color: var(--keka-danger);
     }
@@ -847,6 +891,37 @@
     .popover-regularise-btn:hover {
         background: var(--keka-primary);
         color: white;
+    }
+
+    .keka-badge-reg-pending {
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        white-space: nowrap;
+    }
+
+    .popover-regularise-status {
+        border-radius: 6px;
+        padding: 6px 8px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 0.78rem;
+        margin-top: 10px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .popover-regularise-status.pending {
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+    }
+
+    .popover-regularise-status.approved {
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--keka-success);
     }
 
     /* Interactive Confetti Overlay */
@@ -875,14 +950,14 @@
         border: 1px solid var(--keka-border);
         border-radius: 12px;
         padding: 10px;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
         z-index: 101;
         width: 240px;
         display: none;
         animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .keka-map-trigger:hover + .keka-map-popup {
+    .keka-map-trigger:hover+.keka-map-popup {
         display: block;
     }
 
@@ -904,6 +979,7 @@
             opacity: 0;
             transform: translateY(10px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -914,25 +990,24 @@
 
 {% block content %}
 <!-- Hidden Page Context Context -->
-<div id="page-context"
-     data-csrf="{{ csrf_token }}"
-     data-clock-in="{{ attendance.clock_in|date:'Y-m-d H:i:s' }}"
-     data-avg-hours="{{ avg_hours|default:'00:00' }}"
-     data-user-timezone="{{ user_timezone }}"
-     style="display:none;">
+<div id="page-context" data-csrf="{{ csrf_token }}" data-clock-in="{{ attendance.clock_in|date:'Y-m-d H:i:s' }}"
+    data-avg-hours="{{ avg_hours|default:'00:00' }}" data-user-timezone="{{ user_timezone }}" style="display:none;">
 </div>
 
 <div class="keka-main-container">
     <!-- Welcome Header Greeting -->
     <div class="row mb-4 align-items-center">
         <div class="col-12 col-md-6">
-            <h4 class="fw-bold text-dark animate__animated animate__fadeIn" style="font-size: 1.6rem; color: var(--keka-text-primary) !important;">
+            <h4 class="fw-bold text-dark animate__animated animate__fadeIn"
+                style="font-size: 1.6rem; color: var(--keka-text-primary) !important;">
                 <span id="dynamic-greeting">Good Morning</span>, {{ request.user.first_name }}! 👋
             </h4>
-            <p class="text-secondary mb-0" style="font-size: 0.95rem; font-weight: 500;">Here's what's happening today.</p>
+            <p class="text-secondary mb-0" style="font-size: 0.95rem; font-weight: 500;">Here's what's happening today.
+            </p>
         </div>
         <div class="col-12 col-md-6 text-md-end mt-2 mt-md-0">
-            <div id="header-date" class="d-inline-block fw-bold text-secondary px-3 py-2 bg-white rounded-3 border" style="font-size: 0.88rem; box-shadow: var(--keka-shadow);">
+            <div id="header-date" class="d-inline-block fw-bold text-secondary px-3 py-2 bg-white rounded-3 border"
+                style="font-size: 0.88rem; box-shadow: var(--keka-shadow);">
                 -- -- ----
             </div>
         </div>
@@ -942,22 +1017,25 @@
     <div class="row g-4">
 
         <!-- Column 1: Attendance Stats -->
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="keka-portal-card" style="height: 100%;">
                 <div class="card-header-keka">
                     <i class="far fa-calendar-check"></i>
                     <h5>Attendance Stats</h5>
-                    <div class="ms-auto">
-                        <span style="font-size: 0.72rem; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 4px 10px; border-radius: 20px;">
+                    <div class="ms-auto flex-shrink-0">
+                        <span
+                            style="font-size: 0.72rem; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 4px 10px; border-radius: 20px; white-space: nowrap;">
                             Last 30 Days
                         </span>
                     </div>
                 </div>
 
                 <!-- Stat Me (REAL DATA) -->
-                <div class="stat-row-keka" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #bae6fd;">
+                <div class="stat-row-keka"
+                    style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #bae6fd;">
                     <div class="stat-member-info">
-                        <div class="stat-member-avatar" style="background: linear-gradient(135deg, #3b82f6 0%, #0284c7 100%); color: white; font-weight: 800;">
+                        <div class="stat-member-avatar"
+                            style="background: linear-gradient(135deg, #3b82f6 0%, #0284c7 100%); color: white; font-weight: 800;">
                             {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper }}
                         </div>
                         <div class="stat-member-details">
@@ -978,57 +1056,68 @@
                 </div>
 
                 <!-- Team Members Divider -->
-                <div style="font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 0 8px 0; display: flex; align-items: center; gap: 6px;">
+                <div
+                    style="font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 0 8px 0; display: flex; align-items: center; gap: 6px;">
                     <i class="fas fa-users" style="color: #5b47fb;"></i>
                     My Team
                     {% if team_members_data %}
-                    <span style="background: #ede9fe; color: #5b47fb; font-size: 0.65rem; font-weight: 800; padding: 1px 7px; border-radius: 20px; margin-left: 4px;">{{ team_members_data|length }}</span>
+                    <span
+                        style="background: #ede9fe; color: #5b47fb; font-size: 0.65rem; font-weight: 800; padding: 1px 7px; border-radius: 20px; margin-left: 4px;">{{ team_members_data|length }}</span>
                     {% endif %}
                 </div>
 
                 <!-- Team Member Rows -->
-                <div style="display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; padding-right: 4px;">
+                <div
+                    style="display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; padding-right: 4px;">
                     {% if team_members_data %}
-                        {% for member in team_members_data %}
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; transition: all 0.2s;"
-                             onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
-                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-                                <!-- Avatar -->
-                                {% if member.profile_picture %}
-                                <img src="{{ member.profile_picture }}" alt="{{ member.name }}"
-                                     style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.08); flex-shrink:0;">
-                                {% else %}
-                                <div style="width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+                    {% for member in team_members_data %}
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; transition: all 0.2s;"
+                        onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
+                            <!-- Avatar -->
+                            {% if member.profile_picture %}
+                            <img src="{{ member.profile_picture }}" alt="{{ member.name }}"
+                                style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.08); flex-shrink:0;">
+                            {% else %}
+                            <div style="width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
                                             color: #5b47fb; font-size: 0.78rem; font-weight: 800;
                                             display:flex; align-items:center; justify-content:center; flex-shrink:0;
                                             border: 2px solid #fff; box-shadow: 0 2px 6px rgba(91,71,251,0.1);">
-                                    {{ member.initials }}
-                                </div>
-                                {% endif %}
-                                <!-- Name & designation -->
-                                <div style="min-width: 0;">
-                                    <div style="font-size: 0.8rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ member.name }}</div>
-                                    <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ member.designation }}</div>
-                                </div>
+                                {{ member.initials }}
                             </div>
-                            <!-- Right side: stats -->
-                            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; margin-left: 8px;">
-                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+                            {% endif %}
+                            <!-- Name & designation -->
+                            <div style="min-width: 0;">
+                                <div
+                                    style="font-size: 0.8rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ member.name }}</div>
+                                <div
+                                    style="font-size: 0.68rem; color: #94a3b8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ member.designation }}</div>
+                            </div>
+                        </div>
+                        <!-- Right side: stats -->
+                        <div
+                            style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; margin-left: 8px;">
+                            <span
+                                style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap;
                                              background: {{ member.today_status_color }}1a; color: {{ member.today_status_color }}; border: 1px solid {{ member.today_status_color }}33;">
-                                    ● {{ member.today_status_label }}
-                                </span>
-                                <div style="display: flex; gap: 8px;">
-                                    <span style="font-size: 0.65rem; color: #64748b; font-weight: 600;">{{ member.avg_hours }}h avg</span>
-                                    <span style="font-size: 0.65rem; color: #10b981; font-weight: 700;">{{ member.on_time_pct }} on-time</span>
-                                </div>
+                                ● {{ member.today_status_label }}
+                            </span>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="font-size: 0.65rem; color: #64748b; font-weight: 600;">{{ member.avg_hours }}h avg</span>
+                                <span style="font-size: 0.65rem; color: #10b981; font-weight: 700;">{{ member.on_time_pct }} on-time</span>
                             </div>
                         </div>
-                        {% endfor %}
+                    </div>
+                    {% endfor %}
                     {% else %}
-                        <div style="text-align: center; padding: 20px; color: #cbd5e1; font-size: 0.82rem; font-weight: 600;">
-                            <i class="fas fa-users" style="font-size: 1.5rem; margin-bottom: 8px; display: block; opacity: 0.4;"></i>
-                            No team members found
-                        </div>
+                    <div
+                        style="text-align: center; padding: 20px; color: #cbd5e1; font-size: 0.82rem; font-weight: 600;">
+                        <i class="fas fa-users"
+                            style="font-size: 1.5rem; margin-bottom: 8px; display: block; opacity: 0.4;"></i>
+                        No team members found
+                    </div>
                     {% endif %}
                 </div>
             </div>
@@ -1037,11 +1126,13 @@
 
 
         <!-- Column 2: Timings -->
-        <div class="col-12 col-lg-4">
-            <div class="keka-portal-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="keka-portal-card"
+                style="display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <div class="card-header-keka" style="border-bottom: none; margin-bottom: 12px; padding-bottom: 0;">
-                        <i class="far fa-clock" style="color: #4f46e5; background: #eef2ff; font-size: 1.2rem; padding: 10px; border-radius: 10px;"></i>
+                        <i class="far fa-clock"
+                            style="color: #4f46e5; background: #eef2ff; font-size: 1.2rem; padding: 10px; border-radius: 10px;"></i>
                         <h5 style="font-size: 1.15rem; font-weight: 800; color: #1e1b4b;">Timings</h5>
                     </div>
 
@@ -1056,20 +1147,21 @@
                         <div class="timings-week-day" data-day="6">S</div>
                     </div>
 
-                    <div class="timings-shift-title" style="font-size: 1.15rem; font-weight: 800; color: #1e1b4b; margin-top: 15px; margin-bottom: 4px;">
+                    <div class="timings-shift-title"
+                        style="font-size: 1.15rem; font-weight: 800; color: #1e1b4b; margin-top: 15px; margin-bottom: 4px;">
                         {% if assigned_shift %}
-                            {{ assigned_shift.name }}
+                        {{ assigned_shift.name }}
                         {% else %}
-                            General Shift
+                        General Shift
                         {% endif %}
                     </div>
 
                     <!-- Shift start–end time -->
                     <div style="font-size: 0.88rem; font-weight: 600; color: #64748b; margin-bottom: 16px;">
                         {% if assigned_shift %}
-                            {{ assigned_shift.start_time|time:"h:i A" }} – {{ assigned_shift.end_time|time:"h:i A" }}
+                        {{ assigned_shift.start_time|time:"h:i A" }} – {{ assigned_shift.end_time|time:"h:i A" }}
                         {% else %}
-                            09:00 AM – 06:00 PM
+                        09:00 AM – 06:00 PM
                         {% endif %}
                     </div>
 
@@ -1077,24 +1169,37 @@
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
                         <span style="font-size: 0.82rem; color: #64748b; font-weight: 700;">Working:</span>
                         {% if assigned_shift %}
-                            {% if assigned_shift.monday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Mon</span>{% endif %}
-                            {% if assigned_shift.tuesday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Tue</span>{% endif %}
-                            {% if assigned_shift.wednesday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Wed</span>{% endif %}
-                            {% if assigned_shift.thursday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Thu</span>{% endif %}
-                            {% if assigned_shift.friday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Fri</span>{% endif %}
-                            {% if assigned_shift.saturday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Sat</span>{% endif %}
-                            {% if assigned_shift.sunday %}<span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Sun</span>{% endif %}
+                        {% if assigned_shift.monday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Mon</span>{% endif %}
+                        {% if assigned_shift.tuesday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Tue</span>{% endif %}
+                        {% if assigned_shift.wednesday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Wed</span>{% endif %}
+                        {% if assigned_shift.thursday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Thu</span>{% endif %}
+                        {% if assigned_shift.friday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Fri</span>{% endif %}
+                        {% if assigned_shift.saturday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Sat</span>{% endif %}
+                        {% if assigned_shift.sunday %}<span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Sun</span>{% endif %}
                         {% else %}
-                            <span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Mon</span>
-                            <span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Tue</span>
-                            <span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Wed</span>
-                            <span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Thu</span>
-                            <span style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Fri</span>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Mon</span>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Tue</span>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Wed</span>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Thu</span>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #f5f3ff; color: #5b47fb; border: 1px solid #ede9fe;">Fri</span>
                         {% endif %}
                     </div>
 
                     <!-- Grace period info -->
-                    <div style="font-size: 0.85rem; color: #64748b; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <div
+                        style="font-size: 0.85rem; color: #64748b; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <i class="fas fa-shield-alt" style="color: #10b981; font-size: 0.95rem;"></i>
                         <span>Grace: <strong style="color: #334155; font-weight: 700;">{{ assigned_shift.grace_period_minutes|default:15 }} min</strong></span>
                         <span style="color: #cbd5e1;">·</span>
@@ -1103,59 +1208,67 @@
 
                     <!-- Break & Refreshment Timings -->
                     <div style="margin-bottom: 16px;">
-                        <div style="font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                        <div
+                            style="font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                             <i class="fas fa-coffee" style="color: #f59e0b;"></i> Break & Refreshment Timings
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 6px;">
                             {% if shift_breaks %}
-                                {% for brk in shift_breaks %}
-                                <div style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <i class="fas {% if 'lunch' in brk.name|lower %}fa-utensils{% elif 'tea' in brk.name|lower or 'coffee' in brk.name|lower %}fa-coffee{% elif 'dinner' in brk.name|lower %}fa-moon{% else %}fa-pause-circle{% endif %}"
-                                           style="font-size: 0.78rem; color: #64748b;"></i>
-                                        <span style="font-size: 0.8rem; font-weight: 700; color: #334155;">{{ brk.name }}</span>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span style="font-size: 0.78rem; font-weight: 600; color: #475569;">
-                                            {{ brk.start_time|time:"h:i A" }} – {{ brk.end_time|time:"h:i A" }}
-                                        </span>
-                                        {% if brk.duration_minutes %}
-                                        <span style="font-size: 0.7rem; font-weight: 700; background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 20px; border: 1px solid #fde68a;">
-                                            {{ brk.duration_minutes }}m
-                                        </span>
-                                        {% endif %}
-                                    </div>
+                            {% for brk in shift_breaks %}
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas {% if 'lunch' in brk.name|lower %}fa-utensils{% elif 'tea' in brk.name|lower or 'coffee' in brk.name|lower %}fa-coffee{% elif 'dinner' in brk.name|lower %}fa-moon{% else %}fa-pause-circle{% endif %}"
+                                        style="font-size: 0.78rem; color: #64748b;"></i>
+                                    <span style="font-size: 0.8rem; font-weight: 700; color: #334155;">{{ brk.name }}</span>
                                 </div>
-                                {% endfor %}
-                            {% elif assigned_shift.lunch_break_start and assigned_shift.lunch_break_end %}
-                                <!-- Fallback: show lunch_break_start/end from the shift itself -->
-                                <div style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <i class="fas fa-utensils" style="font-size: 0.78rem; color: #64748b;"></i>
-                                        <span style="font-size: 0.8rem; font-weight: 700; color: #334155;">Lunch Break</span>
-                                    </div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: 0.78rem; font-weight: 600; color: #475569;">
-                                        {{ assigned_shift.lunch_break_start|time:"h:i A" }} – {{ assigned_shift.lunch_break_end|time:"h:i A" }}
+                                        {{ brk.start_time|time:"h:i A" }} – {{ brk.end_time|time:"h:i A" }}
                                     </span>
+                                    {% if brk.duration_minutes %}
+                                    <span
+                                        style="font-size: 0.7rem; font-weight: 700; background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 20px; border: 1px solid #fde68a;">
+                                        {{ brk.duration_minutes }}m
+                                    </span>
+                                    {% endif %}
                                 </div>
+                            </div>
+                            {% endfor %}
+                            {% elif assigned_shift.lunch_break_start and assigned_shift.lunch_break_end %}
+                            <!-- Fallback: show lunch_break_start/end from the shift itself -->
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-utensils" style="font-size: 0.78rem; color: #64748b;"></i>
+                                    <span style="font-size: 0.8rem; font-weight: 700; color: #334155;">Lunch
+                                        Break</span>
+                                </div>
+                                <span style="font-size: 0.78rem; font-weight: 600; color: #475569;">
+                                    {{ assigned_shift.lunch_break_start|time:"h:i A" }} – {{ assigned_shift.lunch_break_end|time:"h:i A" }}
+                                </span>
+                            </div>
                             {% else %}
-                                <div style="font-size: 0.78rem; color: #cbd5e1; font-weight: 600; padding: 4px 0; text-align: center;">
-                                    No break timings configured
-                                </div>
+                            <div
+                                style="font-size: 0.78rem; color: #cbd5e1; font-weight: 600; padding: 4px 0; text-align: center;">
+                                No break timings configured
+                            </div>
                             {% endif %}
                         </div>
                     </div>
 
                     <!-- Real progress bar based on actual hours worked today -->
                     <div class="timings-progress-wrapper"
-                         data-is-currently-clocked-in="{% if attendance and attendance.is_currently_clocked_in %}true{% else %}false{% endif %}"
-                         data-today-worked-pct="{{ today_worked_pct|default:0 }}"
-                         data-today-worked-hours="{{ today_worked_hours_raw|default:0.0 }}"
-                         data-shift-goal-hours="{{ shift_goal_hours|default:9.0 }}"
-                         data-clock-in-time="{% if attendance and attendance.is_currently_clocked_in and attendance.clock_in %}{{ attendance.clock_in|date:'c' }}{% endif %}">
+                        data-is-currently-clocked-in="{% if attendance and attendance.is_currently_clocked_in %}true{% else %}false{% endif %}"
+                        data-today-worked-pct="{{ today_worked_pct|default:0 }}"
+                        data-today-worked-hours="{{ today_worked_hours_raw|default:0.0 }}"
+                        data-shift-goal-hours="{{ shift_goal_hours|default:9.0 }}"
+                        data-clock-in-time="{% if attendance and attendance.is_currently_clocked_in and attendance.clock_in %}{{ attendance.clock_in|date:'c' }}{% endif %}">
                         <div class="timings-progress-bar">
-                            <div id="timings-progress-fill" class="timings-progress-fill {% if attendance and attendance.is_currently_clocked_in %}keka-active-session{% endif %}"
-                                 style="width: {% if today_worked_pct > 0 %}{{ today_worked_pct }}{% elif attendance and attendance.is_currently_clocked_in %}5{% else %}0{% endif %}%;"></div>
+                            <div id="timings-progress-fill"
+                                class="timings-progress-fill {% if attendance and attendance.is_currently_clocked_in %}keka-active-session{% endif %}"
+                                style="width: {% if today_worked_pct > 0 %}{{ today_worked_pct }}{% elif attendance and attendance.is_currently_clocked_in %}5{% else %}0{% endif %}%;">
+                            </div>
                         </div>
                         <div class="timings-labels">
                             <span id="timings-worked-label">Worked: {{ today_worked_display|default:"0:00" }}hrs</span>
@@ -1164,7 +1277,8 @@
                     </div>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #64748b; font-weight: 600; margin-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.6); padding-top: 12px;">
+                <div
+                    style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #64748b; font-weight: 600; margin-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.6); padding-top: 12px;">
                     <i class="fas fa-map-marker-alt" style="color: #64748b; font-size: 0.95rem;"></i>
                     <span>{{ employee.location.name|default:"Hyderabad" }}</span>
                     <span style="color: #cbd5e1;">·</span>
@@ -1175,7 +1289,7 @@
         </div>
 
         <!-- Column 3: Actions (Clock widgets + desk illustration) -->
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-md-12 col-xl-4">
             <div class="keka-portal-card">
                 <div class="card-header-keka">
                     <i class="fas fa-bolt"></i>
@@ -1189,37 +1303,47 @@
 
                         <!-- Primary Web Clock-in Action Button -->
                         {% if attendance and attendance.is_currently_clocked_in %}
-                            <button class="actions-btn-primary bg-danger" onclick="handleClockAction('out', 'WEB', this)">
-                                <i class="fas fa-sign-out-alt"></i>
-                                <span id="timer-display">Web Clock-out</span>
-                            </button>
+                        <button class="actions-btn-primary bg-danger" onclick="handleClockAction('out', 'WEB', this)">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span id="timer-display">Web Clock-out</span>
+                        </button>
                         {% else %}
-                            <button class="actions-btn-primary" onclick="handleClockAction('in', 'WEB', this)">
-                                <i class="fas fa-fingerprint"></i>
-                                <span>Web Clock-in</span>
-                            </button>
+                        <button class="actions-btn-primary" onclick="handleClockAction('in', 'WEB', this)">
+                            <i class="fas fa-fingerprint"></i>
+                            <span>Web Clock-in</span>
+                        </button>
                         {% endif %}
 
                         <div class="actions-links-container">
-                            <a href="{% url 'forgot_password' %}" class="actions-link-item"><i class="fas fa-key"></i> Forgot ID</a>
-                            <a href="#" class="actions-link-item" onclick="handleClockAction('in', 'REMOTE', this)"><i class="fas fa-globe"></i> Remote Clock-in</a>
-                            <a href="#" class="actions-link-item" onclick="handleClockAction('in', 'WFH', this); return false;"><i class="fas fa-home"></i> Work From Home</a>
+                            <a href="{% url 'forgot_password' %}" class="actions-link-item"><i class="fas fa-key"></i>
+                                Forgot ID</a>
+                            <a href="#" class="actions-link-item" onclick="handleClockAction('in', 'REMOTE', this)"><i
+                                    class="fas fa-globe"></i> Remote Clock-in</a>
+                            <a href="#" class="actions-link-item"
+                                onclick="handleClockAction('in', 'WFH', this); return false;"><i
+                                    class="fas fa-home"></i> Work From Home</a>
                         </div>
                     </div>
 
                     <!-- Beautiful interactive SVG digital workspace desk illustration -->
                     <div style="flex: 0 0 110px; text-align: center;">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" style="width: 100%; max-height: 130px; margin-top: 10px;" class="animate__animated animate__fadeIn delay-1s">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180"
+                            style="width: 100%; max-height: 130px; margin-top: 10px;"
+                            class="animate__animated animate__fadeIn delay-1s">
                             <circle cx="100" cy="90" r="75" fill="rgba(91,71,251,0.05)" />
                             <!-- Desk -->
-                            <line x1="15" y1="140" x2="185" y2="140" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" />
+                            <line x1="15" y1="140" x2="185" y2="140" stroke="#e2e8f0" stroke-width="4"
+                                stroke-linecap="round" />
                             <!-- Computer monitor/laptop -->
                             <rect x="65" y="70" width="70" height="46" rx="5" fill="#475569" />
                             <rect x="70" y="75" width="60" height="36" rx="3" fill="#ffffff" />
                             <!-- Screen display visual lines -->
-                            <line x1="76" y1="82" x2="105" y2="82" stroke="#5b47fb" stroke-width="2.5" stroke-linecap="round" />
-                            <line x1="76" y1="90" x2="120" y2="90" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
-                            <line x1="76" y1="98" x2="95" y2="98" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="76" y1="82" x2="105" y2="82" stroke="#5b47fb" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="76" y1="90" x2="120" y2="90" stroke="#10b981" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="76" y1="98" x2="95" y2="98" stroke="#f59e0b" stroke-width="2.5"
+                                stroke-linecap="round" />
                             <!-- Laptop stand -->
                             <path d="M92,116 L108,116 L104,126 L96,126 Z" fill="#64748b" />
                             <line x1="82" y1="128" x2="118" y2="128" stroke="#64748b" stroke-width="2" />
@@ -1228,9 +1352,11 @@
                             <path d="M44,112 Q34,92 38,82 Q44,97 44,112 Q54,92 50,82 Q44,97 44,112 Z" fill="#10b981" />
                             <!-- Coffee Mug -->
                             <rect x="150" y="116" width="14" height="18" rx="2" fill="#ef4444" />
-                            <path d="M164,120 C167,120 167,126 164,126" stroke="#ef4444" stroke-width="2.5" fill="none" />
+                            <path d="M164,120 C167,120 167,126 164,126" stroke="#ef4444" stroke-width="2.5"
+                                fill="none" />
                             <!-- Sparks -->
-                            <circle cx="160" cy="50" r="3" fill="#5b47fb" class="animate__animated animate__pulse animate__infinite" />
+                            <circle cx="160" cy="50" r="3" fill="#5b47fb"
+                                class="animate__animated animate__pulse animate__infinite" />
                             <circle cx="45" cy="55" r="2.5" fill="#f59e0b" />
                         </svg>
                     </div>
@@ -1252,23 +1378,24 @@
                 <i class="fas fa-history"></i>
                 <h4>Logs</h4>
                 {% if attendance and attendance.is_currently_clocked_in %}
-                    <span class="logs-current-badge">
-                        <i class="fas fa-dot-circle animate__animated animate__flash animate__infinite"></i>
-                        {% if attendance.status == 'WFH' %}
-                            Work From Home
-                        {% elif attendance.status == 'REMOTE' %}
-                            Remote
-                        {% else %}
-                            In Office
-                        {% endif %}
-                    </span>
+                <span class="logs-current-badge">
+                    <i class="fas fa-dot-circle animate__animated animate__flash animate__infinite"></i>
+                    {% if attendance.status == 'WFH' %}
+                    Work From Home
+                    {% elif attendance.status == 'REMOTE' %}
+                    Remote
+                    {% else %}
+                    In Office
+                    {% endif %}
+                </span>
                 {% else %}
-                    <span class="logs-current-badge out-office"><i class="far fa-dot-circle"></i> Out of Office</span>
+                <span class="logs-current-badge out-office"><i class="far fa-dot-circle"></i> Out of Office</span>
                 {% endif %}
             </div>
 
             <!-- Dynamic month filter buttons (real, clickable) -->
-            <div style="display:flex; align-items:center; gap:6px; background:#f1f5f9; border-radius:20px; padding:4px;">
+            <div
+                style="display:flex; align-items:center; gap:6px; background:#f1f5f9; border-radius:20px; padding:4px;">
                 <!-- 30 Days quick filter -->
                 <a href="?" style="
                     padding: 6px 14px;
@@ -1288,8 +1415,8 @@
                 ">30 Days</a>
 
                 {% for mf in month_filters %}
-                    {% if mf.key != active_filter or active_filter == '30days' %}
-                        <a href="?month={{ mf.month }}&year={{ mf.year }}" style="
+                {% if mf.key != active_filter or active_filter == '30days' %}
+                <a href="?month={{ mf.month }}&year={{ mf.year }}" style="
                             padding: 6px 14px;
                             border-radius: 16px;
                             font-size: 0.78rem;
@@ -1305,8 +1432,8 @@
                                 background: transparent;
                             {% endif %}
                         ">{{ mf.label }}</a>
-                    {% else %}
-                        <a href="?month={{ mf.month }}&year={{ mf.year }}" style="
+                {% else %}
+                <a href="?month={{ mf.month }}&year={{ mf.year }}" style="
                             padding: 6px 14px;
                             border-radius: 16px;
                             font-size: 0.78rem;
@@ -1316,20 +1443,21 @@
                             color: white;
                             box-shadow: 0 2px 6px rgba(91,71,251,0.25);
                         ">{{ mf.label }}</a>
-                    {% endif %}
+                {% endif %}
                 {% endfor %}
             </div>
         </div>
 
-        <div class="table-responsive" style="overflow: visible;">
-            <table class="keka-timeline-table" style="overflow: visible;">
+        <div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+            <table class="keka-timeline-table">
                 <thead>
                     <tr>
                         <th style="font-weight: 700; color: #64748b;">Date</th>
                         <th>
                             <div style="display: flex; flex-direction: column; gap: 4px;">
                                 <span style="font-weight: 700; color: #64748b;">Attendance Visual</span>
-                                <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: #94a3b8; font-weight: 700; padding: 0 4px; width: 200px; margin-top: 4px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; font-size: 0.6rem; color: #94a3b8; font-weight: 700; padding: 0 2px; width: 145px; margin-top: 4px;">
                                     <span>12AM</span>
                                     <span>6AM</span>
                                     <span>12PM</span>
@@ -1347,211 +1475,274 @@
                 </thead>
                 <tbody>
                     {% if attendance_history %}
-                        {% for record in attendance_history %}
-                            <tr>
-                                <!-- Date Column (real) -->
-                                <td class="keka-date-col">
-                                    <div style="font-weight: 700; color: #1e1b4b; font-size: 0.88rem;">{{ record.date|date:"M d, D" }}</div>
-                                    <div class="day-sub" style="font-weight: 600;">
-                                        {% if record.status == 'WEEKLY_OFF' %}Weekly Off
-                                        {% elif record.status == 'HOLIDAY' %}Holiday
-                                        {% elif record.status == 'LEAVE' %}On Leave
-                                        {% elif record.status == 'PRESENT' %}In Office
-                                        {% elif record.status == 'REMOTE' %}Remote
-                                        {% elif record.status == 'WFH' %}Work From Home
-                                        {% elif record.status == 'HYBRID' %}Hybrid
-                                        {% elif record.status == 'HALF_DAY' %}Half Day
-                                        {% elif record.status == 'MISSED' %}Missed
-                                        {% elif record.status == 'NOT_LOGGED_IN' %}Not Logged In
-                                        {% else %}{{ record.status|title }}
+                    {% for record in attendance_history %}
+                    <tr>
+                        <!-- Date Column (real) -->
+                        <td class="keka-date-col" style="white-space: nowrap;">
+                            <div style="font-weight: 700; color: #1e1b4b; font-size: 0.88rem; white-space: nowrap;">{{ record.date|date:"M d, D" }}</div>
+                            <div class="day-sub" style="font-weight: 600; white-space: nowrap;">
+                                {% if record.status == 'WEEKLY_OFF' %}Weekly Off
+                                {% elif record.status == 'HOLIDAY' %}Holiday
+                                {% elif record.status == 'LEAVE' %}On Leave
+                                {% elif record.status == 'PRESENT' %}In Office
+                                {% elif record.status == 'REMOTE' %}Remote
+                                {% elif record.status == 'WFH' %}Work From Home
+                                {% elif record.status == 'HYBRID' %}Hybrid
+                                {% elif record.status == 'HALF_DAY' %}Half Day
+                                {% elif record.status == 'MISSED' or record.status == 'NOT_LOGGED_IN' %}
+                                    {% if record.leave_status == 'PENDING' %}Applied for Leave
+                                    {% elif record.status == 'MISSED' %}Missed
+                                    {% else %}Not Logged In
+                                    {% endif %}
+                                {% else %}{{ record.status|title }}
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Attendance Visual Progress Bar -->
+                        <td class="keka-visual-wrapper-24" style="overflow: visible;">
+                            <div class="keka-attendance-visual-container-24 keka-tooltip-container"
+                                style="overflow: visible;">
+                                <div class="keka-visual-track-24"
+                                    data-sessions="[{% for s in record.day_sessions %}{&quot;in&quot;: &quot;{{ s.in_time }}&quot;, &quot;out&quot;: &quot;{{ s.out_time }}&quot;, &quot;is_active&quot;: {% if s.is_active %}true{% else %}false{% endif %}, &quot;type&quot;: &quot;{{ s.type }}&quot;, &quot;in_label&quot;: &quot;{{ s.clock_in }}&quot;, &quot;out_label&quot;: &quot;{{ s.clock_out }}&quot;}{% if not forloop.last %},{% endif %}{% endfor %}]"
+                                    data-status="{{ record.status }}"
+                                    data-is-active="{% if record.is_currently_clocked_in %}true{% else %}false{% endif %}">
+                                </div>
+
+                                <!-- Interactive detail card on hover -->
+                                <div class="keka-tooltip-card">
+                                    <div
+                                        style="font-weight: 700; color: #5b47fb; font-size: 0.85rem; margin-bottom: 8px; border-bottom: 1px solid rgba(226,232,240,0.6); padding-bottom: 6px;">
+                                        {% if record.status == 'WFH' %}Work From Home{% else %}{{ record.status|title }}{% endif %} Shift
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                                        <div><span style="color:#64748b;">Shift:</span> <strong style="float:right;">{% if assigned_shift %}{{ assigned_shift.start_time|time:"h:i A" }} - {{ assigned_shift.end_time|time:"h:i A" }}{% else %}09:00 AM - 06:00 PM{% endif %}</strong></div>
+                                        {% if record.clock_in %}
+                                        <div><span style="color:#64748b;">Login:</span> <strong
+                                                style="float:right; color:#10b981;">{{ record.clock_in|time:"h:i A" }}</strong></div>
+                                        {% endif %}
+                                        {% if record.clock_out %}
+                                        <div><span style="color:#64748b;">Logout:</span> <strong
+                                                style="float:right; color:#ef4444;">{{ record.clock_out|time:"h:i A" }}</strong></div>
+                                        {% elif record.is_currently_clocked_in %}
+                                        <div><span style="color:#64748b;">Logout:</span> <strong
+                                                style="float:right; color:#10b981;"><i
+                                                    class="fas fa-spinner fa-spin"></i> Ticking...</strong></div>
+                                        {% endif %}
+                                        {% if record.effective_hours != '-' %}
+                                        <div><span style="color:#64748b;">Total worked:</span> <strong
+                                                style="float:right; color:#5b47fb;">{{ record.effective_hours }}
+                                                hrs</strong></div>
+                                        {% endif %}
+                                        <div><span style="color:#64748b;">Break:</span> <strong style="float:right;">45m
+                                                standard</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Effective Hours -->
+                        <td>
+                            {% if record.status == 'WEEKLY_OFF' or record.status == 'HOLIDAY' or record.status == 'LEAVE' or record.status == 'MISSED' or record.status == 'NOT_LOGGED_IN' %}
+                            <span style="color: #94a3b8; font-weight: 600;">–</span>
+                            {% elif record.effective_hours != '-' %}
+                            <span
+                                style="background: #f5f3ff; color: #5b47fb; padding: 6px 14px; border-radius: 20px; font-weight: 700; border: 1px solid #ede9fe; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                {{ record.effective_hours }} hrs
+                            </span>
+                            {% else %}
+                            <span style="color: #94a3b8; font-weight: 600;">–</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Check In / Out -->
+                        <td style="white-space: nowrap;">
+                            {% if record.clock_in %}
+                            <div
+                                style="font-size: 0.8rem; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; white-space: nowrap;">
+                                <i class="fas fa-arrow-right text-success" style="font-size: 0.72rem;"></i> {{ record.clock_in|time:"h:i A" }}
+                            </div>
+                            {% else %}
+                            <span style="color:#cbd5e1;">–</span>
+                            {% endif %}
+                            {% if record.clock_out %}
+                            <div
+                                style="font-size: 0.8rem; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i class="fas fa-arrow-left text-danger" style="font-size: 0.72rem;"></i> {{ record.clock_out|time:"h:i A" }}
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Arrival -->
+                        <td>
+                            {% if record.status == 'WEEKLY_OFF' %}
+                            <span class="keka-badge keka-badge-woff">W-OFF</span>
+                            {% elif record.status == 'HOLIDAY' %}
+                            <span class="keka-badge keka-badge-woff">Holiday</span>
+                            {% elif record.status == 'LEAVE' %}
+                            <span class="keka-badge keka-badge-leave">Leave</span>
+                            {% elif record.status == 'MISSED' or record.status == 'NOT_LOGGED_IN' %}
+                            {% if record.leave_status == 'PENDING' %}
+                            <span class="keka-badge keka-badge-reg-pending"><i class="fas fa-calendar-alt"></i> Applied for Leave</span>
+                            {% else %}
+                            <span class="keka-badge keka-badge-woff">No Record</span>
+                            {% endif %}
+                            {% elif record.clock_in %}
+                            {% if record.status == 'HALF_DAY' %}
+                            <span class="keka-badge keka-badge-late" style="margin-right: 4px;">Half Day</span>
+                            {% endif %}
+                            {% if record.is_late %}
+                            <span class="snail-badge"><i class="fas fa-flag"></i> Late {% if record.late_minutes %}({{ record.late_minutes }}m){% endif %}</span>
+                            {% elif record.status != 'HALF_DAY' %}
+                            <span class="keka-badge keka-badge-ontime"><i class="fas fa-check"
+                                    style="font-size: 0.72rem;"></i> On Time</span>
+                            {% endif %}
+                            {% else %}
+                            <span style="color:#cbd5e1;">–</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Location -->
+                        <td>
+                            {% if record.obj and record.obj.pk %}
+                            <a href="{% url 'attendance_map' record.obj.pk %}" class="keka-loc-btn"
+                                title="View full location map" target="_blank">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </a>
+                            {% else %}
+                            <span style="color:#cbd5e1;">–</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Log Popover -->
+                        <td>
+                            {% if record.clock_in %}
+                            <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                {% if record.regularization_status == 'PENDING' %}
+                                <span class="keka-badge keka-badge-reg-pending"><i class="fas fa-clock"></i> Waiting for
+                                    Approval</span>
+                                {% endif %}
+                                <div class="keka-log-dropdown" style="position: relative;">
+                                    <span class="keka-log-dropdown-trigger"
+                                        style="cursor: pointer; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #64748b; font-size: 0.95rem; border: 1px solid transparent; transition: all 0.2s;"><i
+                                            class="fas fa-ellipsis-v"></i></span>
+                                    <div class="keka-log-popover" style="right: 0; z-index: 1000;">
+                                        {% if assigned_shift %}
+                                        <div class="popover-shift-title">{{ assigned_shift.name }} ({{ assigned_shift.start_time|time:"h:i A" }} – {{ assigned_shift.end_time|time:"h:i A" }})</div>
+                                        {% else %}
+                                        <div class="popover-shift-title">Attendance Record</div>
+                                        {% endif %}
+                                        <div class="popover-time-item">
+                                            <span>Clock-in:</span>
+                                            <span class="green">{{ record.clock_in|time:"h:i A" }}</span>
+                                        </div>
+                                        {% if record.clock_out %}
+                                        <div class="popover-time-item">
+                                            <span>Clock-out:</span>
+                                            <span class="red">{{ record.clock_out|time:"h:i A" }}</span>
+                                        </div>
+                                        {% endif %}
+                                        {% if record.regularization_status == 'PENDING' %}
+                                        <div class="popover-regularise-status pending"><i class="fas fa-clock"></i>
+                                            Waiting for Approval</div>
+                                        {% elif record.regularization_status == 'APPROVED' %}
+                                        <div class="popover-regularise-status approved"><i
+                                                class="fas fa-check-circle"></i> Regularised</div>
+                                        {% else %}
+                                        <a href="{% url 'regularization_apply' %}?date={{ record.date|date:'Y-m-d' }}"
+                                            class="popover-regularise-btn">Regularise</a>
                                         {% endif %}
                                     </div>
-                                </td>
-
-                                <!-- Attendance Visual Progress Bar -->
-                                <td class="keka-visual-wrapper-24" style="overflow: visible;">
-                                    <div class="keka-attendance-visual-container-24 keka-tooltip-container" style="overflow: visible;">
-                                        <div class="keka-visual-track-24"
-                                             data-sessions="[{% for s in record.day_sessions %}{&quot;in&quot;: &quot;{{ s.in_time }}&quot;, &quot;out&quot;: &quot;{{ s.out_time }}&quot;, &quot;is_active&quot;: {% if s.is_active %}true{% else %}false{% endif %}, &quot;type&quot;: &quot;{{ s.type }}&quot;, &quot;in_label&quot;: &quot;{{ s.clock_in }}&quot;, &quot;out_label&quot;: &quot;{{ s.clock_out }}&quot;}{% if not forloop.last %},{% endif %}{% endfor %}]"
-                                             data-status="{{ record.status }}"
-                                             data-is-active="{% if record.is_currently_clocked_in %}true{% else %}false{% endif %}">
-                                        </div>
-
-                                        <!-- Interactive detail card on hover -->
-                                        <div class="keka-tooltip-card">
-                                            <div style="font-weight: 700; color: #5b47fb; font-size: 0.85rem; margin-bottom: 8px; border-bottom: 1px solid rgba(226,232,240,0.6); padding-bottom: 6px;">
-                                                {% if record.status == 'WFH' %}Work From Home{% else %}{{ record.status|title }}{% endif %} Shift
-                                            </div>
-                                            <div style="display: flex; flex-direction: column; gap: 4px;">
-                                                <div><span style="color:#64748b;">Shift:</span> <strong style="float:right;">{% if assigned_shift %}{{ assigned_shift.start_time|time:"h:i A" }} - {{ assigned_shift.end_time|time:"h:i A" }}{% else %}09:00 AM - 06:00 PM{% endif %}</strong></div>
-                                                {% if record.clock_in %}
-                                                <div><span style="color:#64748b;">Login:</span> <strong style="float:right; color:#10b981;">{{ record.clock_in|time:"h:i A" }}</strong></div>
-                                                {% endif %}
-                                                {% if record.clock_out %}
-                                                <div><span style="color:#64748b;">Logout:</span> <strong style="float:right; color:#ef4444;">{{ record.clock_out|time:"h:i A" }}</strong></div>
-                                                {% elif record.is_currently_clocked_in %}
-                                                <div><span style="color:#64748b;">Logout:</span> <strong style="float:right; color:#10b981;"><i class="fas fa-spinner fa-spin"></i> Ticking...</strong></div>
-                                                {% endif %}
-                                                {% if record.effective_hours != '-' %}
-                                                <div><span style="color:#64748b;">Total worked:</span> <strong style="float:right; color:#5b47fb;">{{ record.effective_hours }} hrs</strong></div>
-                                                {% endif %}
-                                                <div><span style="color:#64748b;">Break:</span> <strong style="float:right;">45m standard</strong></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <!-- Effective Hours -->
-                                <td>
-                                    {% if record.status == 'WEEKLY_OFF' or record.status == 'HOLIDAY' or record.status == 'LEAVE' or record.status == 'MISSED' or record.status == 'NOT_LOGGED_IN' %}
-                                        <span style="color: #94a3b8; font-weight: 600;">–</span>
-                                    {% elif record.effective_hours != '-' %}
-                                        <span style="background: #f5f3ff; color: #5b47fb; padding: 6px 14px; border-radius: 20px; font-weight: 700; border: 1px solid #ede9fe; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
-                                             {{ record.effective_hours }} hrs
-                                        </span>
-                                    {% else %}
-                                        <span style="color: #94a3b8; font-weight: 600;">–</span>
-                                    {% endif %}
-                                </td>
-
-                                <!-- Check In / Out -->
-                                <td>
-                                     {% if record.clock_in %}
-                                         <div style="font-size: 0.8rem; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                             <i class="fas fa-arrow-right text-success" style="font-size: 0.72rem;"></i> {{ record.clock_in|time:"h:i A" }}
-                                         </div>
-                                     {% else %}
-                                         <span style="color:#cbd5e1;">–</span>
-                                     {% endif %}
-                                     {% if record.clock_out %}
-                                         <div style="font-size: 0.8rem; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px;">
-                                             <i class="fas fa-arrow-left text-danger" style="font-size: 0.72rem;"></i> {{ record.clock_out|time:"h:i A" }}
-                                         </div>
-                                     {% endif %}
-                                </td>
-
-                                <!-- Arrival -->
-                                <td>
-                                     {% if record.status == 'WEEKLY_OFF' %}
-                                         <span class="keka-badge keka-badge-woff">W-OFF</span>
-                                     {% elif record.status == 'HOLIDAY' %}
-                                         <span class="keka-badge keka-badge-woff">Holiday</span>
-                                     {% elif record.status == 'LEAVE' %}
-                                         <span class="keka-badge keka-badge-leave">Leave</span>
-                                     {% elif record.status == 'MISSED' or record.status == 'NOT_LOGGED_IN' %}
-                                         <span class="keka-badge keka-badge-woff">No Record</span>
-                                     {% elif record.clock_in %}
-                                         {% if record.is_late %}
-                                             <span class="snail-badge"><i class="fas fa-flag"></i> Late {% if record.late_minutes %}({{ record.late_minutes }}m){% endif %}</span>
-                                         {% else %}
-                                             <span class="keka-badge keka-badge-ontime"><i class="fas fa-check" style="font-size: 0.72rem;"></i> On Time</span>
-                                         {% endif %}
-                                     {% else %}
-                                         <span style="color:#cbd5e1;">–</span>
-                                     {% endif %}
-                                </td>
-
-                                <!-- Location -->
-                                <td>
-                                     {% if record.obj and record.obj.pk %}
-                                         <a href="{% url 'attendance_map' record.obj.pk %}"
-                                            class="keka-loc-btn"
-                                            title="View full location map"
-                                            target="_blank">
-                                             <i class="fas fa-map-marker-alt"></i>
-                                         </a>
-                                     {% else %}
-                                         <span style="color:#cbd5e1;">–</span>
-                                     {% endif %}
-                                </td>
-
-                                <!-- Log Popover -->
-                                <td>
-                                     {% if record.clock_in %}
-                                         <div class="keka-log-dropdown" style="position: relative;">
-                                             <span class="keka-log-dropdown-trigger" style="cursor: pointer; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #64748b; font-size: 0.95rem; border: 1px solid transparent; transition: all 0.2s;"><i class="fas fa-ellipsis-v"></i></span>
-                                             <div class="keka-log-popover" style="right: 0; z-index: 1000;">
-                                                 {% if assigned_shift %}
-                                                 <div class="popover-shift-title">{{ assigned_shift.name }} ({{ assigned_shift.start_time|time:"h:i A" }} – {{ assigned_shift.end_time|time:"h:i A" }})</div>
-                                                 {% else %}
-                                                 <div class="popover-shift-title">Attendance Record</div>
-                                                 {% endif %}
-                                                 <div class="popover-time-item">
-                                                     <span>Clock-in:</span>
-                                                     <span class="green">{{ record.clock_in|time:"h:i A" }}</span>
-                                                 </div>
-                                                 {% if record.clock_out %}
-                                                 <div class="popover-time-item">
-                                                     <span>Clock-out:</span>
-                                                     <span class="red">{{ record.clock_out|time:"h:i A" }}</span>
-                                                 </div>
-                                                 {% endif %}
-                                                 <a href="{% url 'regularization_apply' %}?date={{ record.date|date:'Y-m-d' }}" class="popover-regularise-btn">Regularise</a>
-                                             </div>
-                                         </div>
-                                     {% else %}
-                                         {% if record.status != 'WEEKLY_OFF' and record.status != 'HOLIDAY' and record.status != 'LEAVE' %}
-                                             <a href="{% url 'regularization_apply' %}?date={{ record.date|date:'Y-m-d' }}" class="popover-regularise-btn" style="margin-top: 0; padding: 4px 10px; font-size: 0.75rem; background: #e0e7ff; color: #4f46e5; border-radius: 6px; font-weight: 700; text-decoration: none; display: inline-block;">Regularise</a>
-                                         {% else %}
-                                             <span class="text-muted" style="font-size:0.8rem;">–</span>
-                                         {% endif %}
-                                     {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
+                                </div>
+                            </div>
+                            {% else %}
+                            {% if record.status != 'WEEKLY_OFF' and record.status != 'HOLIDAY' and record.status != 'LEAVE' %}
+                            {% if record.leave_status == 'PENDING' %}
+                            <span class="keka-badge keka-badge-reg-pending" style="white-space: nowrap;" title="{{ record.pending_leave_type|default:'Leave' }}"><i class="fas fa-clock"></i> Leave Pending</span>
+                            {% elif record.regularization_status == 'PENDING' %}
+                            <span class="keka-badge keka-badge-reg-pending"><i class="fas fa-clock"></i> Waiting for
+                                Approval</span>
+                            {% elif record.regularization_status == 'APPROVED' %}
+                            <span class="keka-badge keka-badge-ontime"><i class="fas fa-check-circle"></i>
+                                Regularised</span>
+                            {% else %}
+                            <a href="{% url 'regularization_apply' %}?date={{ record.date|date:'Y-m-d' }}"
+                                class="popover-regularise-btn"
+                                style="margin-top: 0; width: auto; padding: 4px 10px; font-size: 0.71rem; background: #e0e7ff; color: #4f46e5; border-radius: 6px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">Regularise</a>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted" style="font-size:0.8rem;">–</span>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
                     {% else %}
-                        <tr>
-                            <td colspan="7" class="text-center py-5">
-                                <i class="fas fa-folder-open d-block mb-2 text-muted" style="font-size:2rem;"></i>
-                                <div class="text-secondary fw-bold">No attendance logs found</div>
-                                <div class="text-muted" style="font-size:0.8rem;">Clock in to start tracking your attendance.</div>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="fas fa-folder-open d-block mb-2 text-muted" style="font-size:2rem;"></i>
+                            <div class="text-secondary fw-bold">No attendance logs found</div>
+                            <div class="text-muted" style="font-size:0.8rem;">Clock in to start tracking your
+                                attendance.</div>
+                        </td>
+                    </tr>
                     {% endif %}
                 </tbody>
             </table>
         </div>
 
 
-            </table>
-        </div>
+        </table>
     </div>
+</div>
 </div>
 
 <!-- EARLY DEPARTURE CONFIRMATION MODAL -->
-<div class="modal fade" id="clockOutConfirmModal" tabindex="-1" aria-labelledby="clockOutConfirmModalLabel" aria-hidden="true" style="backdrop-filter: blur(8px);">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-            <div class="modal-header border-0 bg-warning bg-opacity-10 pt-4 px-4 pb-0">
-                <h5 class="modal-title fw-bold text-warning d-flex align-items-center gap-2" id="clockOutConfirmModalLabel">
-                    <i class="fas fa-exclamation-triangle"></i> Early Departure Warning
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="clockOutConfirmModal" tabindex="-1" aria-labelledby="clockOutConfirmModalLabel"
+    aria-hidden="true" style="backdrop-filter: blur(6px);">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content" style="border-radius: 16px; border: 1px solid #DDD6C7; background: #FFFFFF; box-shadow: 0 24px 60px -16px rgba(22, 32, 58, 0.28); overflow: hidden;">
+            <div class="modal-header" style="background: #F5F2EB; border-bottom: 1px solid #ECE8DF; padding: 16px 24px; align-items: center;">
+                <div class="d-flex align-items-center gap-2" id="clockOutConfirmModalLabel">
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#FBF0E3;color:#B4620E;font-weight:500;">
+                        <span style="width:6px;height:6px;border-radius:50%;background:#B4620E;"></span>
+                        Early Departure
+                    </span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.75rem;"></button>
             </div>
-            <div class="modal-body p-4 text-center">
-                <div class="fs-1 mb-3">⚠️</div>
-                <h4 class="fw-bold mb-2 text-dark" style="color: var(--keka-text-primary) !important;">Leaving early?</h4>
-                <p class="text-secondary fs-6 mb-4">
-                    You still have <strong id="modal-remaining-hours" class="text-danger">--</strong> hours remaining to complete your 9-hour goal today.
+            <div class="modal-body" style="padding: 26px 24px 20px;">
+                <h4 style="font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:28px;letter-spacing:-.015em;color:#16203A;margin:0 0 8px;">
+                    Leaving early?
+                </h4>
+                <p style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.55;color:#5B6274;margin:0 0 22px;">
+                    You still have <strong id="modal-remaining-hours" style="color:#B5321F;font-family:'IBM Plex Mono',ui-monospace,monospace;">--</strong> hours remaining to complete your 9-hour goal today.
                 </p>
-                <div class="d-flex justify-content-between text-secondary mb-2" style="font-size: 0.85rem; font-weight: 600;">
-                    <span id="modal-worked-hours">--h worked</span>
-                    <span id="modal-expected-hours">--h goal</span>
-                </div>
-                <div class="progress mb-4" style="height: 10px; border-radius: 5px; background: #e2e8f0;">
-                    <div id="modal-progress-bar" class="progress-bar bg-warning" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                <div style="background:#FBFAF7;border:1px solid #ECE8DF;border-radius:10px;padding:14px 16px;">
+                    <div class="d-flex justify-content-between mb-2" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.04em;color:#5B6274;">
+                        <span id="modal-worked-hours">--h worked</span>
+                        <span id="modal-expected-hours">--h goal</span>
+                    </div>
+                    <div class="progress" style="height: 6px; border-radius: 999px; background: #ECE8DF;">
+                        <div id="modal-progress-bar" class="progress-bar" role="progressbar" style="width: 0%; background: #B4620E; border-radius: 999px;"
+                            aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
                 </div>
             </div>
-            <div class="modal-footer border-0 p-4 pt-0">
-                <button type="button" id="btn-cancel-clockout" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Keep Working</button>
-                <button type="button" id="btn-confirm-clockout" class="btn btn-warning text-white rounded-pill px-4 fw-bold shadow-sm">Confirm Out</button>
+            <div class="modal-footer" style="border-top: 1px solid #ECE8DF; padding: 14px 24px 18px; gap: 10px; background: #FFFFFF;">
+                <button type="button" id="btn-cancel-clockout" class="btn"
+                    data-bs-dismiss="modal"
+                    style="border:1px solid #DDD6C7;background:#FFFFFF;color:#16203A;border-radius:8px;padding:8px 16px;font-size:13.5px;font-weight:500;">Keep Working</button>
+                <button type="button" id="btn-confirm-clockout" class="btn"
+                    style="border:1px solid #B5321F;background:#B5321F;color:#FFFFFF;border-radius:8px;padding:8px 18px;font-size:13.5px;font-weight:500;">Confirm Out</button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- LATE ARRIVAL WARNING MODAL -->
-<div class="modal fade" id="lateWarningModal" tabindex="-1" aria-labelledby="lateWarningModalLabel" aria-hidden="true" style="backdrop-filter: blur(8px);">
+<div class="modal fade" id="lateWarningModal" tabindex="-1" aria-labelledby="lateWarningModalLabel" aria-hidden="true"
+    style="backdrop-filter: blur(8px);">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div id="late-modal-header" class="modal-header bg-warning bg-opacity-10 border-0 pt-4 px-4 pb-0">
@@ -1562,7 +1753,8 @@
             </div>
             <div class="modal-body p-4 text-center">
                 <div class="fs-1 mb-3" id="late-count-icon">⏰</div>
-                <h4 class="fw-bold mb-2 text-dark" style="color: var(--keka-text-primary) !important;">Late Clock-in Registered</h4>
+                <h4 class="fw-bold mb-2 text-dark" style="color: var(--keka-text-primary) !important;">Late Clock-in
+                    Registered</h4>
                 <p id="late-warning-message" class="text-secondary fs-6 mb-4">
                     Your attendance has been logged, but a late arrival exception was created.
                 </p>
@@ -1571,7 +1763,8 @@
                 </div>
             </div>
             <div class="modal-footer border-0 p-4 pt-0 justify-content-center">
-                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">I Understand</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">I
+                    Understand</button>
             </div>
         </div>
     </div>
@@ -1683,7 +1876,7 @@
                 accuracy: pos.coords.accuracy,
                 timestamp: Date.now()
             }));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function getStoredPosition() {
@@ -1706,7 +1899,7 @@
                     return window._lastKnownPosition;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
         return null;
     }
 
@@ -1715,17 +1908,17 @@
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             (pos) => { savePosition(pos); },
-            () => {},
+            () => { },
             { enableHighAccuracy: true, timeout: 4000, maximumAge: 300000 }
         );
         // Passive background watcher keeps GPS satellites locked and coordinates warm
         try {
             navigator.geolocation.watchPosition(
                 (pos) => { savePosition(pos); },
-                () => {},
+                () => { },
                 { enableHighAccuracy: true, maximumAge: 60000 }
             );
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Main Clock-in/out Request handlers
@@ -1766,44 +1959,44 @@
                 },
                 body: JSON.stringify(requestData)
             })
-            .then(r => r.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    if (action === 'in') {
-                        btn.classList.remove('bg-danger');
-                        btn.classList.add('bg-success');
-                        btn.innerHTML = '<span>Clocked In! 🎉</span> <i class="fas fa-check-circle"></i>';
-                        if (typeof confetti === 'function') {
-                            confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (action === 'in') {
+                            btn.classList.remove('bg-danger');
+                            btn.classList.add('bg-success');
+                            btn.innerHTML = '<span>Clocked In! 🎉</span> <i class="fas fa-check-circle"></i>';
+                            if (typeof confetti === 'function') {
+                                confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+                            }
+                        } else {
+                            btn.classList.remove('bg-danger');
+                            btn.classList.add('bg-secondary');
+                            btn.innerHTML = '<span>Clocked Out!</span> <i class="fas fa-check-circle"></i>';
                         }
-                    } else {
-                        btn.classList.remove('bg-danger');
-                        btn.classList.add('bg-secondary');
-                        btn.innerHTML = '<span>Clocked Out!</span> <i class="fas fa-check-circle"></i>';
-                    }
 
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 500);
-                }
-                else if (data.status === 'confirmation_required' || data.requires_confirmation) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 500);
+                    }
+                    else if (data.status === 'confirmation_required' || data.requires_confirmation) {
+                        isClockActionInProgress = false;
+                        handleConfirmationModal(data, effectivePos, csrfToken, btn, origContent);
+                    }
+                    else {
+                        isClockActionInProgress = false;
+                        alert(data.message || 'An error occurred during submission.');
+                        btn.innerHTML = origContent;
+                        btn.disabled = false;
+                    }
+                })
+                .catch(error => {
                     isClockActionInProgress = false;
-                    handleConfirmationModal(data, effectivePos, csrfToken, btn, origContent);
-                }
-                else {
-                    isClockActionInProgress = false;
-                    alert(data.message || 'An error occurred during submission.');
+                    console.error("Network error:", error);
+                    alert("Network error: " + error.message);
                     btn.innerHTML = origContent;
                     btn.disabled = false;
-                }
-            })
-            .catch(error => {
-                isClockActionInProgress = false;
-                console.error("Network error:", error);
-                alert("Network error: " + error.message);
-                btn.innerHTML = origContent;
-                btn.disabled = false;
-            });
+                });
         }
 
         // Fast high-accuracy execution strategy:
@@ -1896,16 +2089,16 @@
                         accuracy: effectivePos ? effectivePos.coords.accuracy : null
                     })
                 })
-                .then(r => r.json())
-                .then(data2 => {
-                    if (data2.status === 'success') {
-                        location.reload();
-                    } else {
-                        alert(data2.message);
-                        btn.innerHTML = origText;
-                        btn.disabled = false;
-                    }
-                });
+                    .then(r => r.json())
+                    .then(data2 => {
+                        if (data2.status === 'success') {
+                            location.reload();
+                        } else {
+                            alert(data2.message);
+                            btn.innerHTML = origText;
+                            btn.disabled = false;
+                        }
+                    });
             }
         }
     }
@@ -1923,14 +2116,14 @@
             method: 'GET',
             headers: { 'X-CSRFToken': '{{ csrf_token }}' }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success' && data.needs_location) {
-                requestLocationUpdate();
-            } else if (data.tracking_stopped) {
-                if (locationTrackingInterval) clearInterval(locationTrackingInterval);
-            }
-        });
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success' && data.needs_location) {
+                    requestLocationUpdate();
+                } else if (data.tracking_stopped) {
+                    if (locationTrackingInterval) clearInterval(locationTrackingInterval);
+                }
+            });
     }
 
     function requestLocationUpdate() {
@@ -1959,7 +2152,7 @@
     }
 
     {% if attendance and attendance.is_currently_clocked_in %}
-        document.addEventListener('DOMContentLoaded', startLocationTracking);
+    document.addEventListener('DOMContentLoaded', startLocationTracking);
     {% endif %}
 
     window.addEventListener('beforeunload', () => {

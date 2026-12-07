@@ -4,3482 +4,1014 @@
 {% block title %}My Dashboard | {{ employee.user.get_full_name }}{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-    /* Premium Keka Global Theme Overrides */
-    * {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-        background-color: #f4f6fa !important;
-    }
-
-    .content {
-        background-color: #f4f6fa !important;
-        padding: 24px 30px !important;
-    }
-
-    /* Left Sidebar Styling Override to match Keka midnight navy style */
-    .sidebar {
-        background: #1a1936 !important;
-        border-right: none !important;
-        box-shadow: 4px 0 25px rgba(26, 25, 54, 0.15) !important;
-        width: 260px !important;
-    }
-
-    :root {
-        --sidebar-width: 260px !important;
-    }
-
-    .brand-section {
-        background: #1a1936 !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-        padding: 24px 28px !important;
-    }
-
-    .brand-section h3 {
-        color: #ffffff !important;
-        font-weight: 800 !important;
-        font-size: 1.4rem !important;
-        letter-spacing: -0.5px !important;
-        background: linear-gradient(to right, #ffffff, #a5b4fc) !important;
-        -webkit-background-clip: text !important;
-        -webkit-text-fill-color: transparent !important;
-    }
-
-    .sidebar a {
-        color: #9ea2c6 !important;
-        border-left: none !important;
-        margin: 4px 16px !important;
-        border-radius: 8px !important;
-        padding: 10px 16px !important;
-        font-size: 0.925rem !important;
-        font-weight: 500 !important;
-        transition: all 0.2s ease !important;
-    }
-
-    .sidebar a:hover {
-        color: #ffffff !important;
-        background: rgba(255, 255, 255, 0.04) !important;
-        padding-left: 16px !important;
-    }
-
-    .sidebar a.active {
-        color: #ffffff !important;
-        background: linear-gradient(90deg, #5b47fb 0%, #7c6bff 100%) !important;
-        box-shadow: 0 4px 15px rgba(91, 71, 251, 0.3) !important;
-        font-weight: 600 !important;
-    }
-
-    .sidebar a i {
-        color: inherit !important;
-        opacity: 0.8 !important;
-        width: 20px !important;
-        font-size: 1.05rem !important;
-        margin-right: 12px !important;
-    }
-
-    .sidebar-section-title {
-        color: #555375 !important;
-        font-size: 0.72rem !important;
-        letter-spacing: 1.2px !important;
-        padding: 16px 28px 6px !important;
-        font-weight: 700 !important;
-    }
-
-    .logout-container {
-        background: #111026 !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
-        padding: 16px !important;
-    }
-
-    .user-mini-profile {
-        background: rgba(255, 255, 255, 0.02) !important;
-        border: 1px solid rgba(255, 255, 255, 0.05) !important;
-        border-radius: 8px !important;
-    }
-
-    .user-mini-info div:first-child {
-        color: #ffffff !important;
-    }
-
-    .user-mini-info div:last-child {
-        color: #64638a !important;
-    }
-
-    .btn-logout {
-        border: 1px solid rgba(239, 68, 68, 0.2) !important;
-        color: #ff6b6b !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-    }
-
-    .btn-logout:hover {
-        background: #ef4444 !important;
-        border-color: #ef4444 !important;
-        color: #ffffff !important;
-    }
-
-    /* Topbar styling override */
-    .topbar {
-        background: #ffffff !important;
-        border-bottom: 1px solid #eef0f6 !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01) !important;
-        padding: 14px 32px !important;
-    }
-
-    .topbar h4 {
-        display: none !important; /* Hide left title to make space for clean centered search */
-    }
-
-    /* Clean Center Search Bar in Topbar */
-    .keka-top-search {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 320px;
-    }
-
-    .keka-top-search-input {
-        background-color: #f3f5f9;
-        border: 1px solid #e2e8f0;
-        border-radius: 30px;
-        padding: 8px 16px 8px 38px;
-        font-size: 0.85rem;
-        color: #4a5568;
-        width: 100%;
-        transition: all 0.2s ease;
-    }
-
-    .keka-top-search-input:focus {
-        background-color: #ffffff;
-        border-color: #5b47fb;
-        box-shadow: 0 0 0 3px rgba(91, 71, 251, 0.1);
-        outline: none;
-    }
-
-    .keka-top-search-icon {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #a0aec0;
-        font-size: 0.85rem;
-    }
-
-    .keka-top-search-shortcut {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        background-color: #e2e8f0;
-        border-radius: 4px;
-        padding: 2px 6px;
-        font-size: 0.65rem;
-        color: #718096;
-        font-weight: 600;
-    }
-
-    /* Topbar Profile Right side */
-    #userInfoSection .fw-bold {
-        color: #1a1936 !important;
-        font-size: 0.95rem !important;
-    }
-
-    #userInfoSection .text-muted {
-        color: #7c809b !important;
-        font-size: 0.78rem !important;
-    }
-
-    .topbar .dropdown img {
-        border: 2px solid #5b47fb !important;
-    }
-
-    /* Welcome Banner Styling */
-    .keka-welcome-banner {
-        background: linear-gradient(-45deg, #1b0f3a, #2a1b5c, #0d0926, #3b1954);
-        background-size: 400% 400%;
-        animation: gradientFlow 12s ease infinite;
-        border-radius: 16px;
-        padding: 2rem;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(27, 15, 58, 0.35);
-        margin-bottom: 24px;
-        height: 180px;
-        display: flex;
-        align-items: center;
-    }
-
-    @keyframes gradientFlow {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
-
-    /* Animated background elements inside the banner */
-    .banner-blob {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(45px);
-        opacity: 0.15;
-        mix-blend-mode: screen;
-        animation: floatBlob 10s ease-in-out infinite alternate;
-        z-index: 1;
-    }
-    .blob-1 {
-        width: 160px;
-        height: 160px;
-        background: #6b21a8;
-        top: -30px;
-        left: 8%;
-        animation-duration: 9s;
-    }
-    .blob-2 {
-        width: 240px;
-        height: 240px;
-        background: #3730a3;
-        bottom: -60px;
-        right: 20%;
-        animation-duration: 15s;
-        animation-delay: -3s;
-    }
-    .blob-3 {
-        width: 140px;
-        height: 140px;
-        background: #1e40af;
-        top: 20%;
-        right: 35%;
-        animation-duration: 12s;
-        animation-delay: -6s;
-    }
-    @keyframes floatBlob {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(40px, 30px) scale(1.25); }
-    }
-
-    /* Twinkling sparkle stars */
-    .banner-star {
-        position: absolute;
-        color: rgba(255, 255, 255, 0.45);
-        font-size: 1.25rem;
-        z-index: 3;
-        pointer-events: none;
-        animation: twinkle 3s ease-in-out infinite;
-    }
-    .star-1 { top: 15%; left: 35%; animation-delay: 0s; font-size: 0.8rem; }
-    .star-2 { top: 60%; left: 45%; animation-delay: 1s; font-size: 1.1rem; }
-    .star-3 { top: 25%; left: 55%; animation-delay: 0.5s; font-size: 0.95rem; }
-    .star-4 { top: 40%; left: 92%; animation-delay: 1.5s; font-size: 0.75rem; }
-    .star-5 { top: 15%; left: 88%; animation-delay: 0.8s; font-size: 1.3rem; }
-
-    @keyframes twinkle {
-        0%, 100% { opacity: 0.25; transform: scale(0.85); }
-        50% { opacity: 0.85; transform: scale(1.15) rotate(15deg); }
-    }
-
-    /* Floating clouds in background */
-    .banner-cloud {
-        position: absolute;
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 50px;
-        filter: blur(8px);
-        z-index: 1;
-        pointer-events: none;
-        animation: cloudDrift 20s linear infinite alternate;
-    }
-    .cloud-1 {
-        width: 140px;
-        height: 45px;
-        top: 25%;
-        left: 50%;
-        animation-duration: 25s;
-    }
-    .cloud-2 {
-        width: 180px;
-        height: 60px;
-        bottom: 15%;
-        left: 30%;
-        animation-duration: 35s;
-        animation-delay: -5s;
-    }
-
-    @keyframes cloudDrift {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(50px); }
-    }
-
-    .welcome-avatar-circle {
-        width: 76px;
-        height: 76px;
-        background-color: #ffffff;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.7rem;
-        font-weight: 800;
-        color: #4f3bf6;
-        box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
-        border: 3px solid rgba(255, 255, 255, 0.85);
-        z-index: 5;
-        position: relative;
-        transition: all 0.3s ease;
-        overflow: hidden;
-    }
-    .welcome-avatar-circle:hover {
-        transform: scale(1.05);
-        box-shadow: 0 0 25px rgba(255, 255, 255, 0.55);
-    }
-
-    .welcome-title-text {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin: 0;
-        letter-spacing: -0.5px;
-        z-index: 5;
-        position: relative;
-    }
-
-    .welcome-subtitle-text {
-        font-size: 0.95rem;
-        color: rgba(255, 255, 255, 0.9);
-        margin: 4px 0 16px 0;
-        z-index: 5;
-        position: relative;
-    }
-
-    /* Futuristic Hologram CSS Animation */
-    .keka-hologram-container {
-        position: absolute;
-        right: 8%;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 150px;
-        height: 150px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 2;
-        pointer-events: none;
-    }
-
-    @media (max-width: 991px) {
-        .keka-hologram-container {
-            display: none;
-        }
-    }
-
-    .hologram-ring {
-        position: absolute;
-        border-radius: 50%;
-        border: 1.5px dashed rgba(255, 255, 255, 0.15);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.5s ease;
-    }
-
-    .ring-outer {
-        width: 140px;
-        height: 140px;
-        border: 1px dashed rgba(255, 255, 255, 0.1);
-        animation: rotateClockwise 25s linear infinite;
-    }
-
-    .ring-middle {
-        width: 100px;
-        height: 100px;
-        border: 1.5px dotted rgba(255, 255, 255, 0.2);
-        animation: rotateCounterClockwise 15s linear infinite;
-    }
-
-    .ring-inner {
-        width: 60px;
-        height: 60px;
-        border: 2px solid rgba(255, 255, 255, 0.15);
-        background: rgba(255, 255, 255, 0.06);
-        backdrop-filter: blur(4px);
-        box-shadow: 0 0 20px rgba(91, 71, 251, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.1);
-        animation: pulseRing 4s ease-in-out infinite alternate;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .hologram-core-icon {
-        font-size: 1.35rem;
-        color: #ffffff;
-        text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
-        animation: floatIcon 3s ease-in-out infinite alternate;
-    }
-
-    /* Floating Data Nodes */
-    .hologram-node {
-        position: absolute;
-        width: 8px;
-        height: 8px;
-        background-color: #38bdf8;
-        border-radius: 50%;
-        box-shadow: 0 0 12px #38bdf8, 0 0 4px #ffffff;
-    }
-
-    .node-1 {
-        top: 20%;
-        left: 20%;
-        animation: floatNode1 8s ease-in-out infinite alternate;
-    }
-
-    .node-2 {
-        bottom: 15%;
-        right: 15%;
-        animation: floatNode2 6s ease-in-out infinite alternate;
-    }
-
-    .node-3 {
-        top: 45%;
-        right: 5%;
-        animation: floatNode3 10s ease-in-out infinite alternate;
-    }
-
-    /* Animated Sparkles */
-    .hologram-sparkle {
-        position: absolute;
-        width: 4px;
-        height: 4px;
-        background-color: #ffffff;
-        border-radius: 50%;
-        opacity: 0;
-        animation: flare 4s infinite;
-    }
-
-    .sparkle-1 { top: 30%; right: 25%; animation-delay: 1s; }
-    .sparkle-2 { bottom: 25%; left: 30%; animation-delay: 2.5s; }
-
-    /* Keyframes */
-    @keyframes rotateClockwise {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-    }
-
-    @keyframes rotateCounterClockwise {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(-360deg); }
-    }
-
-    @keyframes pulseRing {
-        0% { transform: scale(0.95); border-color: rgba(255, 255, 255, 0.1); }
-        100% { transform: scale(1.05); border-color: rgba(255, 255, 255, 0.35); box-shadow: 0 0 30px rgba(91, 71, 251, 0.4), inset 0 0 15px rgba(255, 255, 255, 0.2); }
-    }
-
-    @keyframes floatIcon {
-        0% { transform: translateY(0) scale(0.95); }
-        100% { transform: translateY(-3px) scale(1.05); }
-    }
-
-    @keyframes floatNode1 {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(15px, 20px) scale(1.3); }
-    }
-
-    @keyframes floatNode2 {
-        0% { transform: translate(0, 0) scale(1.2); }
-        100% { transform: translate(-20px, -15px) scale(0.8); }
-    }
-
-    @keyframes floatNode3 {
-        0% { transform: translate(0, 0) scale(0.9); }
-        100% { transform: translate(-10px, 25px) scale(1.4); }
-    }
-
-    @keyframes flare {
-        0%, 100% { opacity: 0; transform: scale(0.5); }
-        50% { opacity: 0.85; transform: scale(1.5); }
-    }
-
-    .keka-pill-btn {
-        padding: 8px 20px;
-        border-radius: 30px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.2s ease;
-        border: none;
-        cursor: pointer;
-    }
-
-    .keka-pill-btn-white {
-        background-color: #ffffff;
-        color: #4f3bf6;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    .keka-pill-btn-white:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-        background-color: #f8fafc;
-    }
-
-    .keka-pill-btn-outline {
-        background-color: transparent;
-        border: 1.5px solid rgba(255, 255, 255, 0.6);
-        color: #ffffff;
-    }
-
-    .keka-pill-btn-outline:hover {
-        border-color: #ffffff;
-        background-color: rgba(255, 255, 255, 0.08);
-        transform: translateY(-2px);
-    }
-
-    /* Stats Row Grid */
-    .keka-stats-row {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 20px;
-        margin-bottom: 24px;
-    }
-
-    @media (max-width: 991px) {
-        .keka-stats-row {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 576px) {
-        .keka-stats-row {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .keka-stat-card {
-        background-color: #ffffff;
-        border-radius: 12px;
-        border: 1px solid #eef0f6;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
-        padding: 20px;
-        position: relative;
-        overflow: hidden;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .keka-stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-    }
-
-    .keka-stats-row .keka-stat-card:nth-child(1) { border-left: 4px solid #5b47fb; }
-    .keka-stats-row .keka-stat-card:nth-child(2) { border-left: 4px solid #10b981; }
-    .keka-stats-row .keka-stat-card:nth-child(3) { border-left: 4px solid #f97316; }
-    .keka-stats-row .keka-stat-card:nth-child(4) { border-left: 4px solid #3b82f6; }
-
-    .keka-stat-card-header {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 12px;
-    }
-
-    .keka-stat-icon-wrapper {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.45rem;
-        transition: all 0.3s ease;
-    }
-
-    .icon-purple {
-        background-color: #eef2ff !important;
-        color: #5b47fb !important;
-        border: 1px solid rgba(91, 71, 251, 0.18);
-    }
-
-    .icon-green {
-        background-color: #ecfdf5 !important;
-        color: #10b981 !important;
-        border: 1px solid rgba(16, 185, 129, 0.18);
-    }
-
-    .icon-orange {
-        background-color: #fff7ed !important;
-        color: #f97316 !important;
-        border: 1px solid rgba(249, 115, 22, 0.18);
-    }
-
-    .icon-blue {
-        background-color: #eff6ff !important;
-        color: #3b82f6 !important;
-        border: 1px solid rgba(59, 130, 246, 0.18);
-    }
-
-    .keka-stat-num {
-        font-size: 1.85rem;
-        font-weight: 700;
-        color: #1a1936;
-        line-height: 1.2;
-    }
-
-    .keka-stat-label {
-        font-size: 0.85rem;
-        color: #6c7293;
-        font-weight: 500;
-        margin-top: 2px;
-    }
-
-    .keka-stat-sparkline {
-        width: 100%;
-        height: 35px;
-        margin-top: 14px;
-    }
-
-    .sparkline-path {
-        fill: none;
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        stroke-dasharray: 250;
-        stroke-dashoffset: 250;
-        animation: drawSparkline 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.05));
-    }
-
-    @keyframes drawSparkline {
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-
-    /* Middle Layout Grid */
-    .keka-dashboard-grid {
-        display: grid;
-        grid-template-columns: 6.5fr 3.5fr;
-        gap: 24px;
-        margin-bottom: 24px;
-    }
-
-    @media (max-width: 991px) {
-        .keka-dashboard-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .keka-card {
-        background-color: #ffffff;
-        border-radius: 12px;
-        border: 1px solid #eef0f6;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
-        padding: 24px;
-        margin-bottom: 24px;
-    }
-
-    .keka-card-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #1a1936;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .keka-card-title span {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .keka-card-title i {
-        color: #5b47fb;
-        font-size: 1.25rem;
-    }
-
-    /* Attendance Tabs */
-    .keka-tabs {
-        display: flex;
-        gap: 6px;
-        border-bottom: 1.5px solid #f0f2f7;
-        margin-bottom: 20px;
-        padding-bottom: 0;
-    }
-
-    .keka-tab-btn {
-        background: transparent;
-        border: none;
-        padding: 8px 16px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #7c809b;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.2s ease;
-        border-radius: 8px 8px 0 0;
-    }
-
-    .keka-tab-btn:hover {
-        color: #5b47fb;
-    }
-
-    .keka-tab-btn.active {
-        color: #5b47fb;
-        background: rgba(91, 71, 251, 0.04);
-    }
-
-    .keka-tab-btn.active::after {
-        content: '';
-        position: absolute;
-        bottom: -1.5px;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background-color: #5b47fb;
-    }
-
-    /* Today Grid sub-boxes */
-    /* Advanced Keka Today Layout */
-    .keka-today-dashboard {
-        display: grid;
-        grid-template-columns: 1fr 1.2fr;
-        gap: 16px;
-        align-items: center;
-        background: #fafbfc;
-        border-radius: 16px;
-        padding: 16px 20px;
-        border: 1px solid #f0f2f6;
-    }
-
-    @media (max-width: 768px) {
-        .keka-today-dashboard {
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-    }
-
-    /* Left Ring Side */
-    .keka-today-ring-side {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        padding: 4px 12px 4px 4px;
-        border-right: 1px solid #eef0f6;
-    }
-
-    @media (max-width: 768px) {
-        .keka-today-ring-side {
-            border-right: none;
-            border-bottom: 1px solid #eef0f6;
-            padding-bottom: 16px;
-        }
-    }
-
-    .keka-circle-wrapper {
-        position: relative;
-        width: 110px;
-        height: 110px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .keka-circle-svg {
-        transform: rotate(-90deg);
-        width: 100%;
-        height: 100%;
-    }
-
-    .keka-circle-bg {
-        fill: none;
-        stroke: #eef0f6;
-        stroke-width: 8;
-    }
-
-    .keka-circle-progress {
-        fill: none;
-        stroke: url(#keka-dial-gradient);
-        stroke-width: 8;
-        stroke-linecap: round;
-        stroke-dasharray: 326; /* 2 * PI * r = 2 * 3.14159 * 52 = ~326 */
-        stroke-dashoffset: 80; /* Worked percentage offset */
-        transition: stroke-dashoffset 1s ease-in-out;
-    }
-
-    .keka-circle-content {
-        position: absolute;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .keka-circle-hours {
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: #1a1936;
-        letter-spacing: -0.5px;
-        line-height: 1.1;
-    }
-
-    .keka-circle-desc {
-        font-size: 0.62rem;
-        color: #a0aec0;
-        font-weight: 700;
-        text-transform: uppercase;
-        margin-top: 2px;
-        letter-spacing: 0.8px;
-    }
-
-    .keka-today-status-badge {
-        margin-top: 10px;
-        padding: 5px 12px;
-        border-radius: 30px;
-        font-weight: 750;
-        font-size: 0.76rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    }
-
-    /* Right Timeline Side */
-    .keka-today-timeline-side {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding-left: 8px;
-    }
-
-    .keka-timeline-node {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        position: relative;
-    }
-
-    .keka-timeline-node:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        left: 15px;
-        top: 28px;
-        bottom: -14px;
-        width: 2px;
-        background-color: #eef0f6;
-        z-index: 1;
-    }
-
-    .keka-timeline-dot {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.85rem;
-        z-index: 5;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        border: 2px solid #ffffff;
-    }
-
-    .dot-in {
-        background-color: #ecfdf5;
-        color: #10b981;
-    }
-
-    .dot-out {
-        background-color: #fff1f2;
-        color: #f43f5e;
-    }
-
-    .dot-break {
-        background-color: #f0fdf4;
-        color: #10b981;
-    }
-
-    .keka-timeline-details {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .keka-timeline-title {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #718096;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .keka-timeline-time {
-        font-size: 1.15rem;
-        font-weight: 750;
-        color: #1a1936;
-        margin-top: 2px;
-    }
-
-    .keka-timeline-sub {
-        font-size: 0.72rem;
-        color: #a0aec0;
-        margin-top: 1px;
-    }
-
-    /* Today Grid fallback */
-    .keka-today-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-    }
-
-    @media (max-width: 576px) {
-        .keka-today-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .keka-today-box {
-        background-color: #fdfdfd;
-        border: 1px solid #f0f2f6;
-        border-radius: 12px;
-        padding: 16px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        transition: all 0.2s ease;
-    }
-
-    .keka-today-box:hover {
-        border-color: #e2e8f0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-    }
-
-    .keka-today-box-left {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .keka-today-val {
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: #1a1936;
-    }
-
-    .keka-today-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #a0aec0;
-        letter-spacing: 0.5px;
-        margin-top: 4px;
-    }
-
-    .keka-mini-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-
-    .status-pill-keka {
-        background-color: #10b981;
-        color: #ffffff;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    /* Premium Keka Announcement styling */
-    .keka-announcement-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .keka-announcement-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background-color: #ffffff;
-        border: 1px solid #f0f2f6;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        cursor: pointer;
-    }
-
-    .keka-announcement-item::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 3.5px;
-        height: 100%;
-        background-color: #f97316; /* Keka Warm notification color */
-        border-radius: 8px 0 0 8px;
-        opacity: 0;
-        transition: opacity 0.25s ease;
-    }
-
-    .keka-announcement-item:hover {
-        transform: translateY(-1.5px);
-        box-shadow: 0 4px 12px rgba(91, 71, 251, 0.04);
-        border-color: rgba(91, 71, 251, 0.12);
-    }
-
-    .keka-announcement-item:hover::before {
-        opacity: 1;
-    }
-
-    .keka-ann-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        background-color: #fff7ed !important;
-        color: #d97706 !important;
-        border: 1px solid rgba(217, 119, 6, 0.1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.95rem;
-        flex-shrink: 0;
-        box-shadow: inset 0 -1.5px 0 rgba(217, 119, 6, 0.04);
-        transition: all 0.25s ease;
-    }
-
-    .keka-announcement-item:hover .keka-ann-icon {
-        background-color: #fff2e2 !important;
-        transform: scale(1.03);
-    }
-
-    .keka-ann-content {
-        flex-grow: 1;
-        min-width: 0;
-    }
-
-    .keka-ann-title {
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #1a1936;
-        line-height: 1.35;
-        margin: 0 0 3px 0;
-        transition: color 0.25s ease;
-    }
-
-    .keka-announcement-item:hover .keka-ann-title {
-        color: #5b47fb;
-    }
-
-    .keka-ann-meta {
-        font-size: 0.72rem;
-        color: #8a92a6;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 4px;
-    }
-
-    .keka-ann-meta span {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .keka-ann-desc {
-        font-size: 0.78rem;
-        color: #6c7293;
-        line-height: 1.45;
-        margin: 0;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .keka-chevron-right {
-        position: absolute;
-        right: 16px;
-        top: 50%;
-        transform: translateY(-50%) translateX(-4px);
-        color: #a0aec0;
-        font-size: 0.85rem;
-        opacity: 0;
-        transition: all 0.3s ease;
-    }
-
-    .keka-announcement-item:hover .keka-chevron-right {
-        opacity: 1;
-        transform: translateY(-50%) translateX(0);
-    }
-
-    .keka-view-all-link {
-        font-size: 0.8rem;
-        color: #5b47fb;
-        text-decoration: none;
-        border: 1px solid rgba(91, 71, 251, 0.2);
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-weight: 600;
-        transition: all 0.2s ease;
-    }
-
-    .keka-view-all-link:hover {
-        background-color: rgba(91, 71, 251, 0.05);
-        border-color: #5b47fb;
-        color: #5b47fb;
-    }
-
-    /* Premium High-Density Stats Cards for Tabs */
-    .keka-density-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 8px;
-    }
-
-    @media (max-width: 768px) {
-        .keka-density-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-    }
-
-    .keka-density-card {
-        background-color: #fafbfc;
-        border: 1px solid #f0f2f6;
-        border-radius: 12px;
-        padding: 14px 16px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        transition: all 0.2s ease;
-    }
-
-    .keka-density-card:hover {
-        border-color: rgba(91, 71, 251, 0.15);
-        background-color: #ffffff;
-        box-shadow: 0 4px 12px rgba(91, 71, 251, 0.04);
-        transform: translateY(-2px);
-    }
-
-    .keka-density-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
-
-    .keka-density-info {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .keka-density-val {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #1a1936;
-        line-height: 1.1;
-    }
-
-    .keka-density-label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #7c809b;
-        margin-top: 3px;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-    }
-
-    /* Colored accents for density cards */
-    .density-purple { border-left: 3.5px solid #8b5cf6; }
-    .density-purple .keka-density-icon { background-color: #f5f3ff; color: #8b5cf6; }
-
-    .density-green { border-left: 3.5px solid #10b981; }
-    .density-green .keka-density-icon { background-color: #ecfdf5; color: #10b981; }
-
-    .density-orange { border-left: 3.5px solid #f97316; }
-    .density-orange .keka-density-icon { background-color: #fff7ed; color: #f97316; }
-
-    .density-blue { border-left: 3.5px solid #3b82f6; }
-    .density-blue .keka-density-icon { background-color: #eff6ff; color: #3b82f6; }
-
-    .density-red { border-left: 3.5px solid #ef4444; }
-    .density-red .keka-density-icon { background-color: #fef2f2; color: #ef4444; }
-
-    /* Bottom Row Grid */
-    .keka-bottom-row {
-        display: grid;
-        grid-template-columns: 4.5fr 3.2fr 3.2fr;
-        gap: 20px;
-        margin-bottom: 24px;
-    }
-
-    /* Prevent CSS Grid items from expanding beyond their fr allocation due to child content */
-    .keka-bottom-row > .keka-card {
-        min-width: 0;
-    }
-
-    /* Clean modern thin scrollbar for birthday/anniversary grids */
-    .keka-birthday-grid::-webkit-scrollbar {
-        height: 5px;
-    }
-    .keka-birthday-grid::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.02);
-        border-radius: 10px;
-    }
-    .keka-birthday-grid::-webkit-scrollbar-thumb {
-        background: rgba(91, 71, 251, 0.2);
-        border-radius: 10px;
-    }
-    .keka-birthday-grid::-webkit-scrollbar-thumb:hover {
-        background: rgba(91, 71, 251, 0.4);
-    }
-
-    @media (max-width: 1400px) {
-        .keka-bottom-row {
-            grid-template-columns: 1fr 1fr;
-        }
-        .keka-bottom-row > .keka-card:first-child {
-            grid-column: span 2;
-        }
-    }
-
-    @media (max-width: 991px) {
-        .keka-bottom-row {
-            grid-template-columns: 1fr;
-        }
-        .keka-bottom-row > .keka-card:first-child {
-            grid-column: span 1;
-        }
-    }
-
-    /* Holiday Card Slide */
-    .keka-holiday-slide {
-        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-        border-radius: 12px;
-        padding: 20px;
-        color: #ffffff;
-        position: relative;
-        overflow: hidden;
-        min-height: 120px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.15);
-    }
-
-    /* Indian Flag waves for Independence Day */
-    .indian-flag-decor {
-        position: absolute;
-        right: -10px;
-        top: -10px;
-        width: 140px;
-        height: 140px;
-        opacity: 0.25;
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    .keka-holiday-title {
-        font-size: 1.35rem;
-        font-weight: 700;
-        z-index: 2;
-        margin: 0;
-    }
-
-    .keka-holiday-date {
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.85);
-        margin-top: 6px;
-        z-index: 2;
-    }
-
-    .keka-slider-dots {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 14px;
-    }
-
-    .keka-slider-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background-color: #cbd5e0;
-        cursor: pointer;
-    }
-
-    .keka-slider-dot.active {
-        background-color: #5b47fb;
-        width: 14px;
-        border-radius: 10px;
-    }
-
-    /* Birthday List */
-    .keka-birthday-banner {
-        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #1e3a8a;
-        margin-bottom: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .keka-birthday-grid {
-        display: flex;
-        gap: 20px;
-        overflow-x: auto;
-        padding-bottom: 8px;
-    }
-
-    .keka-birthday-user {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        min-width: 80px;
-    }
-
-    .keka-bday-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #5b47fb;
-        padding: 2px;
-        background-color: #ffffff;
-    }
-
-    .keka-bday-name {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #2d3748;
-        margin-top: 8px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 90px;
-    }
-
-    .keka-wish-link {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #5b47fb;
-        text-decoration: none;
-        margin-top: 4px;
-    }
-
-    .keka-wish-link:hover {
-        text-decoration: underline;
-    }
-
-    /* Anniversaries */
-    .keka-anniv-banner {
-        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #065f46;
-        margin-bottom: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    /* Very bottom full-width section: On Leave Today */
-    .keka-onleave-banner {
-        background-color: #ffffff;
-        border: 1px solid #eef0f6;
-        border-radius: 16px;
-        padding: 24px 32px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 8px;
-    }
-
-    @media (max-width: 768px) {
-        .keka-onleave-banner {
-            flex-direction: column;
-            gap: 20px;
-            text-align: center;
-        }
-    }
-
-    .keka-onleave-left {
-        display: flex;
-        align-items: center;
-        gap: 24px;
-    }
-
-    @media (max-width: 576px) {
-        .keka-onleave-left {
-            flex-direction: column;
-            gap: 16px;
-        }
-    }
-
-    .keka-onleave-illustration {
-        width: 72px;
-        height: 72px;
-        flex-shrink: 0;
-    }
-
-    .keka-onleave-title {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #3b82f6;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-    }
-
-    .keka-onleave-subtitle {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #1a1936;
-        margin-top: 4px;
-        margin-bottom: 2px;
-    }
-
-    .keka-onleave-desc {
-        font-size: 0.85rem;
-        color: #718096;
-    }
-
-    .keka-onleave-right-illustration {
-        width: 72px;
-        height: 72px;
-        flex-shrink: 0;
-    }
-
-    /* Modal Design */
-    .ann-modal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(15, 14, 38, 0.4);
-        backdrop-filter: blur(8px);
-        z-index: 2000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-
-    .ann-modal-overlay.active {
-        display: flex;
-        opacity: 1;
-    }
-
-    .ann-modal {
-        background: #ffffff;
-        width: 90%;
-        max-width: 600px;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
-        transform: scale(0.95);
-        transition: transform 0.3s;
-        max-height: 85vh;
-        display: flex;
-        flex-direction: column;
-        animation: modalSlideIn 0.3s forwards;
-        border: 1px solid rgba(0, 0, 0, 0.05);
-    }
-
-    @keyframes modalSlideIn {
-        from {
-            transform: scale(0.95) translateY(15px);
-        }
-        to {
-            transform: scale(1) translateY(0);
-        }
-    }
-
-    .ann-modal-header {
-        background: linear-gradient(135deg, #4f3bf6 0%, #765ff7 100%);
-        padding: 24px;
-        color: #ffffff;
-        position: relative;
-    }
-
-    .ann-modal-close {
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        background: rgba(255, 255, 255, 0.15);
-        border: none;
-        color: #ffffff;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background 0.2s;
-        font-size: 0.95rem;
-    }
-
-    .ann-modal-close:hover {
-        background: rgba(255, 255, 255, 0.3);
-    }
-
-    .ann-modal-title {
-        font-size: 1.35rem;
-        font-weight: 700;
-        margin-right: 40px;
-        line-height: 1.3;
-    }
-
-    .ann-modal-date {
-        font-size: 0.8rem;
-        opacity: 0.9;
-        margin-top: 8px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .ann-modal-body {
-        padding: 24px;
-        overflow-y: auto;
-        color: #4b5563;
-        line-height: 1.6;
-        font-size: 0.95rem;
-    }
-
-    .ann-modal-image {
-        width: 100%;
-        border-radius: 12px;
-        margin-bottom: 20px;
-        object-fit: cover;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    }
-
-    /* ==========================================================================
-       HIGH-FIDELITY HOLIDAY THEMES
-       ========================================================================== */
-    .holiday-bg-element {
-        display: none;
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 1;
-        overflow: hidden;
-    }
-
-    /* 1. India Theme (Independence/Republic Day) */
-    .holiday-theme-india {
-        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
-        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3) !important;
-    }
-    .holiday-theme-india .india-decor {
-        display: block;
-    }
-
-    /* 2. Diwali Theme */
-    .holiday-theme-diwali {
-        background: linear-gradient(135deg, #431407 0%, #78350f 100%) !important;
-        box-shadow: 0 8px 25px rgba(120, 53, 15, 0.35) !important;
-    }
-    .holiday-theme-diwali .diwali-decor {
-        display: block;
-    }
-    .diya-wrapper {
-        position: absolute;
-        right: 15%;
-        bottom: 12px;
-        width: 60px;
-        height: 50px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        z-index: 2;
-    }
-    .diya-base {
-        width: 50px;
-        height: 25px;
-        background: linear-gradient(to bottom, #d97706, #b45309);
-        border-radius: 0 0 25px 25px;
-        position: relative;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    }
-    .diya-base::after {
-        content: '';
-        position: absolute;
-        top: -4px;
-        left: 5px;
-        width: 40px;
-        height: 6px;
-        background: #f59e0b;
-        border-radius: 3px;
-    }
-    .diya-flame {
-        width: 14px;
-        height: 24px;
-        background: radial-gradient(circle at center, #ffffff 10%, #fef08a 30%, #f97316 70%, #ef4444 100%);
-        border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
-        animation: flameWobble 1.5s ease-in-out infinite alternate;
-        box-shadow: 0 0 15px #f97316, 0 0 30px #f59e0b;
-        transform-origin: bottom center;
-    }
-    @keyframes flameWobble {
-        0% { transform: scale(1) rotate(-2deg); }
-        100% { transform: scale(1.05) rotate(3deg); }
-    }
-    .diwali-sparkle {
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        background: #fef08a;
-        border-radius: 50%;
-        box-shadow: 0 0 10px #fef08a;
-        animation: spark 3s infinite;
-    }
-    .sparkle-a { top: 20%; right: 28%; animation-delay: 0.5s; }
-    .sparkle-b { bottom: 30%; right: 8%; animation-delay: 1.8s; }
-    @keyframes spark {
-        0%, 100% { transform: scale(0.5); opacity: 0; }
-        50% { transform: scale(1.5); opacity: 0.8; }
-    }
-
-    /* 3. Winter / Christmas Theme */
-    .holiday-theme-winter {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
-        box-shadow: 0 8px 25px rgba(30, 58, 138, 0.3) !important;
-    }
-    .holiday-theme-winter .winter-decor {
-        display: block;
-    }
-    .snowflake {
-        position: absolute;
-        color: #e2e8f0;
-        opacity: 0.4;
-        animation: fallSnow 8s linear infinite;
-        font-size: 1rem;
-    }
-    .flake-1 { left: 10%; top: -10px; animation-duration: 9s; animation-delay: 0s; }
-    .flake-2 { left: 45%; top: -10px; animation-duration: 7s; animation-delay: 2s; }
-    .flake-3 { left: 75%; top: -10px; animation-duration: 10s; animation-delay: 1.5s; }
-    @keyframes fallSnow {
-        0% { transform: translateY(-10px) rotate(0deg); opacity: 0.1; }
-        50% { opacity: 0.6; }
-        100% { transform: translateY(110px) rotate(360deg); opacity: 0; }
-    }
-
-    /* 4. Holi Theme */
-    .holiday-theme-holi {
-        background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%) !important;
-        box-shadow: 0 8px 25px rgba(49, 16, 66, 0.3) !important;
-    }
-    .holiday-theme-holi .holi-decor {
-        display: block;
-    }
-    .holi-splash {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(15px);
-        opacity: 0.35;
-        animation: splashMove 12s ease-in-out infinite alternate;
-    }
-    .splash-1 { width: 80px; height: 80px; background: #ec4899; right: 10%; top: -10px; }
-    .splash-2 { width: 90px; height: 90px; background: #a855f7; right: -20px; bottom: -20px; animation-delay: -3s; }
-    .splash-3 { width: 60px; height: 60px; background: #06b6d4; left: 40%; bottom: 10px; animation-delay: -6s; }
-    @keyframes splashMove {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(15px, 10px) scale(1.2); }
-    }
-
-    /* 5. Eid Theme */
-    .holiday-theme-eid {
-        background: linear-gradient(135deg, #064e3b 0%, #022c22 100%) !important;
-        box-shadow: 0 8px 25px rgba(6, 78, 59, 0.3) !important;
-    }
-    .holiday-theme-eid .eid-decor {
-        display: block;
-    }
-    .crescent-moon {
-        position: absolute;
-        right: 12%;
-        top: 20%;
-        font-size: 1.85rem;
-        filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.5));
-        animation: floatMoon 4s ease-in-out infinite alternate;
-    }
-    .eid-star {
-        position: absolute;
-        color: #fde047;
-        opacity: 0.3;
-        font-size: 0.65rem;
-        animation: twinkleStar 3s ease-in-out infinite;
-    }
-    .star-a { right: 28%; top: 15%; animation-delay: 0.5s; }
-    .star-b { right: 8%; bottom: 25%; animation-delay: 1.8s; }
-    @keyframes floatMoon {
-        0% { transform: translateY(0) rotate(0deg); }
-        100% { transform: translateY(-3px) rotate(5deg); }
-    }
-    @keyframes twinkleStar {
-        0%, 100% { opacity: 0.2; transform: scale(0.8); }
-        50% { opacity: 0.85; transform: scale(1.2); }
-    }
-
-    /* 6. Default Theme */
-    .holiday-theme-default {
-        background: linear-gradient(135deg, #4f3bf6 0%, #765ff7 100%) !important;
-        box-shadow: 0 8px 25px rgba(79, 59, 246, 0.2) !important;
-    }
-    .holiday-theme-default .default-decor {
-        display: block;
-    }
-    .fluid-aura {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(25px);
-        opacity: 0.15;
-        animation: auraFlow 10s ease-in-out infinite alternate;
-    }
-    .aura-1 { width: 100px; height: 100px; background: #60a5fa; right: -10px; top: -10px; }
-    .aura-2 { width: 120px; height: 120px; background: #c084fc; right: 20%; bottom: -30px; animation-delay: -4s; }
-    @keyframes auraFlow {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(20px, 15px) scale(1.15); }
-    }
-
-    /* ==========================================================================
-       HIGH-FIDELITY TEAM ATTENDANCE TRACKER
-       ========================================================================== */
-    .keka-team-section {
-        background-color: #ffffff;
-        border-radius: 16px;
-        border: 1px solid #eef0f6;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
-        padding: 24px;
-        margin-top: 24px;
-    }
-    .keka-team-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 20px;
-        border-bottom: 1.5px solid #f1f5f9;
-        padding-bottom: 16px;
-    }
-    .keka-team-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #1e1b4b;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .keka-team-summary-chips {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .team-summary-chip {
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 0.76rem;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .chip-present { background-color: #ecfdf5; color: #059669; }
-    .chip-wfh { background-color: #f5f3ff; color: #7c3aed; }
-    .chip-leave { background-color: #fff7ed; color: #ea580c; }
-    .chip-absent { background-color: #f8fafc; color: #64748b; }
-
-    .keka-team-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-        gap: 16px;
-        max-height: 290px;
-        overflow-y: auto;
-        padding: 4px;
-    }
-    .team-member-card {
-        background: #f8fafc;
-        border-radius: 12px;
-        padding: 16px 12px;
-        text-align: center;
-        position: relative;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border: 1px solid #f1f5f9;
-        cursor: pointer;
-    }
-    .team-member-card:hover {
-        transform: translateY(-5px);
-        background: #ffffff;
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.04);
-    }
-    .team-avatar-wrapper {
-        position: relative;
-        width: 56px;
-        height: 56px;
-        margin: 0 auto 12px auto;
-    }
-    .team-avatar-image {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        border: 2px solid #ffffff;
-        transition: transform 0.3s ease;
-    }
-    .team-member-card:hover .team-avatar-image {
-        transform: scale(1.05);
-    }
-
-    /* Glowing status indicators on avatars */
-    .status-ring-PRESENT { outline: 3px solid #10b981; outline-offset: 1px; }
-    .status-ring-HYBRID { outline: 3px solid #10b981; outline-offset: 1px; }
-    .status-ring-WFH { outline: 3px solid #8b5cf6; outline-offset: 1px; }
-    .status-ring-LEAVE { outline: 3px solid #f97316; outline-offset: 1px; }
-    .status-ring-ABSENT { outline: 3px solid #cbd5e1; outline-offset: 1px; }
-
-    .team-status-indicator {
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        border: 2.5px solid #ffffff;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-    .team-status-PRESENT { background-color: #10b981; }
-    .team-status-HYBRID { background-color: #10b981; }
-    .team-status-WFH { background-color: #8b5cf6; }
-    .team-status-LEAVE { background-color: #f97316; }
-    .team-status-ABSENT { background-color: #94a3b8; }
-
-    .team-member-name {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .team-member-designation {
-        font-size: 0.7rem;
-        color: #64748b;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* Global Floating Team Popover */
-    #globalTeamPopover {
-        position: fixed;
-        display: none;
-        z-index: 999999;
-        background: rgba(15, 23, 42, 0.98);
-        backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        color: #ffffff;
-        padding: 14px 16px;
-        border-radius: 12px;
-        font-size: 0.74rem;
-        line-height: 1.45;
-        width: 250px;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-        pointer-events: none;
-        transition: opacity 0.18s ease;
-        opacity: 0;
-        text-align: left;
-    }
-
-    #globalTeamPopover.visible {
-        opacity: 1;
-    }
-
-    #globalTeamPopover .popover-arrow {
-        position: absolute;
-        width: 0;
-        height: 0;
-        border-style: solid;
-    }
-
-    #globalTeamPopover.arrow-bottom .popover-arrow {
-        bottom: -6px;
-        left: 50%;
-        transform: translateX(-50%);
-        border-width: 6px 6px 0 6px;
-        border-color: rgba(15, 23, 42, 0.98) transparent transparent transparent;
-    }
-
-    #globalTeamPopover.arrow-top .popover-arrow {
-        top: -6px;
-        left: 50%;
-        transform: translateX(-50%);
-        border-width: 0 6px 6px 6px;
-        border-color: transparent transparent rgba(15, 23, 42, 0.98) transparent;
-    }
-
-    /* Hide static inline details */
-    .team-member-hover-details {
-        display: none;
-    }
-
-    /* ==========================================================================
-       CELEBRATORY BIRTHDAY WISHES
-       ========================================================================== */
-    .keka-wishes-celebration-banner {
-        background: linear-gradient(135deg, #1b0f3a 0%, #3b1954 50%, #0d0926 100%);
-        border-radius: 16px;
-        padding: 20px 24px;
-        margin-bottom: 24px;
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(236, 72, 153, 0.2);
-        box-shadow: 0 10px 30px rgba(236, 72, 153, 0.15);
-    }
-    .celebration-glow {
-        position: absolute;
-        top: -50%;
-        left: -20%;
-        width: 250px;
-        height: 250px;
-        background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, transparent 70%);
-        filter: blur(20px);
-        pointer-events: none;
-        animation: spinGlow 15s linear infinite;
-    }
-    @keyframes spinGlow {
-        0% { transform: rotate(0deg) translate(0, 0); }
-        50% { transform: rotate(180deg) translate(20px, 10px); }
-        100% { transform: rotate(360deg) translate(0, 0); }
-    }
-    .celebration-badge-icon {
-        font-size: 2.2rem;
-        animation: swingIcon 2s ease-in-out infinite alternate;
-    }
-    @keyframes swingIcon {
-        0% { transform: rotate(-10deg) scale(0.95); }
-        100% { transform: rotate(15deg) scale(1.05); }
-    }
-
-    /* Celebration Modal Styling */
-    .wishes-celebration-modal {
-        border-radius: 20px;
-        overflow: hidden;
-        border: none !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25) !important;
-        background: #ffffff;
-        position: relative;
-    }
-    .celebration-confetti-bg {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        background-image: radial-gradient(circle at 10% 10%, rgba(236,72,153,0.15) 0%, transparent 20%),
-                          radial-gradient(circle at 90% 20%, rgba(91,71,251,0.15) 0%, transparent 25%),
-                          radial-gradient(circle at 30% 80%, rgba(16,185,129,0.15) 0%, transparent 15%);
-        z-index: 1;
-    }
-    .wish-item-card {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 16px;
-        border-radius: 12px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 12px;
-        transition: all 0.25s ease;
-        position: relative;
-        z-index: 5;
-    }
-    .wish-item-card:hover {
-        transform: scale(1.02);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-        background: #ffffff;
-    }
-    .wish-sender-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #ffffff;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    .wish-item-details {
-        flex: 1;
-    }
-    .wish-sender-name {
-        font-weight: 700;
-        color: #1e1b4b;
-        font-size: 0.88rem;
-        margin-bottom: 2px;
-    }
-    .wish-text {
-        font-size: 0.78rem;
-        color: #475569;
-    }
-    .wish-time {
-        font-size: 0.65rem;
-        color: #94a3b8;
-        margin-top: 4px;
-    }
-    .wish-heart-icon {
-        font-size: 1.35rem;
-        color: #ec4899;
-        cursor: pointer;
-        transition: transform 0.2s;
-    }
-    .wish-heart-icon:hover {
-        transform: scale(1.25);
-    }
+  :root{
+    --paper:#F5F2EB; --paper-2:#ECE7DC; --bg:#FBFAF7; --card:#fff;
+    --ink:#16203A; --ink-2:#2A3554; --soft:#5B6274; --faint:#8C8F99;
+    --rule:#DDD6C7; --rule-2:#ECE8DF;
+    --cobalt:#2443D6; --cobalt-t:#E4E8FB;
+    --green:#1F7A4D; --green-t:#E6F3EC; --amber:#B4620E; --amber-t:#FBF0E3; --red:#B5321F; --red-t:#F8E4DF;
+    --serif:"Newsreader",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --ease:cubic-bezier(.2,.75,.2,1);
+  }
+
+  .ed-wrap{max-width:1320px;margin:0 auto;padding:4px 0 40px}
+
+  /* reveal on scroll */
+  .rv{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+
+  /* header */
+  .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .date-line{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+  .hello h1{font-family:var(--serif);font-weight:400;font-size:44px;letter-spacing:-.02em;line-height:1.05;margin-top:8px;color:var(--ink)}
+  .hello h1 em{color:var(--cobalt);font-style:italic}
+  .hello h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
+  .hello h1 .w>span{display:inline-block;animation:wordUp 1s var(--ease) both}
+  .hello h1 .w:nth-child(2)>span{animation-delay:.12s}
+  @keyframes wordUp{from{transform:translateY(110%) rotate(4deg)}}
+  .hello h1 .wave{display:inline-block;transform-origin:70% 80%;animation:wave 2.2s ease-in-out 1s 2}
+  @keyframes wave{10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}50%{transform:none}}
+  .hello p{color:var(--soft);margin-top:8px;margin-bottom:0}
+  .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .ed-btn{will-change:transform;transition:transform .3s var(--ease),background .2s,color .2s,border-color .2s;padding:10px 16px;border-radius:8px;font-weight:500;font-size:13.5px;border:1px solid var(--ink);display:inline-flex;gap:8px;align-items:center;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+  .ed-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .ed-btn.solid{background:var(--ink);color:#fff}
+  .ed-btn.solid:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+  .ed-btn.line:hover{background:var(--paper);color:var(--ink)}
+
+  /* Celebration Banner */
+  .ed-wishes-banner{margin-top:20px;background:var(--ink);color:#EEF0F6;border-radius:14px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid var(--ink-2)}
+  .ed-wishes-banner h4{font-family:var(--serif);font-weight:500;font-size:20px;color:#fff;margin:0 0 2px}
+  .ed-wishes-banner p{color:#A9AFC0;font-size:13px;margin:0}
+
+  /* shift card */
+  .shift{margin-top:26px;background:var(--ink);color:#EEF0F6;border-radius:16px;padding:22px 28px 18px;position:relative;overflow:hidden;isolation:isolate}
+  .shift::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px circle at var(--sx,70%) var(--sy,40%),rgba(110,132,245,.16),transparent 60%)}
+  .shift::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.05;background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 64px)}
+  .s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .status{display:flex;flex-direction:column;gap:7px}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px 10px;border-radius:20px;background:rgba(66,186,126,.15);color:#7FD6A8;width:max-content;transition:all .4s}
+  .chip i{width:7px;height:7px;border-radius:50%;background:#4ED18F;animation:beat 1.8s infinite}
+  @keyframes beat{0%{box-shadow:0 0 0 0 rgba(78,209,143,.6)}70%,100%{box-shadow:0 0 0 7px rgba(78,209,143,0)}}
+  .chip.off{background:rgba(255,255,255,.08);color:#B8BDCC}.chip.off i{background:#8A90A2;animation:none}
+  .status small{font-size:12.5px;color:#A9AFC0}
+  .mets{display:flex;gap:30px;flex-wrap:wrap}
+  .mets div{position:relative;padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+  .mets small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#8F96AA;text-transform:uppercase}
+  .mets b{font-family:var(--serif);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums;display:block;margin-top:3px;color:#fff}
+  .s-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:12px;flex-wrap:wrap}
+  .odo{font-family:var(--serif);font-size:76px;line-height:1;display:flex;letter-spacing:-.02em;color:#fff}
+  :is(.odo,.num) .d{display:inline-block;height:1em;overflow:hidden;width:.56em;text-align:center}
+  :is(.odo,.num) .d>span{display:block;transition:transform .9s cubic-bezier(.2,.9,.25,1)}
+  :is(.odo,.num) .d i{display:block;height:1em;font-style:normal}
+  .odo .sep{width:.3em;text-align:center;opacity:.3;transition:opacity .3s}
+  .odo.tick .sep{opacity:.65}
+  .odo-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#8F96AA;margin-top:8px}
+
+  /* slide to clock in/out */
+  .slide{position:relative;width:290px;height:58px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);overflow:hidden;user-select:none;touch-action:none;transition:background .4s,border-color .4s}
+  .sfill{position:absolute;inset:0 auto 0 0;width:58px;background:linear-gradient(90deg,rgba(181,50,31,.25),#C2412B);border-radius:30px}
+  .slide.is-in .sfill{background:linear-gradient(90deg,rgba(36,67,214,.3),#2443D6)}
+  .stxt{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;font-weight:500;font-size:14px;pointer-events:none;
+        background:linear-gradient(90deg,#7E859A 0 35%,#fff 50%,#7E859A 65% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.6s linear infinite}
+  @keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+  .knob{position:absolute;top:4px;left:4px;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:grab;z-index:2;border:0;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+  .knob:active{cursor:grabbing}
+  .knob svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}
+  .slide.spring .knob{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+  .slide.spring .sfill{transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+  .slide.done{background:rgba(78,209,143,.14);border-color:rgba(78,209,143,.4)}
+  .slide.done .sfill{background:#2E9E66;width:100%!important;transition:width .4s}
+  .slide.done .stxt{animation:none;background:none;color:#fff;padding:0 54px 0 0}
+  .slide.done .knob{color:#2E9E66}.slide.done .knob svg{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{from{transform:scale(0)}}
+
+  /* ruler timeline */
+  .ruler{position:relative;height:78px;margin:34px 16px 0}
+  .band,.brk,.elapsed{position:absolute;top:26px;height:14px;border-radius:4px}
+  .band{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .elapsed{background:repeating-linear-gradient(-45deg,#6E84F5 0 6px,#8396F8 6px 12px);background-size:16.97px 16.97px;animation:stripe .9s linear infinite;border-radius:4px 0 0 4px;transition:width 1s linear}
+  .shift.out .elapsed{animation:none;filter:saturate(.4)}
+  @keyframes stripe{to{background-position:16.97px 0}}
+  .brk{background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 1.5px,transparent 1.5px 5px);border-radius:0;z-index:1}
+  .brk::after{content:"BREAK";position:absolute;top:-16px;left:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#8F96AA}
+  .tk{position:absolute;top:46px;width:1px;height:5px;background:rgba(255,255,255,.2);transform-origin:top;animation:tkIn .5s var(--ease) both}
+  .tk.h{height:11px;background:rgba(255,255,255,.5)}
+  @keyframes tkIn{from{transform:scaleY(0)}}
+  .tlab{position:absolute;top:61px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:#8F96AA;white-space:nowrap}
+  .flag{position:absolute;top:2px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#7FD6A8;border-left:1.5px solid #7FD6A8;padding:0 0 12px 5px;height:38px}
+  .needle{position:absolute;top:8px;height:40px;width:2px;margin-left:-1px;background:#fff;transition:left 1s linear;z-index:3}
+  .needle::after{content:"";position:absolute;left:50%;top:18px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:3px solid var(--cobalt)}
+  .needle span{position:absolute;bottom:100%;margin-bottom:4px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;white-space:nowrap}
+  .needle span::after{content:"";position:absolute;top:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-top-color:#fff}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);margin-top:10px}
+  .stat{padding:22px 22px 18px;border-right:1px solid var(--rule);position:relative;cursor:default;transition:background .25s}
+  .stat:last-child{border-right:0}.stat:hover{background:var(--card)}
+  .stat::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(240px circle at var(--x,50%) var(--y,50%),rgba(36,67,214,.07),transparent 70%);opacity:0;transition:opacity .3s}
+  .stat:hover::before{opacity:1}
+  .stat .tip{position:absolute;right:20px;bottom:58px;font-family:var(--mono);font-size:10.5px;background:var(--ink);color:#fff;padding:2px 6px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .stat:hover .tip{opacity:1}
+  .lbl{font-size:12.5px;color:var(--soft);display:flex;align-items:center;gap:8px}.lbl i{width:7px;height:7px;border-radius:50%}
+  .num{font-family:var(--serif);font-size:44px;line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .delta{font-family:var(--mono);font-size:11px;color:var(--soft)}
+  .stat svg{position:absolute;right:20px;bottom:20px;width:84px;height:34px;overflow:visible}
+  .stat svg path.l{fill:none;stroke-width:1.6;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset 1.4s var(--ease)}
+  .stat svg path.a{opacity:0;transition:opacity .8s .8s}
+  .stat.in svg path.l{stroke-dashoffset:0}.stat.in svg path.a{opacity:.12}
+  .stat svg circle{opacity:0;transition:opacity .3s 1.3s}.stat.in svg circle{opacity:1}
+
+  /* panels */
+  .grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;margin-top:34px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+  .ph{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;position:relative;flex-wrap:wrap;gap:10px}
+  .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease) .15s}
+  .rv.in .ph::after{transform:scaleX(1)}
+  .ph h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:0;color:var(--ink)}
+  .ph a,.ph button.ph-link{font-size:12.5px;color:var(--cobalt);text-decoration:none;font-weight:500;background:none;border:0;padding:0;cursor:pointer}
+  .ph a:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* tabs */
+  .tabs{display:flex;gap:4px;position:relative;margin:14px 0 18px;border-bottom:1px solid var(--rule-2)}
+  .tabs button{padding:8px 12px;color:var(--soft);font-weight:500;font-size:13px;transition:color .2s;background:none;border:0;cursor:pointer}
+  .tabs button.on{color:var(--ink)}
+  .tabs .ind{position:absolute;bottom:-1px;height:2px;background:var(--cobalt);transition:left .35s var(--ease),width .35s var(--ease)}
+  .tabview{min-height:230px;position:relative}
+  .pane{display:none}.pane.on{display:block;animation:paneIn .45s var(--ease)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(10px)}}
+
+  /* today pane */
+  .today{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;background:var(--card);border:1px solid var(--rule-2);border-radius:12px;padding:22px}
+  .ring{position:relative;width:170px;height:170px;margin:auto}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .bg{stroke:var(--rule-2)}
+  .ring .tks{stroke:var(--rule);stroke-width:3;stroke-dasharray:1 6.2;transform-box:fill-box;transform-origin:center;animation:spin 80s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .ring .fg{stroke:var(--cobalt);stroke-linecap:round;transition:stroke-dashoffset 1.2s var(--ease)}
+  .ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .mid b{font-family:var(--serif);font-weight:400;font-size:30px;display:block;line-height:1;color:var(--ink)}
+  .ring .mid small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--soft)}
+  .tl{list-style:none;position:relative;padding:0;margin:0}
+  .tl::before{content:"";position:absolute;left:13px;top:12px;bottom:12px;border-left:1px dashed var(--rule)}
+  .tl li{display:flex;gap:14px;padding:8px 0;position:relative}
+  .tl .dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--card);border:1px solid var(--rule)}
+  .tl .dot svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+  .tl small{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--soft);text-transform:uppercase}
+  .tl b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;margin:1px 0;color:var(--ink)}
+  .tl span{font-size:12px;color:var(--faint)}
+  .working{color:var(--green) !important}
+  .working::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.4s steps(4) infinite}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+  /* density summary cards inside Week/Month/Year tabs */
+  .density-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .density-card{background:var(--card);border:1px solid var(--rule-2);border-radius:10px;padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+  .density-card small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+  .density-card b{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1;color:var(--ink)}
+  .density-card .dot-bar{width:22px;height:3px;border-radius:2px}
+  .rate-card{background:var(--card);border:1px solid var(--rule-2);border-radius:10px;padding:14px 16px}
+  .rate-bar{height:6px;border-radius:999px;background:var(--rule-2);overflow:hidden;margin-top:8px}
+  .rate-bar>div{height:100%;background:var(--cobalt);border-radius:999px;transition:width .8s var(--ease)}
+
+  /* announcements */
+  .ann{list-style:none;padding:0;margin:0}
+  .ann li{border-bottom:1px solid var(--rule-2)}
+  .ann button{width:100%;text-align:left;padding:14px 2px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:none;border:0;cursor:pointer}
+  .ann .ic{width:34px;height:34px;border-radius:8px;background:var(--amber-t);color:var(--amber);display:grid;place-items:center}
+  .ann .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .ann b{font-weight:500;font-size:14px;line-height:1.35;display:block;color:var(--ink)}
+  .ann .m{font-family:var(--mono);font-size:10.5px;color:var(--soft);margin-top:4px;display:flex;gap:10px}
+  .ann .m em{font-style:normal;color:var(--amber)}
+  .ann .new{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:var(--cobalt);color:#fff}
+  .ann .chev{width:16px;height:16px;stroke:var(--soft);fill:none;stroke-width:2;transition:transform .3s var(--ease);margin-top:8px}
+  .ann li.open .chev{transform:rotate(180deg)}
+  .ann .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+  .ann li.open .body{grid-template-rows:1fr}
+  .ann .body>div{overflow:hidden}
+  .ann .body p{padding:0 2px 12px 46px;color:var(--soft);line-height:1.55;font-size:13.5px;margin:0}
+  .ann .read-more{display:inline-block;margin:0 0 14px 46px;font-family:var(--mono);font-size:11px;color:var(--cobalt);cursor:pointer;background:none;border:0;padding:0}
+
+  /* empty states & holiday card */
+  .empty{border:1px dashed var(--rule);border-radius:12px;padding:26px 18px;text-align:center;margin-top:16px;background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(221,214,199,.18) 10px 11px)}
+  .empty b{font-family:var(--serif);font-weight:500;font-size:18px;display:block;margin-top:12px;color:var(--ink)}
+  .empty p{font-size:12.5px;color:var(--soft);margin-top:4px;margin-bottom:0}
+  .calpage{width:62px;margin:auto;border:1px solid var(--ink);border-radius:7px;overflow:hidden;background:#fff;transform:rotate(-4deg);animation:sway 4s ease-in-out infinite}
+  .calpage small{display:block;background:var(--ink);color:#fff;font-family:var(--mono);font-size:9.5px;padding:3px 0;letter-spacing:.1em}
+  .calpage b{font-family:var(--serif);font-size:24px;font-weight:500;margin:0;padding:4px 0}
+  @keyframes sway{50%{transform:rotate(3deg) translateY(-2px)}}
+  .balloon{width:46px;height:70px;margin:auto;animation:float 3.5s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-6px) rotate(3deg)}}
+
+  .hol-card{margin-top:16px;background:var(--ink);color:#fff;border-radius:12px;padding:20px;position:relative;overflow:hidden}
+  .hol-card small{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#8F96AA;text-transform:uppercase;display:block}
+  .hol-card h4{font-family:var(--serif);font-weight:400;font-size:24px;color:#fff;margin:6px 0 4px}
+  .hol-card p{font-family:var(--mono);font-size:11.5px;color:#A9AFC0;margin:0}
+  .hol-dots{display:flex;gap:6px;margin-top:12px}
+  .hol-dot{width:7px;height:7px;border-radius:50%;background:var(--rule);cursor:pointer;transition:all .2s}
+  .hol-dot.active{background:var(--cobalt);width:18px;border-radius:4px}
+
+  /* people lists (birthdays & anniversaries) */
+  .people{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  .person{border:1px solid var(--rule-2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;background:var(--card);transition:border-color .2s,transform .2s}
+  .person:hover{border-color:var(--rule);transform:translateY(-2px)}
+  .person .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:13px;background:var(--green-t);color:var(--green);flex-shrink:0;overflow:hidden}
+  .person .av img{width:100%;height:100%;object-fit:cover}
+  .person div{line-height:1.25;min-width:0}.person b{font-weight:500;font-size:13px;color:var(--ink)}
+  .person small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--soft)}
+  .wish{margin-left:auto;font-size:12px;font-weight:500;color:var(--cobalt);padding:5px 10px;border-radius:6px;border:1px solid var(--cobalt-t);background:transparent;white-space:nowrap;transition:all .25s;cursor:pointer}
+  .wish:hover{background:var(--cobalt-t)}
+  .wish.sent{color:var(--green);border-color:var(--green-t);background:var(--green-t);pointer-events:none}
+  .wish.disabled{opacity:.45;pointer-events:none;color:var(--soft);border-color:var(--rule-2)}
+
+  /* team */
+  .team{margin-top:34px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .f{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:20px;border:1px solid var(--rule);font-size:12.5px;transition:all .2s;background:transparent;color:var(--ink);cursor:pointer}
+  .f i{width:7px;height:7px;border-radius:50%}
+  .f.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .f b{font-family:var(--mono);font-weight:400;font-size:11px;opacity:.7}
+  .teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:16px}
+  .tm{border:1px solid var(--rule-2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;background:var(--card);transition:opacity .3s,transform .3s;position:relative}
+  .tm.hide{display:none}
+  .tm .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:13px;flex-shrink:0;overflow:hidden}
+  .tm .av img{width:100%;height:100%;object-fit:cover}
+  .tm div{line-height:1.25;min-width:0}.tm b{font-weight:500;font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.tm small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st{margin-left:auto;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .tm-pop{display:none;position:absolute;left:0;bottom:calc(100% + 8px);width:230px;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:30;font-size:12px;box-shadow:0 16px 32px -12px rgba(22,32,58,.45)}
+  .tm:hover .tm-pop{display:block}
+  .tm-pop a{color:#A5B4FC;text-decoration:none}
+
+  /* modals + toast */
+  .ann-modal-overlay{position:fixed;inset:0;background:rgba(22,32,58,.5);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1100;padding:20px}
+  .ann-modal-overlay.active{display:flex}
+  .ann-modal{background:var(--card);border:1px solid var(--rule);border-radius:16px;max-width:560px;width:100%;overflow:hidden;box-shadow:0 24px 60px rgba(22,32,58,.25)}
+  .ann-modal-header{padding:20px 24px;border-bottom:1px solid var(--rule-2);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .ann-modal-title{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink)}
+  .ann-modal-date{font-family:var(--mono);font-size:11px;color:var(--soft);margin-top:4px}
+  .ann-modal-close{background:none;border:0;color:var(--soft);font-size:18px;cursor:pointer}
+  .ann-modal-body{padding:20px 24px;max-height:65vh;overflow-y:auto;color:var(--ink-2);line-height:1.6}
+  .ann-modal-image{width:100%;border-radius:10px;margin-bottom:14px}
+
+  .ed-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);opacity:0;visibility:hidden;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;display:flex;gap:10px;align-items:center;transition:transform .45s var(--ease),opacity .3s;z-index:1200;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+  .ed-toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+  @media (max-width:1180px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+  @media (max-width:860px){.stats{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.today{grid-template-columns:1fr}.density-grid{grid-template-columns:1fr 1fr}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Welcome Banner Section -->
-<div class="keka-welcome-banner animate__animated animate__fadeInDown">
-    <!-- Animated background glassmorphic blobs -->
-    <div class="banner-blob blob-1"></div>
-    <div class="banner-blob blob-2"></div>
-    <div class="banner-blob blob-3"></div>
-
-    <!-- Twinkling stars -->
-    <div class="banner-star star-1">✦</div>
-    <div class="banner-star star-2">✦</div>
-    <div class="banner-star star-3">✦</div>
-    <div class="banner-star star-4">✦</div>
-    <div class="banner-star star-5">✦</div>
-
-    <!-- Floating background clouds -->
-    <div class="banner-cloud cloud-1"></div>
-    <div class="banner-cloud cloud-2"></div>
-
-    <div class="d-flex align-items-center gap-4 flex-wrap" style="position: relative; z-index: 5; width: 100%;">
-        <div class="welcome-avatar-circle" style="overflow: hidden; padding: 0;">
-            {% if employee.profile_picture %}
-            <img src="{{ employee.profile_picture.url }}" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover;">
-            {% else %}
-            {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper }}
-            {% endif %}
-        </div>
-        <div class="flex-grow-1" style="z-index: 5;">
-            <h1 class="welcome-title-text">Welcome back, {{ employee.user.first_name }}! 👋</h1>
-            <p class="welcome-subtitle-text">
-                {{ employee.designation|default:"Junior AI Engineer" }} • {{ employee.department|default:"Software" }}
-            </p>
-            <div class="d-flex gap-2 flex-wrap">
-                <button class="keka-pill-btn keka-pill-btn-white" onclick="window.location.href='{% url 'my_leaves' %}'">
-                    <i class="fas fa-calendar-plus"></i>
-                    Apply for Leave
-                </button>
-                <button class="keka-pill-btn keka-pill-btn-outline" onclick="window.location.href='{% url 'employee_holidays' %}'">
-                    <i class="fas fa-calendar-alt"></i>
-                    View Holidays
-                </button>
-            </div>
-        </div>
+<div class="ed-wrap">
+  <!-- Header -->
+  <section class="hello rv">
+    <div>
+      <div class="date-line" id="today">—</div>
+      <h1><span class="w"><span><span id="greet">Welcome back</span>,</span></span> <span class="w"><span><em>{{ employee.user.first_name|default:"there" }}.</em></span></span> <span class="wave">👋</span></h1>
+      <p>{{ employee.designation|default:"Employee" }}{% if employee.department %} · {{ employee.department }}{% endif %}</p>
     </div>
-    <!-- Premium Pure CSS Holographic Particle & Icon Animation -->
-    <div class="keka-hologram-container">
-        <div class="hologram-ring ring-outer"></div>
-        <div class="hologram-ring ring-middle"></div>
-        <div class="hologram-ring ring-inner">
-            <i class="fas fa-meteor hologram-core-icon"></i>
-        </div>
-        <div class="hologram-node node-1"></div>
-        <div class="hologram-node node-2"></div>
-        <div class="hologram-node node-3"></div>
-        <div class="hologram-sparkle sparkle-1"></div>
-        <div class="hologram-sparkle sparkle-2"></div>
+    <div class="cta">
+      <a href="{% url 'employee_holidays' %}" class="ed-btn line">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>View holidays
+      </a>
+      <a href="{% url 'my_leaves' %}" class="ed-btn solid">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Apply for leave
+      </a>
     </div>
-</div>
+  </section>
 
-<!-- Birthday & Anniversary Wishes Celebration Banner -->
-{% if wishes_received %}
-<div class="keka-wishes-celebration-banner animate__animated animate__bounceIn" id="wishesBanner">
-    <div class="celebration-glow"></div>
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3" style="position: relative; z-index: 5;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="celebration-badge-icon">🎉</div>
-            <div>
-                <h4 class="mb-1 text-white fw-bold">Happy Celebration Day!</h4>
-                <p class="mb-0 text-white opacity-90 text-sm">You have received <strong>{{ wishes_received|length }}</strong> warm wish{{ wishes_received|length|pluralize:"es" }} from your wonderful team members today!</p>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button class="keka-pill-btn keka-pill-btn-white" onclick="openCelebrationWishesModal()">
-                <i class="fas fa-gift"></i> View Wishes
-            </button>
-            <!-- ✕ Close / Dismiss banner -->
-            <button onclick="dismissWishesBanner()"
-                title="Dismiss for today"
-                style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
-                       border-radius: 50%; width: 34px; height: 34px; color: white; font-size: 1rem;
-                       cursor: pointer; display: flex; align-items: center; justify-content: center;
-                       transition: background 0.2s; flex-shrink: 0;"
-                onmouseover="this.style.background='rgba(255,255,255,0.3)'"
-                onmouseout="this.style.background='rgba(255,255,255,0.15)'">
-                ✕
-            </button>
-        </div>
+  <!-- Birthday & Anniversary Wishes Celebration Banner -->
+  {% if wishes_received %}
+  <div class="ed-wishes-banner rv" id="wishesBanner">
+    <div>
+      <h4>🎉 Happy Celebration Day!</h4>
+      <p>You have received <strong>{{ wishes_received|length }}</strong> warm wish{{ wishes_received|length|pluralize:"es" }} from your team today.</p>
     </div>
-</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button type="button" class="ed-btn" style="background:#fff;border-color:#fff;color:var(--ink)" onclick="openCelebrationWishesModal()">View wishes</button>
+      <button type="button" onclick="dismissWishesBanner()" title="Dismiss for today" style="color:#A9AFC0;background:none;border:1px solid rgba(255,255,255,.2);border-radius:8px;width:36px;height:36px;cursor:pointer">✕</button>
+    </div>
+  </div>
+  {% endif %}
 
-<script>
-    (function () {
-        var bannerKey = "wishesBanner_dismissed_{{ request.user.id }}_" + new Date().toISOString().slice(0, 10);
-
-        // Hide on load if already dismissed today
-        try {
-            if (localStorage.getItem(bannerKey) === '1') {
-                var b = document.getElementById('wishesBanner');
-                if (b) b.style.display = 'none';
-            }
-        } catch (e) {}
-
-        window.dismissWishesBanner = function () {
-            var b = document.getElementById('wishesBanner');
-            if (b) {
-                b.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                b.style.opacity = '0';
-                b.style.transform = 'translateY(-10px)';
-                setTimeout(function () { b.style.display = 'none'; }, 300);
-            }
-            try { localStorage.setItem(bannerKey, '1'); } catch (e) {}
-        };
-    })();
-</script>
-
-<!-- Breathtaking Birthday Wishes Celebration Modal -->
-<div class="ann-modal-overlay" id="celebrationWishesModal" onclick="closeCelebrationWishesModal()">
-    <div class="ann-modal wishes-celebration-modal" onclick="event.stopPropagation()">
-        <div class="celebration-confetti-bg"></div>
-        <div class="ann-modal-header" style="background: linear-gradient(135deg, #1b0f3a 0%, #3b1954 100%); color: white; border: none; padding: 30px; position: relative;">
-            <div class="text-center w-100">
-                <div style="font-size: 3rem; margin-bottom: 12px; animation: heartbeat 1.5s infinite;">🎂</div>
-                <h3 class="fw-bold text-white mb-1">Your Team Wishes You!</h3>
-                <p class="mb-0 text-pink text-sm opacity-90" style="color: #ec4899;">Warmest wishes from your colleagues at PetaBytz</p>
-            </div>
-            <button class="ann-modal-close" onclick="closeCelebrationWishesModal()" style="color: white; position: absolute; right: 20px; top: 20px; background: transparent; border: none; font-size: 1.2rem;">
-                <i class="fas fa-times"></i>
-            </button>
+  <!-- Live Shift Card -->
+  <section class="shift rv{% if not attendance or not attendance.is_currently_clocked_in %} out{% endif %}" id="shift">
+    <div class="s-top">
+      <div class="status">
+        <span class="chip{% if not attendance or not attendance.is_currently_clocked_in %} off{% endif %}" id="chip">
+          <i></i>
+          <span id="chipTxt">
+            {% if attendance and attendance.is_currently_clocked_in %}ON THE CLOCK
+            {% elif attendance and attendance.clock_out %}CLOCKED OUT
+            {% else %}NOT CLOCKED IN{% endif %}
+          </span>
+        </span>
+        <small id="inAt">
+          {% if attendance and attendance.clock_in %}
+            Clocked in at {{ attendance.clock_in|date:"h:i A" }} · {% if attendance.current_session_type == 'WFH' %}WFH{% elif attendance.current_session_type == 'REMOTE' %}Remote{% else %}Web app punch{% endif %}
+          {% else %}
+            Ready to start your shift
+          {% endif %}
+        </small>
+      </div>
+      <div class="mets">
+        <div><small>Remaining</small><b id="mRem">—</b></div>
+        <div><small>Break at</small><b id="mBrk">—</b></div>
+        <div><small>Out by</small><b id="mOut">—</b></div>
+      </div>
+    </div>
+    <div class="s-mid">
+      <div><div class="odo" id="timer"></div><div class="odo-lbl">HRS · MIN · SEC ON THE CLOCK</div></div>
+      <div class="slide{% if not attendance or not attendance.clock_in %} is-in{% endif %}{% if attendance and attendance.clock_out and not attendance.is_currently_clocked_in %} done{% endif %}" id="slide">
+        <div class="sfill" id="sfill"></div>
+        <div class="stxt" id="stxt">
+          {% if attendance and attendance.is_currently_clocked_in %}Slide to clock out
+          {% elif attendance and attendance.clock_out %}Clocked out · {{ attendance.clock_out|date:"h:i A" }}
+          {% else %}Slide to clock in{% endif %}
         </div>
-        <div class="ann-modal-body" style="padding: 24px; max-height: 400px; overflow-y: auto;">
-            <div class="wishes-received-list">
-                {% for wish in wishes_received %}
-                <div class="wish-item-card animate__animated animate__fadeInUp">
-                    <img src="{{ wish.sender_avatar }}" alt="Avatar" class="wish-sender-avatar">
-                    <div class="wish-item-details">
-                        <div class="wish-sender-name">{{ wish.sender_name }}</div>
-                        <div class="wish-text">Sent you warm {% if wish.wish_type == 'birthday' %}Birthday{% else %}Work Anniversary{% endif %} wishes!</div>
-                        <div class="wish-time"><i class="far fa-clock"></i> {{ wish.created_at|date:"h:i A" }}</div>
-                    </div>
-                    <div class="wish-heart-icon">💖</div>
+        <button class="knob" id="knob" type="button" aria-label="Slide to clock in or out" {% if attendance and attendance.clock_out and not attendance.is_currently_clocked_in %}disabled{% endif %}>
+          {% if attendance and attendance.clock_out and not attendance.is_currently_clocked_in %}
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          {% endif %}
+        </button>
+      </div>
+    </div>
+    <div class="ruler" id="ruler">
+      <div class="band" id="band"></div><div class="brk" id="brk"></div><div class="elapsed" id="elapsed"></div>
+      <div class="flag" id="flag">IN</div>
+      <div class="needle" id="needle"><span id="needleTxt">NOW</span></div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat rv">
+      <div class="lbl"><i style="background:var(--cobalt)"></i>Avg. working hours</div>
+      <div class="num" data-raw="{{ avg_hours|default:'00:00' }}">{{ avg_hours|default:"00:00" }}</div>
+      <span class="tip"></span>
+      <div class="delta">last 30 days</div>
+      <svg viewBox="0 0 96 34"><path class="a" fill="#2443D6" d="M0 26 L14 22 L28 24 L42 14 L56 17 L70 9 L84 12 L96 6 V34 H0Z"/><path class="l" stroke="#2443D6" d="M0 26 L14 22 L28 24 L42 14 L56 17 L70 9 L84 12 L96 6"/><circle cx="96" cy="6" r="3" fill="#2443D6"/></svg>
+    </div>
+    <div class="stat rv">
+      <div class="lbl"><i style="background:var(--green)"></i>Present days</div>
+      <div class="num" data-to="{{ present_days|default:'0' }}">0</div>
+      <span class="tip"></span>
+      <div class="delta">of {{ total_days|default:"30" }} days (30d)</div>
+      <svg viewBox="0 0 96 34"><path class="a" fill="#1F7A4D" d="M0 22 L16 24 L32 17 L48 19 L64 12 L80 14 L96 8 V34 H0Z"/><path class="l" stroke="#1F7A4D" d="M0 22 L16 24 L32 17 L48 19 L64 12 L80 14 L96 8"/><circle cx="96" cy="8" r="3" fill="#1F7A4D"/></svg>
+    </div>
+    <div class="stat rv">
+      <div class="lbl"><i style="background:var(--amber)"></i>WFH days</div>
+      <div class="num" data-to="{{ wfh_days|default:'0' }}">0</div>
+      <span class="tip"></span>
+      <div class="delta">last 30 days</div>
+      <svg viewBox="0 0 96 34"><path class="a" fill="#B4620E" d="M0 18 L16 17 L32 20 L48 16 L64 18 L80 15 L96 17 V34 H0Z"/><path class="l" stroke="#B4620E" d="M0 18 L16 17 L32 20 L48 16 L64 18 L80 15 L96 17"/><circle cx="96" cy="17" r="3" fill="#B4620E"/></svg>
+    </div>
+    <div class="stat rv">
+      <div class="lbl"><i style="background:var(--red)"></i>Leave days</div>
+      <div class="num" data-to="{{ leave_days|default:'0' }}">0</div>
+      <span class="tip"></span>
+      <div class="delta">last 30 days</div>
+      <svg viewBox="0 0 96 34"><path class="a" fill="#B5321F" d="M0 28 L16 28 L32 26 L48 28 L64 20 L80 26 L96 27 V34 H0Z"/><path class="l" stroke="#B5321F" d="M0 28 L16 28 L32 26 L48 28 L64 20 L80 26 L96 27"/><circle cx="96" cy="27" r="3" fill="#B5321F"/></svg>
+    </div>
+  </section>
+
+  <!-- Attendance + Announcements -->
+  <section class="grid2">
+    <div class="panel rv">
+      <div class="ph"><h3>Attendance</h3><a href="{% url 'my_attendance_logs' %}">Full report →</a></div>
+      <div class="tabs" id="tabs">
+        <button type="button" class="on" data-p="p-today">Today</button>
+        <button type="button" data-p="p-week">This week</button>
+        <button type="button" data-p="p-month">This month</button>
+        <button type="button" data-p="p-year">This year</button>
+        <span class="ind" id="ind"></span>
+      </div>
+      <div class="tabview">
+        <!-- Today -->
+        <div class="pane on" id="p-today">
+          <div class="today">
+            <div class="ring">
+              <svg viewBox="0 0 170 170"><circle class="tks" cx="85" cy="85" r="82"/><circle class="bg" cx="85" cy="85" r="74"/><circle class="fg" id="ringFg" cx="85" cy="85" r="74"/></svg>
+              <div class="mid"><div><b id="ringTxt">{% if attendance and attendance.clock_in %}{{ attendance.effective_hours|default:"0:00" }}{% else %}0:00{% endif %}</b><small>LOGGED TODAY</small></div></div>
+            </div>
+            <ul class="tl">
+              <li>
+                <span class="dot" style="color:var(--green)"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"/></svg></span>
+                <div>
+                  <small>Clock in</small>
+                  <b id="tlIn">{% if attendance and attendance.clock_in %}{{ attendance.clock_in|date:"h:i A" }}{% else %}—{% endif %}</b>
+                  <span>{% if attendance and attendance.clock_in %}{% if attendance.current_session_type == 'WFH' %}Work From Home Punch{% elif attendance.current_session_type == 'REMOTE' %}Remote Punch{% else %}Web App Punch{% endif %}{% else %}Pending Check-in{% endif %}</span>
                 </div>
-                {% endfor %}
-            </div>
+              </li>
+              <li>
+                <span class="dot" style="color:var(--red)"><svg viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H8M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/></svg></span>
+                <div>
+                  <small>Clock out</small>
+                  {% if attendance and attendance.clock_out %}
+                    <b id="tlOut">{{ attendance.clock_out|date:"h:i A" }}</b>
+                    <span id="tlOutSub">Shift Completed</span>
+                  {% elif attendance and attendance.is_currently_clocked_in %}
+                    <b class="working" id="tlOut">Working</b>
+                    <span id="tlOutSub">Active session</span>
+                  {% else %}
+                    <b id="tlOut">—</b>
+                    <span id="tlOutSub">Not Clocked Out</span>
+                  {% endif %}
+                </div>
+              </li>
+              <li>
+                <span class="dot" style="color:var(--cobalt)"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></span>
+                <div><small>Shift</small><b>9.0 hrs</b><span>Standard Gen-5 general shift</span></div>
+              </li>
+            </ul>
+          </div>
         </div>
+
+        <!-- Week -->
+        <div class="pane" id="p-week">
+          <div class="density-grid">
+            <div class="density-card"><small>Present</small><b>{{ week_present|default:"0" }}</b><span class="dot-bar" style="background:var(--green)"></span></div>
+            <div class="density-card"><small>WFH</small><b>{{ week_wfh|default:"0" }}</b><span class="dot-bar" style="background:var(--cobalt)"></span></div>
+            <div class="density-card"><small>Leave</small><b>{{ week_leave|default:"0" }}</b><span class="dot-bar" style="background:var(--amber)"></span></div>
+            <div class="density-card"><small>Absent</small><b>{{ week_absent|default:"0" }}</b><span class="dot-bar" style="background:var(--red)"></span></div>
+          </div>
+          <div class="rate-card">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span>Weekly Attendance Rate</span><b style="font-family:var(--mono);color:var(--cobalt)">{{ week_attendance_rate|default:"100" }}%</b></div>
+            <div class="rate-bar"><div style="width:{{ week_attendance_rate|default:'100' }}%"></div></div>
+          </div>
+        </div>
+
+        <!-- Month -->
+        <div class="pane" id="p-month">
+          <div class="density-grid">
+            <div class="density-card"><small>Present</small><b>{{ present_days|default:"0" }}</b><span class="dot-bar" style="background:var(--green)"></span></div>
+            <div class="density-card"><small>WFH</small><b>{{ wfh_days|default:"0" }}</b><span class="dot-bar" style="background:var(--cobalt)"></span></div>
+            <div class="density-card"><small>Leave</small><b>{{ leave_days|default:"0" }}</b><span class="dot-bar" style="background:var(--amber)"></span></div>
+            <div class="density-card"><small>Total Days</small><b>{{ total_days|default:"30" }}</b><span class="dot-bar" style="background:var(--ink)"></span></div>
+          </div>
+        </div>
+
+        <!-- Year -->
+        <div class="pane" id="p-year">
+          <div class="density-grid">
+            <div class="density-card"><small>Present</small><b>{{ year_present|default:"0" }}</b><span class="dot-bar" style="background:var(--green)"></span></div>
+            <div class="density-card"><small>WFH</small><b>{{ year_wfh|default:"0" }}</b><span class="dot-bar" style="background:var(--cobalt)"></span></div>
+            <div class="density-card"><small>Leave</small><b>{{ year_leave|default:"0" }}</b><span class="dot-bar" style="background:var(--amber)"></span></div>
+            <div class="density-card"><small>Total Days</small><b>{{ year_total|default:"0" }}</b><span class="dot-bar" style="background:var(--ink)"></span></div>
+          </div>
+          <div class="rate-card">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span>Yearly Attendance Rate</span><b style="font-family:var(--mono);color:var(--cobalt)">{{ year_attendance_rate|default:"94" }}%</b></div>
+            <div class="rate-bar"><div style="width:{{ year_attendance_rate|default:'94' }}%"></div></div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- Announcements -->
+    <div class="panel rv">
+      <div class="ph"><h3>Announcements</h3><a href="{% url 'all_announcements' %}">View all →</a></div>
+      <ul class="ann" id="ann">
+        {% if announcements %}
+          {% for ann in announcements %}
+          <li class="{% if forloop.first %}open{% endif %}">
+            <button type="button">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 010 6"/></svg></span>
+              <div>
+                <b>{{ ann.title }}</b>
+                <div class="m"><span>{{ ann.created_at|date:"d M Y"|upper }}</span><em>● Global</em>{% if forloop.first %}<span class="new">NEW</span>{% endif %}</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="body">
+              <div>
+                <p>{{ ann.content|striptags|truncatechars:140 }}</p>
+                <button type="button" class="read-more" onclick="openAnnouncementModal(this.closest('li'))">Read full notice →</button>
+                <div class="d-none ann-full-data">
+                  <span class="data-title">{{ ann.title }}</span>
+                  <span class="data-date">{{ ann.created_at|date:"l, d F Y" }}</span>
+                  <span class="data-time">{{ ann.created_at|date:"h:i A" }}</span>
+                  <div class="data-content">{{ ann.content|linebreaks }}</div>
+                  {% if ann.image %}<span class="data-image">{{ ann.image.url }}</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        {% else %}
+          <li>
+            <div class="empty"><b>No announcements yet</b><p>Company-wide updates will appear here.</p></div>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Holidays / Birthdays / Work Anniversaries -->
+  <section class="grid3">
+    <!-- Holidays -->
+    <div class="panel rv">
+      <div class="ph"><h3>Holidays</h3><a href="{% url 'employee_holidays' %}">View all →</a></div>
+      {% if upcoming_holidays %}
+        <div id="holidaySlider">
+          {% for hol in upcoming_holidays %}
+          <div class="hol-card" data-hol-slide="{{ forloop.counter0 }}" style="{% if not forloop.first %}display:none{% endif %}">
+            <small>Upcoming Holiday</small>
+            <h4>{{ hol.name }}</h4>
+            <p>{{ hol.date|date:"l, d F Y" }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% if upcoming_holidays|length > 1 %}
+        <div class="hol-dots">
+          {% for hol in upcoming_holidays %}
+          <div class="hol-dot {% if forloop.first %}active{% endif %}" onclick="goToHolidaySlide({{ forloop.counter0 }})"></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="empty">
+          <div class="calpage"><small>—</small><b>?</b></div>
+          <b>No upcoming holidays</b>
+          <p>Your admin hasn't added the holiday calendar yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Birthdays -->
+    <div class="panel rv">
+      <div class="ph"><h3>Birthdays</h3><a href="{% url 'all_birthdays' %}">View all →</a></div>
+      {% if upcoming_birthdays %}
+      <div class="people">
+        {% for item in upcoming_birthdays|slice:":4" %}
+        <div class="person birthday-item" data-id="{{ item.employee.id }}" data-has-wished="{% if item.has_wished %}true{% else %}false{% endif %}">
+          <div class="av">
+            {% if item.employee.profile_picture %}
+              <img src="{{ item.employee.profile_picture.url }}" alt="{{ item.employee.user.first_name }}">
+            {% else %}
+              {{ item.employee.user.first_name|first|upper }}{{ item.employee.user.last_name|first|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <b>{{ item.employee.user.get_full_name|default:item.employee.user.first_name }}</b>
+            <small>{% if item.is_today %}Today! 🎂{% else %}{{ item.date|date:"d M" }} · in {{ item.days_left }}d{% endif %}</small>
+          </div>
+          {% if item.is_today %}
+            {% if item.has_wished %}
+              <button type="button" class="wish sent">Wished ✓</button>
+            {% else %}
+              <button type="button" class="wish" onclick="sendBirthdayWish('{{ item.employee.id }}', '{{ item.employee.user.first_name|escapejs }}', 'birthday', this)">Wish</button>
+            {% endif %}
+          {% else %}
+            <button type="button" class="wish disabled">Wish</button>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">
+        <svg class="balloon" viewBox="0 0 46 70"><ellipse cx="23" cy="22" rx="17" ry="21" fill="#E4E8FB" stroke="#16203A" stroke-width="1.4"/><path d="M18 9c-3 2-5 6-5 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 43l3 4 3-4z" fill="#16203A"/><path d="M23 47c-4 6 4 10 0 22" stroke="#16203A" stroke-width="1.2" fill="none"/></svg>
+        <b>No birthdays coming up</b><p>Nothing to celebrate in the next 90 days.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Work Anniversaries -->
+    <div class="panel rv">
+      <div class="ph"><h3>Work anniversaries</h3><a href="{% url 'all_anniversaries' %}">View all →</a></div>
+      {% if upcoming_anniversaries %}
+      <div class="people">
+        {% for item in upcoming_anniversaries|slice:":4" %}
+        <div class="person anniv-item" data-id="{{ item.employee.id }}" data-has-wished="{% if item.has_wished %}true{% else %}false{% endif %}">
+          <div class="av">
+            {% if item.employee.profile_picture %}
+              <img src="{{ item.employee.profile_picture.url }}" alt="{{ item.employee.user.first_name }}">
+            {% else %}
+              {{ item.employee.user.first_name|first|upper }}{{ item.employee.user.last_name|first|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <b>{{ item.employee.user.get_full_name|default:item.employee.user.first_name }}</b>
+            <small>{% if item.is_today %}Today{% else %}{{ item.date|date:"d M" }}{% endif %} · {{ item.years }} yr{{ item.years|pluralize }}</small>
+          </div>
+          {% if item.is_today %}
+            {% if item.has_wished %}
+              <button type="button" class="wish sent">Wished ✓</button>
+            {% else %}
+              <button type="button" class="wish" onclick="sendBirthdayWish('{{ item.employee.id }}', '{{ item.employee.user.first_name|escapejs }}', 'anniversary', this)">Wish</button>
+            {% endif %}
+          {% else %}
+            <button type="button" class="wish disabled">Wish</button>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">
+        <b>No upcoming anniversaries</b><p>No milestones in the next 90 days.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Team Attendance Today -->
+  <section class="team rv">
+    <div class="ph">
+      <h3>{{ department_name|default:"Team" }} team today</h3>
+      <div class="filters" id="filters">
+        <button type="button" class="f on" data-f="all">All <b id="cAll"></b></button>
+        <button type="button" class="f" data-f="p"><i style="background:var(--green)"></i>Present <b id="cP"></b></button>
+        <button type="button" class="f" data-f="w"><i style="background:var(--amber)"></i>WFH <b id="cW"></b></button>
+        <button type="button" class="f" data-f="l"><i style="background:var(--red)"></i>Leave <b id="cL"></b></button>
+        <button type="button" class="f" data-f="n"><i style="background:#B9BCC6"></i>Not logged <b id="cN"></b></button>
+      </div>
+    </div>
+    <div class="teamgrid" id="teamgrid">
+      {% if team_members_list %}
+        {% for member in team_members_list %}
+        <div class="tm" data-s="{% if member.status == 'PRESENT' or member.status == 'HYBRID' %}p{% elif member.status == 'WFH' %}w{% elif member.status == 'LEAVE' %}l{% else %}n{% endif %}">
+          <div class="av" style="{% if member.status == 'PRESENT' or member.status == 'HYBRID' %}background:var(--green-t);color:var(--green){% elif member.status == 'WFH' %}background:var(--amber-t);color:var(--amber){% elif member.status == 'LEAVE' %}background:var(--red-t);color:var(--red){% else %}background:var(--paper-2);color:var(--soft){% endif %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar }}" alt="{{ member.name }}">
+            {% else %}
+              {{ member.initials }}
+            {% endif %}
+          </div>
+          <div>
+            <b>{{ member.name }}</b>
+            <small>{% if member.status == 'LEAVE' %}On leave{% elif member.clock_in %}{{ member.clock_in }}{% else %}{{ member.designation|default:"—" }}{% endif %}</small>
+          </div>
+          <span class="st" style="background:{% if member.status == 'PRESENT' or member.status == 'HYBRID' %}var(--green){% elif member.status == 'WFH' %}var(--amber){% elif member.status == 'LEAVE' %}var(--red){% else %}#B9BCC6{% endif %}"></span>
+          <div class="tm-pop">
+            <div style="font-weight:600;margin-bottom:2px">{{ member.name }}</div>
+            <div style="color:#A9AFC0;font-size:11px;margin-bottom:6px">{{ member.designation }}</div>
+            {% if member.email %}<div><a href="mailto:{{ member.email }}">{{ member.email }}</a></div>{% endif %}
+            {% if member.manager_name %}<div style="color:#A9AFC0;font-size:11px;margin-top:4px">Mgr: {{ member.manager_name }}</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty" style="grid-column:1 / -1"><b>No other team members found</b><p>No active colleagues are configured in your department.</p></div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- Announcement Modal -->
+<div class="ann-modal-overlay" id="announcementModal" onclick="closeAnnouncementModal()">
+  <div class="ann-modal" onclick="event.stopPropagation()">
+    <div class="ann-modal-header">
+      <div>
+        <div class="ann-modal-title" id="modalTitle">Announcement</div>
+        <div class="ann-modal-date"><span id="modalDate"></span> · <span id="modalTime"></span></div>
+      </div>
+      <button type="button" class="ann-modal-close" onclick="closeAnnouncementModal()">✕</button>
+    </div>
+    <div class="ann-modal-body">
+      <img src="" alt="" class="ann-modal-image" id="modalImage" style="display:none">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+{% if wishes_received %}
+<!-- Celebration Wishes Modal -->
+<div class="ann-modal-overlay" id="celebrationWishesModal" onclick="closeCelebrationWishesModal()">
+  <div class="ann-modal" onclick="event.stopPropagation()">
+    <div class="ann-modal-header">
+      <div>
+        <div class="ann-modal-title">🎂 Your Team Wishes You!</div>
+        <div class="ann-modal-date">Warmest wishes from your colleagues</div>
+      </div>
+      <button type="button" class="ann-modal-close" onclick="closeCelebrationWishesModal()">✕</button>
+    </div>
+    <div class="ann-modal-body">
+      {% for wish in wishes_received %}
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule-2)">
+        <img src="{{ wish.sender_avatar }}" alt="{{ wish.sender_name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+        <div>
+          <strong style="display:block">{{ wish.sender_name }}</strong>
+          <small style="color:var(--soft)">Sent you {% if wish.wish_type == 'birthday' %}Birthday{% else %}Work Anniversary{% endif %} wishes · {{ wish.created_at|date:"h:i A" }}</small>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
 {% endif %}
 
+<div class="ed-toast" id="edToast"></div>
 
-
-<!-- Stats Row -->
-<div class="keka-stats-row animate__animated animate__fadeInUp">
-    <!-- Avg Working Hours -->
-    <div class="keka-stat-card">
-        <div class="keka-stat-card-header">
-            <div class="keka-stat-icon-wrapper icon-purple">
-                <i class="fas fa-clock"></i>
-            </div>
-            <div>
-                <div class="keka-stat-num">{{ avg_hours|default:"00:00" }}</div>
-                <div class="keka-stat-label">Avg. Working Hours</div>
-            </div>
-        </div>
-        <div class="keka-stat-sparkline">
-            <svg viewBox="0 0 100 25" class="sparkline" width="100%" height="100%">
-                <defs>
-                    <linearGradient id="sparkline-grad-purple" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#5b47fb" stop-opacity="0.25" />
-                        <stop offset="100%" stop-color="#5b47fb" stop-opacity="0.0" />
-                    </linearGradient>
-                </defs>
-                <path d="M0,18 C15,8 25,20 40,12 C55,4 65,22 80,10 C90,4 95,12 100,8 L100,25 L0,25 Z" fill="url(#sparkline-grad-purple)"></path>
-                <path class="sparkline-path" d="M0,18 C15,8 25,20 40,12 C55,4 65,22 80,10 C90,4 95,12 100,8" fill="none" stroke="#5b47fb" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-        </div>
+<!-- Early Departure Confirmation Modal -->
+<div class="ann-modal-overlay" id="edClockOutConfirmModal">
+  <div class="ann-modal" onclick="event.stopPropagation()" style="max-width:440px;">
+    <div class="ann-modal-header" style="background:#F5F2EB;border-bottom:1px solid #ECE8DF;padding:16px 24px;align-items:center;">
+      <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#FBF0E3;color:#B4620E;font-weight:500;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#B4620E;"></span>
+        Early Departure
+      </span>
+      <button type="button" class="ann-modal-close" id="edCloseClockOutModal">✕</button>
     </div>
-
-    <!-- Present Days (30d) -->
-    <div class="keka-stat-card">
-        <div class="keka-stat-card-header">
-            <div class="keka-stat-icon-wrapper icon-green">
-                <i class="fas fa-check"></i>
-            </div>
-            <div>
-                <div class="keka-stat-num">{{ present_days|default:"0" }}</div>
-                <div class="keka-stat-label">Present Days (30d)</div>
-            </div>
+    <div class="ann-modal-body" style="padding:24px;">
+      <h4 style="font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.015em;color:#16203A;margin:0 0 8px;">Leaving early?</h4>
+      <p style="font-size:14px;line-height:1.55;color:#5B6274;margin:0 0 20px;" id="edClockOutMsg">
+        You still have <strong id="edRemainingHrs" style="color:#B5321F;font-family:var(--mono);">--</strong> hours remaining to complete your shift goal today.
+      </p>
+      <div style="background:#FBFAF7;border:1px solid #ECE8DF;border-radius:10px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:var(--mono);font-size:11px;color:#5B6274;">
+          <span id="edWorkedHrs">--h worked</span>
+          <span id="edGoalHrs">--h goal</span>
         </div>
-        <div class="keka-stat-sparkline">
-            <svg viewBox="0 0 100 25" class="sparkline" width="100%" height="100%">
-                <defs>
-                    <linearGradient id="sparkline-grad-green" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
-                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
-                    </linearGradient>
-                </defs>
-                <path d="M0,20 C15,12 25,22 40,14 C55,6 65,18 75,10 C85,2 95,15 100,12 L100,25 L0,25 Z" fill="url(#sparkline-grad-green)"></path>
-                <path class="sparkline-path" d="M0,20 C15,12 25,22 40,14 C55,6 65,18 75,10 C85,2 95,15 100,12" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
+        <div style="height:6px;border-radius:999px;background:#ECE8DF;overflow:hidden;">
+          <div id="edClockOutBar" style="height:100%;width:0%;background:#B4620E;border-radius:999px;transition:width .4s ease;"></div>
         </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+        <button type="button" id="edCancelClockOut" style="border:1px solid #DDD6C7;background:#FFFFFF;color:#16203A;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:500;cursor:pointer;">No, Keep Working</button>
+        <button type="button" id="edConfirmClockOut" style="border:1px solid #B5321F;background:#B5321F;color:#FFFFFF;border-radius:8px;padding:9px 18px;font-size:13.5px;font-weight:500;cursor:pointer;">Yes, Clock Out</button>
+      </div>
     </div>
-
-    <!-- WFH Days (30d) -->
-    <div class="keka-stat-card">
-        <div class="keka-stat-card-header">
-            <div class="keka-stat-icon-wrapper icon-orange">
-                <i class="fas fa-home"></i>
-            </div>
-            <div>
-                <div class="keka-stat-num">{{ wfh_days|default:"0" }}</div>
-                <div class="keka-stat-label">WFH Days (30d)</div>
-            </div>
-        </div>
-        <div class="keka-stat-sparkline">
-            <svg viewBox="0 0 100 25" class="sparkline" width="100%" height="100%">
-                <defs>
-                    <linearGradient id="sparkline-grad-orange" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#f97316" stop-opacity="0.25" />
-                        <stop offset="100%" stop-color="#f97316" stop-opacity="0.0" />
-                    </linearGradient>
-                </defs>
-                <path d="M0,16 C20,8 30,22 50,15 C70,8 80,10 100,12 L100,25 L0,25 Z" fill="url(#sparkline-grad-orange)"></path>
-                <path class="sparkline-path" d="M0,16 C20,8 30,22 50,15 C70,8 80,10 100,12" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-        </div>
-    </div>
-
-    <!-- Leave Days (30d) -->
-    <div class="keka-stat-card">
-        <div class="keka-stat-card-header">
-            <div class="keka-stat-icon-wrapper icon-blue">
-                <i class="fas fa-umbrella-beach"></i>
-            </div>
-            <div>
-                <div class="keka-stat-num">{{ leave_days|default:"0" }}</div>
-                <div class="keka-stat-label">Leave Days (30d)</div>
-            </div>
-        </div>
-        <div class="keka-stat-sparkline">
-            <svg viewBox="0 0 100 25" class="sparkline" width="100%" height="100%">
-                <defs>
-                    <linearGradient id="sparkline-grad-blue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
-                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />
-                    </linearGradient>
-                </defs>
-                <path d="M0,22 C20,18 35,24 50,16 C65,8 80,12 100,10 L100,25 L0,25 Z" fill="url(#sparkline-grad-blue)"></path>
-                <path class="sparkline-path" d="M0,22 C20,18 35,24 50,16 C65,8 80,12 100,10" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-        </div>
-    </div>
-</div>
-
-<!-- Middle Section Grid -->
-<div class="keka-dashboard-grid animate__animated animate__fadeInUp">
-    <!-- Left Column: Attendance Overview -->
-    <div class="keka-card">
-        <div class="keka-card-title">
-            <span>
-                <i class="fas fa-chart-line"></i>
-                Attendance Overview
-            </span>
-        </div>
-
-        <div class="keka-tabs">
-            <button class="keka-tab-btn active" data-tab="today">Today</button>
-            <button class="keka-tab-btn" data-tab="week">This Week</button>
-            <button class="keka-tab-btn" data-tab="month">This Month</button>
-            <button class="keka-tab-btn" data-tab="year">This Year</button>
-        </div>
-
-        <!-- Today Tab -->
-        <div class="tab-pane-content" id="today">
-            <div class="keka-today-dashboard">
-                <!-- Left: Circular progress dial & status badge -->
-                <div class="keka-today-ring-side">
-                    <div class="keka-circle-wrapper">
-                        <svg class="keka-circle-svg" viewBox="0 0 120 120">
-                            <defs>
-                                <linearGradient id="keka-dial-gradient" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0%" stop-color="#5b47fb" />
-                                    <stop offset="100%" stop-color="#10b981" />
-                                </linearGradient>
-                            </defs>
-                            <circle class="keka-circle-bg" cx="60" cy="60" r="52"></circle>
-                            <circle class="keka-circle-progress" cx="60" cy="60" r="52" id="attendanceProgressCircle" style="stroke-dashoffset: 326;"></circle>
-                        </svg>
-                        <div class="keka-circle-content">
-                            <div class="keka-circle-hours">
-                                {% if attendance and attendance.clock_in %}
-                                {{ attendance.effective_hours|default:"0:00" }}
-                                {% else %}
-                                0:00
-                                {% endif %}
-                            </div>
-                            <div class="keka-circle-desc">Logged</div>
-                        </div>
-                    </div>
-
-                    <div>
-                        {% if attendance %}
-                            {% if attendance.status == 'PRESENT' %}
-                            <span class="keka-today-status-badge" style="background-color: #ecfdf5; color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">
-                                <i class="fas fa-check-circle"></i> PRESENT Today
-                            </span>
-                            {% elif attendance.status == 'WFH' %}
-                            <span class="keka-today-status-badge" style="background-color: #f5f3ff; color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.2);">
-                                <i class="fas fa-home"></i> WORK FROM HOME
-                            </span>
-                            {% elif attendance.status == 'LEAVE' %}
-                            <span class="keka-today-status-badge" style="background-color: #fff7ed; color: #f97316; border: 1px solid rgba(249, 115, 22, 0.2);">
-                                <i class="fas fa-plane"></i> ON LEAVE
-                            </span>
-                            {% else %}
-                            <span class="keka-today-status-badge" style="background-color: #ecfdf5; color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">
-                                <i class="fas fa-user-check"></i> {{ attendance.get_status_display|default:attendance.status }}
-                            </span>
-                            {% endif %}
-                        {% else %}
-                            <span class="keka-today-status-badge" style="background-color: #f5f3ff; color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.2);">
-                                <i class="fas fa-home"></i> WORK FROM HOME
-                            </span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Right: Timeline logs -->
-                <div class="keka-today-timeline-side">
-                    <!-- Clock-in node -->
-                    <div class="keka-timeline-node">
-                        <div class="keka-timeline-dot dot-in">
-                            <i class="fas fa-sign-in-alt"></i>
-                        </div>
-                        <div class="keka-timeline-details">
-                            <span class="keka-timeline-title">Clock In</span>
-                            <span class="keka-timeline-time">
-                                {% if attendance and attendance.clock_in %}
-                                {{ attendance.clock_in|date:"h:i A" }}
-                                {% else %}
-                                –
-                                {% endif %}
-                            </span>
-                            <span class="keka-timeline-sub">
-                                {% if attendance and attendance.clock_in %}
-                                    {% if attendance.current_session_type == 'WFH' %}Work From Home Punch
-                                    {% elif attendance.current_session_type == 'REMOTE' %}Remote Punch
-                                    {% else %}Web App Punch
-                                    {% endif %}
-                                {% else %}
-                                    Pending Check-in
-                                {% endif %}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Clock-out node -->
-                    <div class="keka-timeline-node">
-                        <div class="keka-timeline-dot dot-out">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </div>
-                        <div class="keka-timeline-details">
-                            <span class="keka-timeline-title">Clock Out</span>
-                            <span class="keka-timeline-time">
-                                {% if attendance and attendance.clock_out %}
-                                {{ attendance.clock_out|date:"h:i A" }}
-                                {% elif attendance and attendance.is_currently_clocked_in %}
-                                <span style="color: #10b981; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                                    <i class="fas fa-spinner fa-spin"></i> Working...
-                                </span>
-                                {% else %}
-                                –
-                                {% endif %}
-                            </span>
-                            <span class="keka-timeline-sub">
-                                {% if attendance and attendance.clock_out %}
-                                Shift Completed
-                                {% elif attendance and attendance.is_currently_clocked_in %}
-                                Active Session
-                                {% else %}
-                                Not Clocked Out
-                                {% endif %}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Total shift duration node -->
-                    <div class="keka-timeline-node">
-                        <div class="keka-timeline-dot dot-break" style="background-color: #eff6ff; color: #3b82f6;">
-                            <i class="fas fa-briefcase"></i>
-                        </div>
-                        <div class="keka-timeline-details">
-                            <span class="keka-timeline-title">Shift Duration</span>
-                            <span class="keka-timeline-time">9.0 Hrs Shift</span>
-                            <span class="keka-timeline-sub">Standard Gen-5 General Shift</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <script>
-                document.addEventListener("DOMContentLoaded", function() {
-                    var hoursStr = "{% if attendance and attendance.clock_in %}{{ attendance.effective_hours|default:'0:00' }}{% else %}0:00{% endif %}";
-                    var hours = 0.0;
-                    if (hoursStr) {
-                        var parts = hoursStr.split(":");
-                        if (parts.length >= 2) {
-                            var h = parseFloat(parts[0]);
-                            var m = parseFloat(parts[1]);
-                            hours = h + (m / 60.0);
-                        } else {
-                            var parsed = parseFloat(hoursStr);
-                            if (!isNaN(parsed)) hours = parsed;
-                        }
-                    }
-                    var target = 9.0;
-                    var ratio = Math.min(hours / target, 1.0);
-                    var dashoffset = 326 * (1 - ratio);
-                    var circle = document.getElementById("attendanceProgressCircle");
-                    if (circle) {
-                        circle.style.strokeDashoffset = dashoffset;
-                    }
-                });
-            </script>
-        </div>
-
-        <!-- Week Tab (Hidden by default, switched by JS) -->
-        <div class="tab-pane-content d-none" id="week">
-            <div class="keka-density-grid">
-                <!-- Present -->
-                <div class="keka-density-card density-green">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ week_present|default:"5" }}</div>
-                        <div class="keka-density-label">Present</div>
-                    </div>
-                </div>
-
-                <!-- WFH -->
-                <div class="keka-density-card density-purple">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-home"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ week_wfh|default:"0" }}</div>
-                        <div class="keka-density-label">WFH</div>
-                    </div>
-                </div>
-
-                <!-- Leave -->
-                <div class="keka-density-card density-orange">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-plane"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ week_leave|default:"0" }}</div>
-                        <div class="keka-density-label">Leave</div>
-                    </div>
-                </div>
-
-                <!-- Absent -->
-                <div class="keka-density-card density-red">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-times-circle"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ week_absent|default:"0" }}</div>
-                        <div class="keka-density-label">Absent</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 mt-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-semibold text-dark" style="font-size: 0.82rem;">Weekly Attendance Rate</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.85rem;">{{ week_attendance_rate|default:"100" }}%</span>
-                </div>
-                <div class="progress" style="height: 6px; border-radius: 10px; background-color: #eef0f6;">
-                    <div class="progress-bar" role="progressbar" style="width: {{ week_attendance_rate|default:'100' }}%; background: linear-gradient(90deg, #5b47fb 0%, #7c6bff 100%); border-radius: 10px;" aria-valuenow="{{ week_attendance_rate|default:'100' }}" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Month Tab -->
-        <div class="tab-pane-content d-none" id="month">
-            <div class="keka-density-grid">
-                <!-- Present -->
-                <div class="keka-density-card density-green">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ present_days|default:"15" }}</div>
-                        <div class="keka-density-label">Present</div>
-                    </div>
-                </div>
-
-                <!-- WFH -->
-                <div class="keka-density-card density-purple">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-home"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ wfh_days|default:"1" }}</div>
-                        <div class="keka-density-label">WFH</div>
-                    </div>
-                </div>
-
-                <!-- Leave -->
-                <div class="keka-density-card density-orange">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-plane"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ leave_days|default:"4" }}</div>
-                        <div class="keka-density-label">Leave</div>
-                    </div>
-                </div>
-
-                <!-- Total Days -->
-                <div class="keka-density-card density-blue">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-calendar-alt"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ total_days|default:"30" }}</div>
-                        <div class="keka-density-label">Total Days</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Year Tab -->
-        <div class="tab-pane-content d-none" id="year">
-            <div class="keka-density-grid">
-                <!-- Present -->
-                <div class="keka-density-card density-green">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ year_present|default:"112" }}</div>
-                        <div class="keka-density-label">Present</div>
-                    </div>
-                </div>
-
-                <!-- WFH -->
-                <div class="keka-density-card density-purple">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-home"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ year_wfh|default:"10" }}</div>
-                        <div class="keka-density-label">WFH</div>
-                    </div>
-                </div>
-
-                <!-- Leave -->
-                <div class="keka-density-card density-orange">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-plane"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ year_leave|default:"12" }}</div>
-                        <div class="keka-density-label">Leave</div>
-                    </div>
-                </div>
-
-                <!-- Total Days -->
-                <div class="keka-density-card density-blue">
-                    <div class="keka-density-icon">
-                        <i class="fas fa-calendar-alt"></i>
-                    </div>
-                    <div class="keka-density-info">
-                        <div class="keka-density-val">{{ year_total|default:"134" }}</div>
-                        <div class="keka-density-label">Total Days</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 mt-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-semibold text-dark" style="font-size: 0.82rem;">Yearly Attendance Rate</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.85rem;">{{ year_attendance_rate|default:"94" }}%</span>
-                </div>
-                <div class="progress" style="height: 6px; border-radius: 10px; background-color: #eef0f6;">
-                    <div class="progress-bar" role="progressbar" style="width: {{ year_attendance_rate|default:'94' }}%; background: linear-gradient(90deg, #5b47fb 0%, #7c6bff 100%); border-radius: 10px;" aria-valuenow="{{ year_attendance_rate|default:'94' }}" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right Column: Announcements -->
-    <div class="keka-card">
-        <div class="keka-card-title">
-            <span>
-                <i class="fas fa-bullhorn"></i>
-                Announcements
-            </span>
-            <a href="{% url 'all_announcements' %}" class="keka-view-all-link">View All</a>
-        </div>
-
-        <div class="keka-announcement-list">
-            {% if announcements %}
-                {% for ann in announcements %}
-                <div class="keka-announcement-item" onclick="openAnnouncementModal(this)">
-                    <!-- Hidden Data for Modal -->
-                    <div class="d-none ann-full-data">
-                        <span class="data-title">{{ ann.title }}</span>
-                        <span class="data-date">{{ ann.created_at|date:"l, d F Y" }}</span>
-                        <span class="data-time">{{ ann.created_at|date:"h:i A" }}</span>
-                        <div class="data-content">{{ ann.content|linebreaks }}</div>
-                        {% if ann.image %}
-                        <span class="data-image">{{ ann.image.url }}</span>
-                        {% endif %}
-                        <span class="data-location">{% if ann.location %}{{ ann.location }}{% endif %}</span>
-                        <span class="data-department">{% if ann.department %}{{ ann.department }}{% endif %}</span>
-                    </div>
-
-                    <div class="keka-ann-icon">
-                        <i class="fas fa-bullhorn"></i>
-                    </div>
-                    <div class="keka-ann-content">
-                        <h4 class="keka-ann-title">{{ ann.title }}</h4>
-                        <div class="keka-ann-meta">
-                            <span><i class="far fa-calendar-alt"></i> {{ ann.created_at|date:"d M Y" }}</span>
-                            <span class="text-warning"><i class="fas fa-globe"></i> Global</span>
-                        </div>
-                        <p class="keka-ann-desc">{{ ann.content|striptags|truncatechars:120 }}</p>
-                    </div>
-                    <i class="fas fa-chevron-right keka-chevron-right"></i>
-                </div>
-                {% endfor %}
-            {% else %}
-                <!-- Beautiful Mock items exactly matching Keka screenshot -->
-                <div class="keka-announcement-item" onclick="openMockModal('Work Monitoring & Productivity Guidelines', 'Hi Team, This is to inform everyone that employee productivity and monitoring rules have been updated in alignment with remote work standards. Please read the detailed guide in the handbook.')">
-                    <div class="keka-ann-icon">
-                        <i class="fas fa-bullhorn"></i>
-                    </div>
-                    <div class="keka-ann-content">
-                        <h4 class="keka-ann-title">Work Monitoring & Productivity Guidelines</h4>
-                        <div class="keka-ann-meta">
-                            <span><i class="far fa-calendar-alt"></i> 11 May 2026</span>
-                            <span class="text-warning"><i class="fas fa-globe"></i> Global</span>
-                        </div>
-                        <p class="keka-ann-desc">Hi Team, This is to inform everyone that employee productivity and...</p>
-                    </div>
-                    <i class="fas fa-chevron-right keka-chevron-right"></i>
-                </div>
-
-                <div class="keka-announcement-item" onclick="openMockModal('Important Announcement: Update Your Basic Details...', 'Kindly review and verify your profile details, including emergency contact details, permanent address, and bank accounts in the PetaBytz portal immediately to avoid any verification delays.')">
-                    <div class="keka-ann-icon">
-                        <i class="fas fa-bullhorn"></i>
-                    </div>
-                    <div class="keka-ann-content">
-                        <h4 class="keka-ann-title">Important Announcement: Update Your Basic Details...</h4>
-                        <div class="keka-ann-meta">
-                            <span><i class="far fa-calendar-alt"></i> 21 Jan 2026</span>
-                            <span class="text-warning"><i class="fas fa-globe"></i> Global</span>
-                        </div>
-                        <p class="keka-ann-desc">Important Announcement: Update Your Basic Details in the Portal...</p>
-                    </div>
-                    <i class="fas fa-chevron-right keka-chevron-right"></i>
-                </div>
-
-                <div class="keka-announcement-item" onclick="openMockModal('Portal Launch and Feedback Session', 'We are excited to launch the new employee portal interface. Please submit your reviews and interface feedback directly to the support team.')">
-                    <div class="keka-ann-icon">
-                        <i class="fas fa-bullhorn"></i>
-                    </div>
-                    <div class="keka-ann-content">
-                        <h4 class="keka-ann-title">Important Announcement: Update Your Basic Details...</h4>
-                        <div class="keka-ann-meta">
-                            <span><i class="far fa-calendar-alt"></i> 21 Jan 2026</span>
-                            <span class="text-warning"><i class="fas fa-globe"></i> Global</span>
-                        </div>
-                        <p class="keka-ann-desc">Important Announcement: Update Your Basic Details in the Portal...</p>
-                    </div>
-                    <i class="fas fa-chevron-right keka-chevron-right"></i>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-</div>
-
-<!-- Bottom Layout Section: Holidays, Birthdays, Work Anniversaries -->
-<div class="keka-bottom-row animate__animated animate__fadeInUp">
-    <!-- Holidays Card -->
-    <div class="keka-card">
-        <div class="keka-card-title">
-            <span>
-                <i class="fas fa-umbrella-beach"></i>
-                Holidays
-            </span>
-            <a href="{% url 'employee_holidays' %}" class="keka-view-all-link">View All</a>
-        </div>
-
-        <div class="keka-holiday-slide
-            {% if upcoming_holidays %}
-                {% with hol=upcoming_holidays|first %}
-                    {% if "diwali" in hol.name|lower or "deepavali" in hol.name|lower %}holiday-theme-diwali
-                    {% elif "christmas" in hol.name|lower or "new year" in hol.name|lower or "winter" in hol.name|lower %}holiday-theme-winter
-                    {% elif "holi" in hol.name|lower %}holiday-theme-holi
-                    {% elif "eid" in hol.name|lower or "ramzan" in hol.name|lower or "bakrid" in hol.name|lower %}holiday-theme-eid
-                    {% elif "independence" in hol.name|lower or "republic" in hol.name|lower or "gandhi" in hol.name|lower %}holiday-theme-india
-                    {% else %}holiday-theme-default
-                    {% endif %}
-                {% endwith %}
-            {% else %}
-                holiday-theme-default
-            {% endif %}" style="position: relative; overflow: hidden; border-radius: 12px; min-height: 120px; display: flex; flex-direction: column; justify-content: center; padding: 20px; color: white;">
-
-            {% if upcoming_holidays %}
-                <!-- 1. India Theme Decor -->
-                <div class="holiday-bg-element india-decor">
-                    <svg class="indian-flag-decor" viewBox="0 0 100 100" style="position: absolute; right: 5%; bottom: -5px; width: 100px; height: 100px;">
-                        <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></circle>
-                        <path d="M50,15 L50,85 M15,50 L85,50 M25,25 L75,75 M25,75 L75,25" stroke="rgba(255,255,255,0.25)" stroke-width="0.75"></path>
-                        <path d="M0,0 Q30,40 60,10 T100,50 L100,100 L0,100 Z" fill="#ff9933" opacity="0.25"></path>
-                        <path d="M0,20 Q30,60 60,30 T100,70 L100,100 L0,100 Z" fill="#ffffff" opacity="0.2"></path>
-                        <path d="M0,40 Q30,80 60,50 T100,90 L100,100 L0,100 Z" fill="#128807" opacity="0.25"></path>
-                    </svg>
-                </div>
-
-                <!-- 2. Diwali Theme Decor -->
-                <div class="holiday-bg-element diwali-decor">
-                    <div class="diya-wrapper">
-                        <div class="diya-flame"></div>
-                        <div class="diya-base"></div>
-                    </div>
-                    <div class="diwali-sparkle sparkle-a"></div>
-                    <div class="diwali-sparkle sparkle-b"></div>
-                </div>
-
-                <!-- 3. Winter Theme Decor -->
-                <div class="holiday-bg-element winter-decor">
-                    <div class="snowflake flake-1">❄</div>
-                    <div class="snowflake flake-2">❄</div>
-                    <div class="snowflake flake-3">❅</div>
-                </div>
-
-                <!-- 4. Holi Theme Decor -->
-                <div class="holiday-bg-element holi-decor">
-                    <div class="holi-splash splash-1"></div>
-                    <div class="holi-splash splash-2"></div>
-                    <div class="holi-splash splash-3"></div>
-                </div>
-
-                <!-- 5. Eid Theme Decor -->
-                <div class="holiday-bg-element eid-decor">
-                    <div class="crescent-moon" style="color: #fde047;">🌙</div>
-                    <div class="eid-star star-a" style="color: #fde047;">★</div>
-                    <div class="eid-star star-b" style="color: #fde047;">✦</div>
-                </div>
-            {% endif %}
-
-            <!-- 6. Default Theme Decor -->
-            <div class="holiday-bg-element default-decor">
-                <div class="fluid-aura aura-1"></div>
-                <div class="fluid-aura aura-2"></div>
-            </div>
-
-            <div style="position: relative; z-index: 5; width: 100%;">
-                <div class="keka-holiday-carousel" style="position: relative; overflow: hidden; width: 100%; min-height: 60px;">
-                    <div class="keka-holiday-slides-wrapper" id="kekaHolidayWrapper" style="display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 100%;">
-                        {% if upcoming_holidays %}
-                            {% for hol in upcoming_holidays %}
-                            <div class="keka-holiday-slide-item" style="flex: 0 0 100%; width: 100%; display: flex; flex-direction: column; justify-content: center;">
-                                <h4 class="keka-holiday-title text-white fw-bold mb-1" style="font-size: 1.1rem; margin: 0;">{{ hol.name }}</h4>
-                                <div class="keka-holiday-date text-white opacity-90" style="font-size: 0.82rem; margin-top: 4px;"><i class="far fa-calendar-alt"></i> {{ hol.date|date:"l, d F Y" }}</div>
-                            </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="keka-holiday-slide-item" style="flex: 0 0 100%; width: 100%; display: flex; flex-direction: column; justify-content: center;">
-                                <h4 class="keka-holiday-title text-white fw-bold mb-1" style="font-size: 1.1rem; margin: 0; opacity: 0.85;">No Upcoming Holidays</h4>
-                                <div class="keka-holiday-date text-white opacity-70" style="font-size: 0.8rem; margin-top: 4px;"><i class="far fa-calendar-times"></i> Not configured by Admin</div>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="keka-slider-dots">
-            {% if upcoming_holidays %}
-                {% for hol in upcoming_holidays %}
-                <div class="keka-slider-dot {% if forloop.first %}active{% endif %}" onclick="goToHolidaySlide({{ forloop.counter0 }})" style="cursor: pointer;"></div>
-                {% endfor %}
-            {% else %}
-                <div class="keka-slider-dot active" style="cursor: pointer;"></div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Birthdays Card -->
-    <div class="keka-card">
-        <div class="keka-card-title">
-            <span>
-                <i class="fas fa-gift"></i>
-                Birthdays
-            </span>
-            <a href="{% url 'all_birthdays' %}" class="keka-view-all-link">View All</a>
-        </div>
-
-        <div class="keka-birthday-banner">
-            {% if upcoming_birthdays and upcoming_birthdays.0.is_today %}
-                <span>Birthday Today! 🎉</span>
-            {% else %}
-                <span>Upcoming Birthdays</span>
-            {% endif %}
-            <i class="fas fa-birthday-cake text-primary"></i>
-        </div>
-
-        <div class="keka-birthday-grid" style="min-height: 110px;">
-            {% if upcoming_birthdays %}
-                {% for item in upcoming_birthdays|slice:":5" %}
-                <div class="keka-birthday-user animate__animated animate__fadeInUp">
-                    {% if item.employee.profile_picture %}
-                    <img src="{{ item.employee.profile_picture.url }}" alt="Avatar" class="keka-bday-avatar">
-                    {% else %}
-                    <img src="https://ui-avatars.com/api/?name={{ item.employee.user.first_name }}&background=5b47fb&color=fff" alt="Avatar" class="keka-bday-avatar">
-                    {% endif %}
-                    <div class="keka-bday-name">{{ item.employee.user.first_name }}</div>
-                    <div style="font-size: 0.65rem; color: #64748b; margin-bottom: 6px;">
-                        {% if item.is_today %}
-                            <span style="color: #ef4444; font-weight: 700;">Today! 🎂</span>
-                        {% else %}
-                            {{ item.date|date:"d M" }} (in {{ item.days_left }}d)
-                        {% endif %}
-                    </div>
-                    {% if item.is_today %}
-                        {% if item.has_wished %}
-                            <a href="javascript:void(0)" class="keka-wish-link disabled" style="opacity: 0.5; cursor: not-allowed; color: #ef4444; border-color: #fee2e2; background-color: #fff5f5; pointer-events: none; text-decoration: none;">
-                                <i class="fas fa-heart text-danger"></i> Wished
-                            </a>
-                        {% else %}
-                            <a href="javascript:void(0)" class="keka-wish-link" onclick="sendBirthdayWish('{{ item.employee.id }}', '{{ item.employee.user.first_name }}', 'birthday', this)">Wish</a>
-                        {% endif %}
-                    {% else %}
-                        <a href="javascript:void(0)" class="keka-wish-link disabled" style="opacity: 0.5; cursor: not-allowed; color: #94a3b8; pointer-events: none; text-decoration: none;">Wish</a>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            {% else %}
-                <!-- Breathtaking Premium Empty State for No Upcoming Birthdays -->
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 100px; color: #64748b; padding: 16px; text-align: center;">
-                    <div style="font-size: 2rem; margin-bottom: 8px; animation: pulse 2s infinite;">🎈</div>
-                    <div style="font-size: 0.8rem; font-weight: 700; color: #1e1b4b;">No Upcoming Birthdays</div>
-                    <div style="font-size: 0.68rem; color: #64748b; opacity: 0.8; margin-top: 2px;">No celebrations in the next 90 days</div>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Work Anniversaries Card -->
-    <div class="keka-card">
-        <div class="keka-card-title">
-            <span>
-                <i class="fas fa-award"></i>
-                Work Anniversaries
-            </span>
-            <a href="{% url 'all_anniversaries' %}" class="keka-view-all-link">View All</a>
-        </div>
-
-        <div class="keka-anniv-banner">
-            {% if upcoming_anniversaries and upcoming_anniversaries.0.is_today %}
-                <span>Work Anniversary Today! 🌟</span>
-            {% else %}
-                <span>Upcoming Anniversaries</span>
-            {% endif %}
-            <i class="fas fa-medal text-success"></i>
-        </div>
-
-        <div class="keka-birthday-grid" style="margin-top: 8px; min-height: 110px;">
-            {% if upcoming_anniversaries %}
-                {% for item in upcoming_anniversaries|slice:":5" %}
-                <div class="keka-birthday-user animate__animated animate__fadeInUp">
-                    {% if item.employee.profile_picture %}
-                    <img src="{{ item.employee.profile_picture.url }}" alt="Avatar" class="keka-bday-avatar">
-                    {% else %}
-                    <img src="https://ui-avatars.com/api/?name={{ item.employee.user.first_name }}&background=10b981&color=fff" alt="Avatar" class="keka-bday-avatar">
-                    {% endif %}
-                    <div class="keka-bday-name">{{ item.employee.user.first_name }}</div>
-                    <div style="font-size: 0.65rem; color: #64748b; margin-bottom: 6px;">
-                        {% if item.is_today %}
-                            <span style="color: #10b981; font-weight: 700;">Today ({{ item.years }}y) 🎉</span>
-                        {% else %}
-                            {{ item.date|date:"d M" }} ({{ item.years }}y)
-                        {% endif %}
-                    </div>
-                    {% if item.is_today %}
-                        {% if item.has_wished %}
-                            <a href="javascript:void(0)" class="keka-wish-link disabled" style="opacity: 0.5; cursor: not-allowed; color: #059669; border-color: #d1fae5; background-color: #f0fdf4; pointer-events: none; text-decoration: none;">
-                                <i class="fas fa-trophy text-success"></i> Wished
-                            </a>
-                        {% else %}
-                            <a href="javascript:void(0)" class="keka-wish-link" onclick="sendBirthdayWish('{{ item.employee.id }}', '{{ item.employee.user.first_name }}', 'anniversary', this)">Wish</a>
-                        {% endif %}
-                    {% else %}
-                        <a href="javascript:void(0)" class="keka-wish-link disabled" style="opacity: 0.5; cursor: not-allowed; color: #94a3b8; pointer-events: none; text-decoration: none;">Wish</a>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            {% else %}
-                <!-- Breathtaking Premium Empty State for No Upcoming Anniversaries -->
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 100px; color: #64748b; padding: 16px; text-align: center;">
-                    <div style="font-size: 2rem; margin-bottom: 8px; animation: pulse 2s infinite;">✨</div>
-                    <div style="font-size: 0.8rem; font-weight: 700; color: #1e1b4b;">No Upcoming Anniversaries</div>
-                    <div style="font-size: 0.68rem; color: #64748b; opacity: 0.8; margin-top: 2px;">No milestones in the next 90 days</div>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-</div>
-
-<!-- Dynamic Team Attendance Tracker Section -->
-<div class="keka-team-section animate__animated animate__fadeInUp">
-    <div class="keka-team-header">
-        <div class="keka-team-title">
-            <i class="fas fa-users" style="color: #5b47fb; font-size: 1.25rem;"></i>
-            <span>{{ department_name }} Team Attendance Today</span>
-        </div>
-        <div class="keka-team-summary-chips">
-            <div class="team-summary-chip chip-present">
-                <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;"></span>
-                Present
-            </div>
-            <div class="team-summary-chip chip-wfh">
-                <span style="width: 8px; height: 8px; background-color: #8b5cf6; border-radius: 50%;"></span>
-                WFH
-            </div>
-            <div class="team-summary-chip chip-leave">
-                <span style="width: 8px; height: 8px; background-color: #f97316; border-radius: 50%;"></span>
-                Leave
-            </div>
-            <div class="team-summary-chip chip-absent">
-                <span style="width: 8px; height: 8px; background-color: #cbd5e1; border-radius: 50%;"></span>
-                Not Logged
-            </div>
-        </div>
-    </div>
-
-    <div class="keka-team-grid">
-        {% if team_members_list %}
-            {% for member in team_members_list %}
-            <div class="team-member-card" style="position: relative; cursor: default;">
-                <div class="team-avatar-wrapper">
-                    {% if member.avatar %}
-                        <img src="{{ member.avatar }}" alt="{{ member.name }}" class="team-avatar-image status-ring-{{ member.status }}">
-                    {% else %}
-                        <div class="team-avatar-initials status-ring-{{ member.status }}" style="width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; color: #5b47fb; background: rgba(91, 71, 251, 0.08); border: 2px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); outline: 3px solid {% if member.status == 'PRESENT' or member.status == 'HYBRID' %}#10b981{% elif member.status == 'WFH' %}#8b5cf6{% elif member.status == 'LEAVE' %}#f97316{% else %}#cbd5e1{% endif %}; outline-offset: 1px;">
-                            {{ member.initials }}
-                        </div>
-                    {% endif %}
-                    <div class="team-status-indicator team-status-{{ member.status }}"></div>
-                </div>
-                <div class="team-member-name">{{ member.name }}</div>
-                <div class="team-member-designation">{{ member.designation }}</div>
-
-                <!-- Rich Hover popover details -->
-                <div class="team-member-hover-details" style="text-align: left;">
-                    <div class="fw-bold mb-1" style="color: #ffffff; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ member.name }}</div>
-                    <div style="color: #c084fc; font-size: 0.7rem; font-weight: 600; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ member.designation }}</div>
-
-                    <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 6px 0;"></div>
-
-                    <!-- Today Attendance Status -->
-                    <div class="mb-2">
-                        <span class="opacity-75" style="color: #94a3b8; font-size: 0.68rem; font-weight: 600;">Status Today:</span>
-                        {% if member.status == 'PRESENT' %}
-                            <span class="badge ms-1" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px;">Office</span>
-                            <div class="mt-1" style="color: #e2e8f0; font-size: 0.7rem;"><i class="far fa-clock me-1 text-success"></i> Punch In: {{ member.clock_in|default:"—" }}</div>
-                        {% elif member.status == 'WFH' %}
-                            <span class="badge ms-1" style="background: rgba(139, 92, 246, 0.15); color: #a78bfa; font-weight: 700; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px;">WFH</span>
-                            <div class="mt-1" style="color: #e2e8f0; font-size: 0.7rem;"><i class="far fa-clock me-1" style="color: #a78bfa;"></i> Punch In: {{ member.clock_in|default:"—" }}</div>
-                        {% elif member.status == 'LEAVE' %}
-                            <span class="badge ms-1" style="background: rgba(249, 115, 22, 0.15); color: #f97316; font-weight: 700; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px;">Leave</span>
-                        {% else %}
-                            <span class="badge ms-1" style="background: rgba(148, 163, 184, 0.15); color: #cbd5e1; font-weight: 700; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px;">Absent</span>
-                        {% endif %}
-                    </div>
-
-                    <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 6px 0;"></div>
-
-                    <!-- Colleague Contact Details -->
-                    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <i class="far fa-envelope text-primary" style="width: 12px; font-size: 0.75rem;"></i>
-                            <a href="mailto:{{ member.email }}" style="color: #e2e8f0; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ member.email }}</a>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-sitemap text-warning" style="width: 12px; font-size: 0.75rem;"></i>
-                            <span style="color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Mgr: {{ member.manager_name }}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-briefcase text-info" style="width: 12px; font-size: 0.75rem;"></i>
-                            <span style="color: #e2e8f0;">Type: {{ member.work_type }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <!-- Sleek Premium Empty State for Team Attendance -->
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 120px; color: #64748b; padding: 24px; text-align: center; border: 1px dashed rgba(91,71,251,0.15); border-radius: 12px; grid-column: 1 / -1; background: rgba(91,71,251,0.01);">
-                <i class="fas fa-users-slash mb-2 animate__animated animate__pulse animate__infinite" style="font-size: 2rem; color: #cbd5e1;"></i>
-                <div style="font-size: 0.82rem; font-weight: 700; color: #1e1b4b;">No Other Team Members Found</div>
-                <div style="font-size: 0.72rem; color: #64748b; opacity: 0.8; margin-top: 2px;">No active colleagues are configured in your department.</div>
-            </div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Modal Dialog -->
-<div class="ann-modal-overlay" id="announcementModal">
-    <div class="ann-modal" onclick="event.stopPropagation()">
-        <div class="ann-modal-header">
-            <div>
-                <div class="ann-modal-title" id="modalTitle">Announcement Title</div>
-                <div class="ann-modal-date">
-                    <i class="far fa-calendar-alt"></i> <span id="modalDate">Jan 21, 2026</span> •
-                    <i class="far fa-clock"></i> <span id="modalTime">10:00 AM</span>
-                </div>
-            </div>
-            <button class="ann-modal-close" onclick="closeAnnouncementModal()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="ann-modal-body">
-            <img src="" alt="" class="ann-modal-image" id="modalImage" style="display: none;">
-            <div id="modalContent"></div>
-        </div>
-    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Tab switching
-        const tabButtons = document.querySelectorAll('.keka-tab-btn');
-        const tabContents = document.querySelectorAll('.tab-pane-content');
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const fmt=d=>d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const now=new Date(), H=now.getHours();
 
-        tabButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                const targetTab = button.getAttribute('data-tab');
+  $('#today').textContent=now.toLocaleDateString('en-GB',{weekday:'long'})+' · '+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  $('#greet').textContent=H<12?'Good morning':H<17?'Good afternoon':'Good evening';
 
-                // Remove active class from all buttons and contents
-                tabButtons.forEach(btn => btn.classList.remove('active'));
-                tabContents.forEach(content => {
-                    content.classList.add('d-none');
-                });
+  window.edToast=function(msg){
+    const t=$('#edToast');if(!t)return;
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800);
+  };
 
-                // Add active class to clicked button and corresponding content
-                button.classList.add('active');
-                document.getElementById(targetTab).classList.remove('d-none');
-            });
-        });
-
-        // Inject gorgeous centered Keka Search bar in topbar dynamically
-        const topbarLeft = document.querySelector('.topbar .d-flex.align-items-center.gap-3');
-        if (topbarLeft) {
-            const searchContainer = document.createElement('div');
-            searchContainer.className = 'keka-top-search d-none d-md-block';
-            searchContainer.innerHTML = `
-                <i class="fas fa-search keka-top-search-icon"></i>
-                <input type="text" class="keka-top-search-input" placeholder="Search anything..." />
-                <span class="keka-top-search-shortcut">⌘ K</span>
-            `;
-            topbarLeft.appendChild(searchContainer);
-
-            // Command + K or Ctrl + K shortcut for search bar focus
-            document.addEventListener('keydown', function(e) {
-                if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                    e.preventDefault();
-                    searchContainer.querySelector('.keka-top-search-input').focus();
-                }
-            });
-        }
-
-        // Force a static red notification badge with count "2" to look EXACTLY like the screenshot bell
-        const notifContainer = document.getElementById('notificationContainer');
-        if (notifContainer) {
-            const bellButton = notifContainer.querySelector('button');
-            if (bellButton) {
-                // Ensure bell color is active dark-grey
-                const bellIcon = bellButton.querySelector('i');
-                if (bellIcon) bellIcon.style.color = '#7c809b';
-
-                let badge = bellButton.querySelector('.badge');
-                if (!badge) {
-                    badge = document.createElement('span');
-                    badge.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger';
-                    badge.style.fontSize = '0.65rem';
-                    bellButton.appendChild(badge);
-                }
-                badge.textContent = '2'; // Match screenshot value exactly!
-                badge.id = 'notificationBadge';
-                badge.style.animation = 'pulse 2s infinite';
-            }
-        }
-    });
-
-    // Announcement Modal Functions
-    function openAnnouncementModal(element) {
-        const dataContainer = element.querySelector('.ann-full-data');
-        if (!dataContainer) return;
-
-        const title = dataContainer.querySelector('.data-title').textContent;
-        const date = dataContainer.querySelector('.data-date').textContent;
-        const time = dataContainer.querySelector('.data-time').textContent;
-        const content = dataContainer.querySelector('.data-content').innerHTML;
-        const imageSpan = dataContainer.querySelector('.data-image');
-
-        // Populate Modal
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalDate').textContent = date;
-        document.getElementById('modalTime').textContent = time;
-        document.getElementById('modalContent').innerHTML = content;
-
-        // Image
-        const imgEl = document.getElementById('modalImage');
-        if (imageSpan && imageSpan.textContent.trim()) {
-            imgEl.src = imageSpan.textContent.trim();
-            imgEl.style.display = 'block';
-        } else {
-            imgEl.style.display = 'none';
-        }
-
-        // Show Modal
-        const modal = document.getElementById('announcementModal');
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden'; // Prevent scrolling
+  /* Odometer */
+  function odo(el,str,stagger){
+    if(!el)return;
+    const pat=str.replace(/\d/g,'0');
+    if(el._pat!==pat){
+      let k=0;
+      el.innerHTML=[...str].map(c=>/\d/.test(c)
+        ?`<span class="d"><span style="transition-delay:${stagger?(k++)*70:0}ms">${[...'0123456789'].map(n=>`<i>${n}</i>`).join('')}</span></span>`
+        :`<span class="${c===':'?'sep':'ch'}">${c}</span>`).join('');
+      el._pat=pat; void el.offsetWidth;
     }
+    const ds=el.querySelectorAll('.d>span');let k=0;
+    [...str].forEach(c=>{if(/\d/.test(c))ds[k++].style.transform=`translateY(${-c*10}%)`});
+  }
 
-    function openMockModal(title, content) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalDate').textContent = 'Monday, 11 May 2026';
-        document.getElementById('modalTime').textContent = '10:00 AM';
-        document.getElementById('modalContent').innerHTML = `<p>${content}</p>`;
-        document.getElementById('modalImage').style.display = 'none';
+  /* Live shift state from Django */
+  const hasClockIn = {% if attendance and attendance.clock_in %}true{% else %}false{% endif %};
+  let running = {% if attendance and attendance.is_currently_clocked_in %}true{% else %}false{% endif %};
+  let clockIn = {% if attendance and attendance.clock_in %}new Date("{{ attendance.clock_in|date:'c' }}"){% else %}null{% endif %};
+  let stopAt = {% if attendance and attendance.clock_out %}new Date("{{ attendance.clock_out|date:'c' }}"){% else %}null{% endif %};
+  const SHIFT=9*3600e3, BRK=4*3600e3;
+  const p2=n=>String(n).padStart(2,'0');
 
-        const modal = document.getElementById('announcementModal');
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
+  const refStart = clockIn || new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0);
+  const R0=+refStart-3600e3, R1=+refStart+SHIFT+3600e3, SPAN=R1-R0, pos=t=>((t-R0)/SPAN*100);
+
+  $('#mBrk').textContent = fmt(new Date(+refStart+BRK));
+  $('#mOut').textContent = fmt(new Date(+refStart+SHIFT));
+
+  (function buildRuler(){
+    const r=$('#ruler');let t=Math.ceil(R0/900e3)*900e3,i=0,h='';
+    for(;t<=R1;t+=900e3,i++){
+      const d=new Date(t),hr=d.getMinutes()===0;
+      h+=`<div class="tk${hr?' h':''}" style="left:${pos(t)}%;animation-delay:${i*12}ms"></div>`;
+      if(hr)h+=`<div class="tlab" style="left:${pos(t)}%">${d.toLocaleTimeString('en-US',{hour:'numeric'})}</div>`;
     }
+    r.insertAdjacentHTML('beforeend',h);
+    Object.assign($('#band').style,{left:pos(+refStart)+'%',width:SHIFT/SPAN*100+'%'});
+    Object.assign($('#brk').style,{left:pos(+refStart+BRK)+'%',width:3600e3/SPAN*100+'%'});
+    $('#flag').style.left=pos(+refStart)+'%';$('#elapsed').style.left=pos(+refStart)+'%';
+  })();
 
-    function closeAnnouncementModal() {
-        const modal = document.getElementById('announcementModal');
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
+  const C=2*Math.PI*74, ring=$('#ringFg');
+  if(ring){ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;}
+
+  function tick(){
+    if(!clockIn){
+      odo($('#timer'),'00:00:00');
+      $('#mRem').textContent='9h 00m';
+      $('#elapsed').style.width='0%';
+      $('#needle').style.left=pos(Math.min(Math.max(Date.now(),R0),R1))+'%';
+      $('#needleTxt').textContent='NOW '+fmt(new Date());
+      return;
     }
+    const end=running?Date.now():(stopAt||Date.now()), ms=Math.max(0,end-clockIn);
+    const h=Math.floor(ms/3600e3),m=Math.floor(ms/60e3)%60,sec=Math.floor(ms/1e3)%60;
+    odo($('#timer'),`${p2(h)}:${p2(m)}:${p2(sec)}`);
+    $('#timer').classList.toggle('tick',sec%2===0&&running);
+    $('#elapsed').style.width=Math.max(0,(Math.min(end,R1)-clockIn)/SPAN*100)+'%';
+    $('#needle').style.left=pos(Math.min(Math.max(end,R0),R1))+'%';
+    $('#needleTxt').textContent=(running?'NOW ':'OUT ')+fmt(new Date(end));
+    const rem=Math.max(0,+clockIn+SHIFT-end);
+    $('#mRem').textContent=Math.floor(rem/3600e3)+'h '+p2(Math.floor(rem/60e3)%60)+'m';
+    if(ring) ring.style.strokeDashoffset=C*(1-Math.min(1,ms/SHIFT));
+    $('#ringTxt').textContent=`${h}h ${p2(m)}m`;
+  }
+  tick();setInterval(()=>{if(running)tick()},1000);
 
-    // Close modal on overlay click
-    document.addEventListener('DOMContentLoaded', function () {
-        const modalOverlay = document.getElementById('announcementModal');
-        if (modalOverlay) {
-            modalOverlay.addEventListener('click', function (e) {
-                if (e.target === this) {
-                    closeAnnouncementModal();
-                }
-            });
-        }
+  /* Spotlight on shift card */
+  const shiftEl=$('#shift');
+  shiftEl.addEventListener('pointermove',e=>{const r=shiftEl.getBoundingClientRect();shiftEl.style.setProperty('--sx',e.clientX-r.left+'px');shiftEl.style.setProperty('--sy',e.clientY-r.top+'px')});
 
-        // Handle escape key
-        // Holiday Carousel Slider logic
-        let currentHolidaySlide = 0;
-        const holidayWrapper = document.getElementById('kekaHolidayWrapper');
-        const holidayDots = document.querySelectorAll('.keka-slider-dots .keka-slider-dot');
-        const totalHolidaySlides = holidayDots.length;
+  /* Slide to clock in / clock out */
+  const slide=$('#slide'),knob=$('#knob'),sfill=$('#sfill'),stxt=$('#stxt');
+  let dragging=false,startX=0,kx=0,maxX=0;
+  const setX=v=>{knob.style.transform=`translateX(${v}px)`;sfill.style.width=(v+58)+'px';stxt.style.opacity=Math.max(0,1-v/(maxX||1)*1.5)};
+  const canSlide=()=>!slide.classList.contains('done');
+  knob.addEventListener('pointerdown',e=>{if(!canSlide())return;dragging=true;maxX=slide.clientWidth-knob.offsetWidth-8;startX=e.clientX-kx;knob.setPointerCapture(e.pointerId);slide.classList.remove('spring')});
+  knob.addEventListener('pointermove',e=>{if(!dragging)return;kx=Math.max(0,Math.min(maxX,e.clientX-startX));setX(kx)});
+  const release=()=>{if(!dragging)return;dragging=false;
+    if(kx>=maxX*.88){kx=maxX;setX(kx);triggerClockAction()}else{slide.classList.add('spring');kx=0;setX(0)}};
+  knob.addEventListener('pointerup',release);knob.addEventListener('pointercancel',release);
 
-        window.goToHolidaySlide = function(index) {
-            if (!holidayWrapper || index < 0 || index >= totalHolidaySlides) return;
-            currentHolidaySlide = index;
-            holidayWrapper.style.transform = `translateX(-${index * 100}%)`;
-            holidayDots.forEach((dot, idx) => {
-                if (idx === index) {
-                    dot.classList.add('active');
-                } else {
-                    dot.classList.remove('active');
-                }
-            });
-        };
+  let pendingCoords = {};
+  const resetSlider = () => { slide.classList.add('spring'); kx = 0; setX(0); };
+  const closeConfirmModal = () => { $('#edClockOutConfirmModal').classList.remove('active'); resetSlider(); };
+  $('#edCancelClockOut').onclick = closeConfirmModal;
+  $('#edCloseClockOutModal').onclick = closeConfirmModal;
+  $('#edClockOutConfirmModal').onclick = closeConfirmModal;
+  $('#edConfirmClockOut').onclick = () => {
+    $('#edClockOutConfirmModal').classList.remove('active');
+    triggerClockAction(true, pendingCoords);
+  };
 
-        // Auto rotate every 5 seconds if there are multiple slides
-        if (totalHolidaySlides > 1) {
-            setInterval(() => {
-                let nextSlide = (currentHolidaySlide + 1) % totalHolidaySlides;
-                goToHolidaySlide(nextSlide);
-            }, 5000);
-        }
-    });
-
-    // ==========================================================================
-    // CELEBRATORY WISHES & CELEBRATION MODAL HANDLERS
-    // ==========================================================================
-    function sendBirthdayWish(receiverId, receiverName, type, element) {
-        if (!receiverId) return;
-
-        const allRelatedElements = [];
-        document.querySelectorAll('[onclick*="sendBirthdayWish"]').forEach(el => {
-            if (el.getAttribute('onclick').includes(`'${receiverId}'`) || el.getAttribute('onclick').includes(`"${receiverId}"`)) {
-                allRelatedElements.push(el);
-            }
-        });
-
-        const originalStates = allRelatedElements.map(el => ({
-            el: el,
-            html: el.innerHTML,
-            disabled: el.disabled,
-            pointerEvents: el.style.pointerEvents,
-            opacity: el.style.opacity
-        }));
-
-        allRelatedElements.forEach(el => {
-            el.disabled = true;
-            el.style.pointerEvents = 'none';
-            el.style.opacity = '0.7';
-            if (el.tagName === 'BUTTON') {
-                el.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending…';
-            } else {
-                el.textContent = 'Sending...';
-            }
-        });
-
-        fetch('/employees/api/birthday-wish/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: JSON.stringify({
-                receiver_id: receiverId,
-                type: type
-            })
+  function triggerClockAction(forceClockOut=false, cachedCoords=null){
+    const isClockingIn = !running && !hasClockIn;
+    const url = isClockingIn ? '/employees/api/clock-in/' : '/employees/api/clock-out/';
+    const sendReq = (coords={}) => {
+      pendingCoords = coords;
+      fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+        body:JSON.stringify({
+          latitude:coords.latitude||null,
+          longitude:coords.longitude||null,
+          accuracy:coords.accuracy||null,
+          type:'office',
+          force_clockout: forceClockOut
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success' || data.message.includes('already')) {
-                const itemSelector = type === 'anniversary' ? '.anniv-item' : '.birthday-item';
-                document.querySelectorAll(`${itemSelector}[data-id="${receiverId}"]`).forEach(item => {
-                    item.setAttribute('data-has-wished', 'true');
-                });
-
-                allRelatedElements.forEach(el => {
-                    el.disabled = true;
-                    el.style.pointerEvents = 'none';
-                    el.style.opacity = '0.5';
-                    el.style.cursor = 'not-allowed';
-
-                    if (type === 'anniversary') {
-                        el.innerHTML = '<i class="fas fa-trophy text-success me-1"></i>Wished';
-                        el.style.borderColor = '#d1fae5';
-                        el.style.color = '#059669';
-                        el.style.backgroundColor = '#f0fdf4';
-                    } else {
-                        el.innerHTML = '<i class="fas fa-heart text-danger me-1"></i>Wished';
-                        el.style.borderColor = '#fee2e2';
-                        el.style.color = '#ef4444';
-                        el.style.backgroundColor = '#fff5f5';
-                    }
-                });
-
-                const calView = document.getElementById('calendar-view-container');
-                if (calView && calView.style.display !== 'none' && typeof renderCalendar === 'function') {
-                    renderCalendar();
-                }
-
-                const toastMsg = data.status === 'success'
-                    ? (type === 'anniversary' ? `🌟 Sent warm wishes to ${receiverName}! 🌟` : `🎉 Sent warm wishes to ${receiverName}! 🌟`)
-                    : (type === 'anniversary' ? `💚 You already wished ${receiverName} today!` : `💖 You already wished ${receiverName} today!`);
-
-                if (typeof showCelebrationToast === 'function') {
-                    showCelebrationToast(toastMsg);
-                } else if (typeof showToast === 'function') {
-                    showToast(toastMsg);
-                }
-            } else {
-                originalStates.forEach(state => {
-                    state.el.disabled = state.disabled;
-                    state.el.style.pointerEvents = state.pointerEvents;
-                    state.el.style.opacity = state.opacity;
-                    state.el.innerHTML = state.html;
-                });
-                const errorMsg = `❌ Error: ${data.message}`;
-                if (typeof showCelebrationToast === 'function') {
-                    showCelebrationToast(errorMsg);
-                } else if (typeof showToast === 'function') {
-                    showToast(errorMsg);
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Error wishing:', error);
-            originalStates.forEach(state => {
-                state.el.disabled = state.disabled;
-                state.el.style.pointerEvents = state.pointerEvents;
-                state.el.style.opacity = state.opacity;
-                state.el.innerHTML = state.html;
-            });
-            const errorMsg = '❌ Failed to send wishes. Please try again.';
-            if (typeof showCelebrationToast === 'function') {
-                showCelebrationToast(errorMsg);
-            } else if (typeof showToast === 'function') {
-                showToast(errorMsg);
-            }
-        });
-    }
-
-    function showCelebrationToast(message) {
-        const toast = document.createElement('div');
-        toast.className = 'animate__animated animate__fadeInUp';
-        toast.style.position = 'fixed';
-        toast.style.bottom = '24px';
-        toast.style.right = '24px';
-        toast.style.background = 'linear-gradient(135deg, #1b0f3a 0%, #3b1954 100%)';
-        toast.style.color = '#ffffff';
-        toast.style.padding = '14px 24px';
-        toast.style.borderRadius = '12px';
-        toast.style.boxShadow = '0 10px 30px rgba(59, 71, 251, 0.35)';
-        toast.style.zIndex = '99999';
-        toast.style.display = 'flex';
-        toast.style.alignItems = 'center';
-        toast.style.gap = '10px';
-        toast.style.fontSize = '0.85rem';
-        toast.style.fontWeight = '700';
-        toast.style.border = '1px solid rgba(236, 72, 153, 0.3)';
-        toast.innerHTML = `<i class="fas fa-magic" style="color: #ec4899; font-size: 1.1rem;"></i> <span>${message}</span>`;
-        document.body.appendChild(toast);
-
-        setTimeout(() => {
-            toast.className = 'animate__animated animate__fadeOutDown';
-            setTimeout(() => toast.remove(), 300);
-        }, 3500);
-    }
-
-    function openCelebrationWishesModal() {
-        const modal = document.getElementById('celebrationWishesModal');
-        if (modal) {
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
+      })
+      .then(r=>r.json())
+      .then(data=>{
+        if(data.status==='success'){
+          if(isClockingIn){
+            edToast('Clocked in! Starting your shift.');
+            setTimeout(()=>location.reload(),600);
+          }else{
+            running=false;stopAt=Date.now();tick();
+            shiftEl.classList.add('out');$('#chip').classList.add('off');$('#chipTxt').textContent='CLOCKED OUT';
+            slide.classList.add('done');stxt.style.opacity=1;stxt.textContent='Clocked out · '+fmt(new Date());
+            knob.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';knob.disabled=true;
+            const o=$('#tlOut');if(o){o.classList.remove('working');o.textContent=fmt(new Date());}
+            const os=$('#tlOutSub');if(os)os.textContent='Shift Completed';
+            edToast('Clocked out at '+fmt(new Date())+'. See you tomorrow.');
+          }
+        }else if(data.status==='confirmation_required'){
+          const rem = typeof data.remaining_hours === 'number' ? data.remaining_hours.toFixed(1) : '--';
+          const worked = typeof data.worked_hours === 'number' ? data.worked_hours.toFixed(1) : '--';
+          const goal = typeof data.expected_hours === 'number' ? data.expected_hours : 9;
+          const pct = typeof data.completion_percentage === 'number' ? Math.min(100, Math.max(0, data.completion_percentage)) : 0;
+          $('#edRemainingHrs').textContent = rem;
+          $('#edWorkedHrs').textContent = worked + 'h worked';
+          $('#edGoalHrs').textContent = goal + 'h goal';
+          $('#edClockOutBar').style.width = pct + '%';
+          $('#edClockOutConfirmModal').classList.add('active');
+        }else{
+          resetSlider();
+          edToast(data.message||'Unable to complete punch');
         }
-    }
+      })
+      .catch(()=>{resetSlider();edToast('Network error while punching')});
+    };
+    if(cachedCoords){sendReq(cachedCoords);return;}
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(p=>sendReq(p.coords),()=>sendReq(),{timeout:4000});
+    }else sendReq();
+  }
 
-    function closeCelebrationWishesModal() {
-        const modal = document.getElementById('celebrationWishesModal');
-        if (modal) {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    }
-
-    // Close wishes modal on Escape
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeCelebrationWishesModal();
-        }
+  /* Stat odometer + sparkline scrub */
+  $$('.stat .num[data-to]').forEach(n=>{
+    const to=parseInt(n.dataset.to,10)||0;
+    n.dataset.str=String(to);
+    odo(n,'0'.repeat(n.dataset.str.length),true);
+  });
+  $$('.stat').forEach(st=>{
+    const svg=st.querySelector('svg'),path=st.querySelector('path.l'),dot=st.querySelector('circle'),tip=st.querySelector('.tip');
+    if(!svg||!path||!dot)return;
+    const L=path.getTotalLength(),cx=dot.getAttribute('cx'),cy=dot.getAttribute('cy');
+    st.addEventListener('pointermove',e=>{
+      const r=st.getBoundingClientRect();st.style.setProperty('--x',e.clientX-r.left+'px');st.style.setProperty('--y',e.clientY-r.top+'px');
+      const sr=svg.getBoundingClientRect(),fx=Math.max(0,Math.min(1,(e.clientX-sr.left)/sr.width))*96;
+      let lo=0,hi=L;for(let i=0;i<16;i++){const mid=(lo+hi)/2;path.getPointAtLength(mid).x<fx?lo=mid:hi=mid}
+      const pt=path.getPointAtLength(lo);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+      const daysAgo=Math.round((1-pt.x/96)*29);tip.textContent=daysAgo?daysAgo+'d ago':'Today';
     });
+    st.addEventListener('pointerleave',()=>{dot.setAttribute('cx',cx);dot.setAttribute('cy',cy)});
+  });
 
-    // Smart Global Floating Popover for Team Attendance
-    document.addEventListener('DOMContentLoaded', function () {
-        let popover = document.getElementById('globalTeamPopover');
-        if (!popover) {
-            popover = document.createElement('div');
-            popover.id = 'globalTeamPopover';
-            popover.innerHTML = '<div class="popover-content"></div><div class="popover-arrow"></div>';
-            document.body.appendChild(popover);
-        }
+  /* Magnetic buttons */
+  $$('.ed-btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});
+    b.addEventListener('pointerleave',()=>b.style.transform='');
+  });
 
-        const contentEl = popover.querySelector('.popover-content');
-        const cards = document.querySelectorAll('.team-member-card');
+  /* Reveal on scroll */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;
+    el.classList.add('in');const n=el.querySelector('.num[data-to]');if(n)setTimeout(()=>odo(n,n.dataset.str,true),150);io.unobserve(el)}),{threshold:.12});
+  $$('.rv').forEach(el=>{el.style.transitionDelay=(el.classList.contains('stat')?[...el.parentNode.children].indexOf(el)*70:0)+'ms';io.observe(el)});
 
-        cards.forEach(card => {
-            const details = card.querySelector('.team-member-hover-details');
-            if (!details) return;
+  /* Tabs */
+  const ind=$('#ind');
+  function moveInd(b){if(!b||!ind)return;ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}
+  moveInd($('#tabs .on'));
+  $$('#tabs button').forEach(b=>b.onclick=()=>{
+    $$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');moveInd(b);
+    $$('.pane').forEach(p=>p.classList.remove('on'));const p=$('#'+b.dataset.p);if(p)p.classList.add('on');
+  });
 
-            card.addEventListener('mouseenter', function () {
-                contentEl.innerHTML = details.innerHTML;
-                popover.style.display = 'block';
+  /* Announcements accordion */
+  $$('#ann li').forEach(li=>{
+    const btn=li.querySelector(':scope > button');
+    if(!btn)return;
+    btn.onclick=()=>{
+      const open=li.classList.contains('open');
+      $$('#ann li').forEach(x=>x.classList.remove('open'));
+      if(!open)li.classList.add('open');
+    };
+  });
 
-                const rect = card.getBoundingClientRect();
-                const popRect = popover.getBoundingClientRect();
-                const popWidth = popRect.width || 250;
-                const popHeight = popRect.height || 160;
+  /* Holiday slider */
+  const holSlides=$$('[data-hol-slide]'), holDots=$$('.hol-dot');
+  let curHol=0;
+  window.goToHolidaySlide=function(idx){
+    if(!holSlides.length)return;
+    curHol=idx;
+    holSlides.forEach((s,i)=>s.style.display=i===idx?'block':'none');
+    holDots.forEach((d,i)=>d.classList.toggle('active',i===idx));
+  };
+  if(holSlides.length>1){setInterval(()=>goToHolidaySlide((curHol+1)%holSlides.length),5000)}
 
-                // Horizontal centering with screen edge boundary check
-                let left = rect.left + (rect.width / 2) - (popWidth / 2);
-                if (left < 14) left = 14;
-                if (left + popWidth > window.innerWidth - 14) {
-                    left = window.innerWidth - popWidth - 14;
-                }
-
-                // Vertical positioning:
-                // If top row or near viewport top (less than popHeight + 20px above), flip BELOW card
-                let top;
-                if (rect.top <= popHeight + 20) {
-                    top = rect.bottom + 12;
-                    popover.className = 'visible arrow-top';
-                } else {
-                    top = rect.top - popHeight - 12;
-                    popover.className = 'visible arrow-bottom';
-                }
-
-                popover.style.left = `${left}px`;
-                popover.style.top = `${top}px`;
-            });
-
-            card.addEventListener('mouseleave', function () {
-                popover.classList.remove('visible');
-                popover.style.display = 'none';
-            });
-        });
+  /* Team filters */
+  const tms=$$('.tm');
+  const cnt=k=>tms.filter(t=>t.dataset.s===k).length;
+  if($('#cAll')){$('#cAll').textContent=tms.length;$('#cP').textContent=cnt('p');$('#cW').textContent=cnt('w');$('#cL').textContent=cnt('l');$('#cN').textContent=cnt('n');}
+  $$('#filters .f').forEach(f=>f.onclick=()=>{
+    $$('#filters .f').forEach(x=>x.classList.remove('on'));f.classList.add('on');
+    const first=new Map(tms.filter(t=>!t.classList.contains('hide')).map(t=>[t,t.getBoundingClientRect()]));
+    tms.forEach(t=>t.classList.toggle('hide',!(f.dataset.f==='all'||t.dataset.s===f.dataset.f)));
+    tms.filter(t=>!t.classList.contains('hide')).forEach((t,i)=>{
+      const a=first.get(t),b=t.getBoundingClientRect();
+      if(a){const dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})}
+      else t.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:400,delay:i*40,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'});
     });
+  });
+})();
+
+/* Modals & Wishes API */
+function openAnnouncementModal(element){
+  const d=element.querySelector('.ann-full-data');if(!d)return;
+  document.getElementById('modalTitle').textContent=d.querySelector('.data-title').textContent;
+  document.getElementById('modalDate').textContent=d.querySelector('.data-date').textContent;
+  document.getElementById('modalTime').textContent=d.querySelector('.data-time').textContent;
+  document.getElementById('modalContent').innerHTML=d.querySelector('.data-content').innerHTML;
+  const img=d.querySelector('.data-image'), imgEl=document.getElementById('modalImage');
+  if(img&&img.textContent.trim()){imgEl.src=img.textContent.trim();imgEl.style.display='block';}else{imgEl.style.display='none';}
+  document.getElementById('announcementModal').classList.add('active');
+}
+function closeAnnouncementModal(){document.getElementById('announcementModal').classList.remove('active');}
+function openCelebrationWishesModal(){const m=document.getElementById('celebrationWishesModal');if(m)m.classList.add('active');}
+function closeCelebrationWishesModal(){const m=document.getElementById('celebrationWishesModal');if(m)m.classList.remove('active');}
+function dismissWishesBanner(){
+  const b=document.getElementById('wishesBanner');if(b)b.style.display='none';
+  try{localStorage.setItem("wishesBanner_dismissed_{{ request.user.id }}_"+new Date().toISOString().slice(0,10),'1')}catch(e){}
+}
+function sendBirthdayWish(receiverId,receiverName,type,el){
+  if(!receiverId)return;
+  el.disabled=true;el.textContent='Sending…';
+  fetch('/employees/api/birthday-wish/',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+    body:JSON.stringify({receiver_id:receiverId,type:type})
+  }).then(r=>r.json()).then(data=>{
+    if(data.status==='success'||(data.message&&data.message.includes('already'))){
+      el.textContent='Wished ✓';el.classList.add('sent');
+      if(window.edToast)edToast('Wish sent to '+receiverName);
+    }else{el.disabled=false;el.textContent='Wish';}
+  }).catch(()=>{el.disabled=false;el.textContent='Wish';});
+}
 </script>
 {% endblock %}
