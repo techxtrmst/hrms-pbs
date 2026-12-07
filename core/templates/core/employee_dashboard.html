@@ -317,11 +317,6 @@
           {% endif %}
         </small>
       </div>
-      <div class="mets">
-        <div><small>Remaining</small><b id="mRem">—</b></div>
-        <div><small>Break at</small><b id="mBrk">—</b></div>
-        <div><small>Out by</small><b id="mOut">—</b></div>
-      </div>
     </div>
     <div class="s-mid">
       <div><div class="odo" id="timer"></div><div class="odo-lbl">HRS · MIN · SEC ON THE CLOCK</div></div>
@@ -781,9 +776,6 @@
   const refStart = clockIn || new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0);
   const R0=+refStart-3600e3, R1=+refStart+SHIFT+3600e3, SPAN=R1-R0, pos=t=>((t-R0)/SPAN*100);
 
-  $('#mBrk').textContent = fmt(new Date(+refStart+BRK));
-  $('#mOut').textContent = fmt(new Date(+refStart+SHIFT));
-
   (function buildRuler(){
     const r=$('#ruler');let t=Math.ceil(R0/900e3)*900e3,i=0,h='';
     for(;t<=R1;t+=900e3,i++){
@@ -803,7 +795,6 @@
   function tick(){
     if(!clockIn){
       odo($('#timer'),'00:00:00');
-      $('#mRem').textContent='9h 00m';
       $('#elapsed').style.width='0%';
       $('#needle').style.left=pos(Math.min(Math.max(Date.now(),R0),R1))+'%';
       $('#needleTxt').textContent='NOW '+fmt(new Date());
@@ -816,8 +807,6 @@
     $('#elapsed').style.width=Math.max(0,(Math.min(end,R1)-clockIn)/SPAN*100)+'%';
     $('#needle').style.left=pos(Math.min(Math.max(end,R0),R1))+'%';
     $('#needleTxt').textContent=(running?'NOW ':'OUT ')+fmt(new Date(end));
-    const rem=Math.max(0,+clockIn+SHIFT-end);
-    $('#mRem').textContent=Math.floor(rem/3600e3)+'h '+p2(Math.floor(rem/60e3)%60)+'m';
     if(ring) ring.style.strokeDashoffset=C*(1-Math.min(1,ms/SHIFT));
     $('#ringTxt').textContent=`${h}h ${p2(m)}m`;
   }

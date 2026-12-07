@@ -2339,19 +2339,32 @@
         }
         /* Editorial overrides for My Profile & shared hero banners */
         body.emp-editorial .kp-hero,
-        body.emp-editorial .profile-hero {
+        body.emp-editorial .profile-hero,
+        body.emp-editorial .keka-header-banner,
+        body.emp-editorial .page-header {
             background: var(--ep-ink) !important;
             background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 64px) !important;
             border: 1px solid var(--ep-ink-2) !important;
             box-shadow: none !important;
             border-radius: 16px !important;
+            color: #FFFFFF !important;
         }
         body.emp-editorial .kp-hero h1,
         body.emp-editorial .kp-hero h2,
-        body.emp-editorial .kp-hero .kp-name {
+        body.emp-editorial .kp-hero .kp-name,
+        body.emp-editorial .keka-header-banner h1,
+        body.emp-editorial .keka-header-banner h2,
+        body.emp-editorial .keka-header-banner .keka-header-title,
+        body.emp-editorial .page-header h1,
+        body.emp-editorial .page-header h2,
+        body.emp-editorial .page-header h3 {
             font-family: var(--ep-serif) !important;
             font-weight: 400 !important;
             color: #FFFFFF !important;
+        }
+        body.emp-editorial .keka-header-banner .keka-header-desc,
+        body.emp-editorial .page-header p {
+            color: #CBD5E1 !important;
         }
         body.emp-editorial .kp-stat-card,
         body.emp-editorial .kp-card,
