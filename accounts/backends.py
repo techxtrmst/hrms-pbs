@@ -46,11 +46,13 @@ class CustomAuthenticationBackend:
 
         try:
             # 1. Try fetching by Email (Username in our model matches email)
-            user = User.objects.get(email=username)
+            user = User.objects.select_related("company", "employee_profile").get(email=username)
         except User.DoesNotExist:
             try:
                 # 2. Try fetching by Badge ID
-                employee = Employee.objects.get(badge_id=username)
+                employee = Employee.objects.select_related("user", "user__company", "user__employee_profile").get(
+                    badge_id=username
+                )
                 user = employee.user
             except Employee.DoesNotExist:
                 return None
@@ -68,6 +70,6 @@ class CustomAuthenticationBackend:
 
         User = get_user_model()
         try:
-            return User.objects.get(pk=user_id)
+            return User.objects.select_related("company", "employee_profile").get(pk=user_id)
         except User.DoesNotExist:
             return None

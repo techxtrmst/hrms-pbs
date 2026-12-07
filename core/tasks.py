@@ -478,3 +478,23 @@ def safe_delay(task, *args, **kwargs):
     thread = threading.Thread(target=_run, daemon=True)
     thread.start()
     return None
+
+
+@shared_task(bind=True, max_retries=2)
+def send_missed_clockin_reminders_task(self, employee_ids, target_date_iso=None):
+    """Background Celery task to send missed clock-in reminder emails."""
+    from datetime import date
+
+    from django.utils import timezone
+
+    from core.email_utils import send_missed_clockin_reminders_bulk
+    from employees.models import Employee
+
+    if not employee_ids:
+        return {"total": 0, "sent": 0, "skipped": 0, "failed": 0}
+
+    target_date = date.fromisoformat(target_date_iso) if target_date_iso else timezone.localtime().date()
+    employees = list(
+        Employee.objects.filter(id__in=employee_ids).select_related("user", "company", "location", "assigned_shift")
+    )
+    return send_missed_clockin_reminders_bulk(employees, target_date=target_date)

@@ -202,7 +202,8 @@ USE_TZ = True
 # Session Configuration (Prevent JSON parse errors from session timeouts)
 # =============================================================================
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 days (in seconds)
-SESSION_SAVE_EVERY_REQUEST = True  # Keep session alive during user activity
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"  # Read sessions from cache, persist to DB
+SESSION_SAVE_EVERY_REQUEST = False  # Avoid DB session write on every read-only page load
 SESSION_COOKIE_HTTPONLY = True  # Security: prevent JavaScript access to session cookie
 SESSION_COOKIE_SECURE = not DEBUG  # Use secure cookies in production (HTTPS only)
 SESSION_COOKIE_SAMESITE = "Lax"  # CSRF protection
@@ -320,6 +321,53 @@ CRISPY_TEMPLATE_PACK = "tailwind"
 # Celery Configuration (Redis broker, database-backed periodic tasks)
 # =============================================================================
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/1")
+
+
+def _is_redis_reachable(url: str) -> bool:
+    """Quick startup check so local dev without Redis falls back to LocMemCache immediately."""
+    import socket
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or "localhost"
+        port = parsed.port or 6379
+        with socket.create_connection((host, port), timeout=0.2):
+            return True
+    except OSError:
+        return False
+
+
+# Cache Configuration (Redis when reachable, otherwise instant in-memory LocMemCache)
+_use_redis_cache = False
+try:
+    import django_redis  # noqa: F401
+
+    _use_redis_cache = _is_redis_reachable(env("REDIS_CACHE_URL", default=REDIS_URL))
+except ImportError:
+    _use_redis_cache = False
+
+if _use_redis_cache:
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": env("REDIS_CACHE_URL", default=REDIS_URL),
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
+                "IGNORE_EXCEPTIONS": True,
+                "SOCKET_CONNECT_TIMEOUT": 1,
+                "SOCKET_TIMEOUT": 1,
+            },
+            "KEY_PREFIX": "hrms",
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "hrms-local-cache",
+        }
+    }
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = "django-db"  # Store results in Django database
 CELERY_ACCEPT_CONTENT = ["json"]

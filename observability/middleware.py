@@ -12,11 +12,12 @@ import threading
 import time
 import traceback
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
 import django
 from django.conf import settings
-from django.db import connection
+from django.db import close_old_connections, connection
 from django.http import HttpRequest, HttpResponse
 from django.urls import resolve
 from django.utils import timezone
@@ -24,6 +25,22 @@ from loguru import logger
 
 # Thread-local storage for request context
 _thread_locals = threading.local()
+
+# Bounded background executor for non-blocking RequestLog writes
+_request_log_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="obs-req-log")
+
+
+def _write_request_log_async(log_kwargs: dict):
+    """Persist RequestLog in a background thread so HTTP responses are not delayed."""
+    from .models import RequestLog
+
+    try:
+        close_old_connections()
+        RequestLog.objects.create(**log_kwargs)
+    except Exception as e:
+        logger.error(f"Failed to save RequestLog: {e}")
+    finally:
+        close_old_connections()
 
 
 def get_current_request_id() -> str | None:
@@ -266,7 +283,6 @@ class ObservabilityMiddleware:
         error_log=None,
     ):
         """Log request details to the database."""
-        from .models import RequestLog
 
         user_info = self._get_user_info(request)
         view_info = self._get_view_info(request)
@@ -283,38 +299,39 @@ class ObservabilityMiddleware:
                 for q in sql_capture.queries[:50]  # Limit stored queries
             ]
 
+        log_kwargs = {
+            "request_id": request.request_id,
+            "method": request.method,
+            "path": request.path[:2000],
+            "full_url": request.build_absolute_uri()[:2000],
+            "query_params": dict(request.GET),
+            "request_headers": self._sanitize_headers(request),
+            "request_body": self._get_request_body(request),
+            "request_content_type": request.content_type or "",
+            "status_code": response.status_code,
+            "response_headers": dict(response.headers) if hasattr(response, "headers") else {},
+            "response_body_size": len(response.content) if hasattr(response, "content") else None,
+            "user_id": user_info["user_id"],
+            "user_email": user_info["user_email"],
+            "user_ip": self._get_client_ip(request),
+            "user_agent": request.META.get("HTTP_USER_AGENT", "")[:500],
+            "company_id": self._get_company_info(request),
+            "duration_ms": duration_ms,
+            "sql_query_count": sql_capture.query_count,
+            "sql_query_time_ms": sql_capture.total_time_ms,
+            "sql_queries": sql_queries,
+            "view_name": view_info["view_name"],
+            "view_class": view_info["view_class"],
+            "server_name": server_info["server_name"],
+            "environment": "development" if settings.DEBUG else "production",
+            "error_log": error_log,
+            "has_error": response.status_code >= 400,
+            "timestamp": timezone.now(),
+        }
         try:
-            RequestLog.objects.create(
-                request_id=request.request_id,
-                method=request.method,
-                path=request.path[:2000],
-                full_url=request.build_absolute_uri()[:2000],
-                query_params=dict(request.GET),
-                request_headers=self._sanitize_headers(request),
-                request_body=self._get_request_body(request),
-                request_content_type=request.content_type or "",
-                status_code=response.status_code,
-                response_headers=dict(response.headers) if hasattr(response, "headers") else {},
-                response_body_size=len(response.content) if hasattr(response, "content") else None,
-                user_id=user_info["user_id"],
-                user_email=user_info["user_email"],
-                user_ip=self._get_client_ip(request),
-                user_agent=request.META.get("HTTP_USER_AGENT", "")[:500],
-                company_id=self._get_company_info(request),
-                duration_ms=duration_ms,
-                sql_query_count=sql_capture.query_count,
-                sql_query_time_ms=sql_capture.total_time_ms,
-                sql_queries=sql_queries,
-                view_name=view_info["view_name"],
-                view_class=view_info["view_class"],
-                server_name=server_info["server_name"],
-                environment="development" if settings.DEBUG else "production",
-                error_log=error_log,
-                has_error=response.status_code >= 400,
-                timestamp=timezone.now(),
-            )
+            _request_log_executor.submit(_write_request_log_async, log_kwargs)
         except Exception as e:
-            logger.error(f"Failed to save RequestLog: {e}")
+            logger.error(f"Failed to queue RequestLog: {e}")
 
     def _capture_exception(
         self,

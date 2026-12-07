@@ -1,3 +1,5 @@
+from django.core.cache import cache
+
 from accounts.models import LinkedAccount, User
 
 
@@ -15,6 +17,14 @@ def linked_accounts_context(request):
 
     current_user = request.user
     session_accounts = request.session.get("linked_accounts", [])
+    session_user_ids = [acc.get("user_id") for acc in session_accounts if isinstance(acc, dict) and "user_id" in acc]
+
+    cache_key = f"linked_accounts_ctx:{current_user.id}:{'_'.join(str(x) for x in session_user_ids)}"
+    cached_payload = cache.get(cache_key)
+    if cached_payload is not None:
+        if request.session.get("linked_accounts") != cached_payload["session_data"]:
+            request.session["linked_accounts"] = cached_payload["session_data"]
+        return cached_payload["context"]
 
     # Color palette matching the UI design
     COLOR_PALETTES = [
@@ -77,8 +87,7 @@ def linked_accounts_context(request):
         .values_list("linked_user_id", flat=True)
     )
 
-    # Also include any user IDs currently in session
-    session_user_ids = [acc.get("user_id") for acc in session_accounts if isinstance(acc, dict) and "user_id" in acc]
+    # Also include any user IDs currently in session (already extracted above)
 
     # Combine unique user IDs with current_user first, then DB-linked, then session-linked
     combined_user_ids = []
@@ -110,15 +119,18 @@ def linked_accounts_context(request):
             if not is_curr:
                 other_linked_accounts.append(acc_data)
 
-    # Sync back to session so request.session has the fresh list
-    request.session["linked_accounts"] = session_data
+    # Sync back to session only if changed (avoids DB session write on every page load)
+    if request.session.get("linked_accounts") != session_data:
+        request.session["linked_accounts"] = session_data
 
     # Compute current user data with theme
     current_account_data = get_user_data(current_user, is_current=True, idx=0)
 
-    return {
+    context = {
         "current_account_data": current_account_data,
         "linked_accounts": valid_linked_accounts,
         "other_linked_accounts": other_linked_accounts,
         "has_other_accounts": len(other_linked_accounts) > 0,
     }
+    cache.set(cache_key, {"context": context, "session_data": session_data}, 60)
+    return context

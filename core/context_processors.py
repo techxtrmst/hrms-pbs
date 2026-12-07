@@ -1,3 +1,5 @@
+from django.core.cache import cache
+
 from .models import Notification
 
 
@@ -21,13 +23,20 @@ def notification_count(request):
     is_hr = emp and str(getattr(emp, "department", "")).upper() == "HR"
 
     if request.user.role in [User.Role.COMPANY_ADMIN, User.Role.MANAGER] or is_hr:
-        unread_count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+        notif_cache_key = f"unread_notif_count:{request.user.id}"
+        unread_count = cache.get(notif_cache_key)
+        if unread_count is None:
+            unread_count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+            cache.set(notif_cache_key, unread_count, 30)
         context["unread_notification_count"] = unread_count
 
     # Check for superadmin or is_superuser to get pending purchase requests
     if request.user.role == "SUPERADMIN" or request.user.is_superuser:
-        pending_qs = PurchaseRequest.objects.filter(status="pending")
-        pending_count = pending_qs.count()
+        pending_cache_key = "pending_purchase_requests_count"
+        pending_count = cache.get(pending_cache_key)
+        if pending_count is None:
+            pending_count = PurchaseRequest.objects.filter(status="pending").count()
+            cache.set(pending_cache_key, pending_count, 30)
 
         if hasattr(request, "session"):
             current_path = request.path

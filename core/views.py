@@ -151,26 +151,28 @@ def manager_dashboard(request):
 
     # Today's Attendance for Team
 
-    team_attendance = Attendance.objects.filter(employee__in=team_ids, date=today).select_related(
-        "employee", "employee__user", "employee__location"
+    team_attendance_list = list(
+        Attendance.objects.filter(employee__in=team_ids, date=today)
+        .select_related("employee", "employee__user", "employee__location")
+        .order_by("-clock_in")
     )
 
-    present_count = team_attendance.filter(status="PRESENT").count()
-
-    wfh_count = team_attendance.filter(status__in=["WFH", "ON_DUTY"]).count()
-
-    leave_count = team_attendance.filter(status="LEAVE").count()
-
-    # Late Arrivals in Team
-
+    present_count = 0
+    wfh_count = 0
+    leave_count = 0
+    late_count = 0
     office_start = datetime.strptime("09:00", "%H:%M").time()
 
-    late_count = 0
+    for att in team_attendance_list:
+        if att.status == "PRESENT":
+            present_count += 1
+        elif att.status in ["WFH", "ON_DUTY"]:
+            wfh_count += 1
+        elif att.status == "LEAVE":
+            leave_count += 1
 
-    for att in team_attendance:
         if att.clock_in:
             local_clock_in = timezone.localtime(att.clock_in).time()
-
             if local_clock_in > office_start:
                 late_count += 1
 
@@ -184,7 +186,7 @@ def manager_dashboard(request):
 
     # 3. Team Recent Activity (e.g. recent clock-ins)
 
-    recent_activity = team_attendance.order_by("-clock_in")[:5]
+    recent_activity = [att for att in team_attendance_list if att.clock_in][:5]
 
     # 4. Announcements (Company-wide or Location-specific)
     announcements = (
@@ -288,7 +290,26 @@ def _get_missed_clockin_employees(company, today, employees=None, today_attendan
         if location_id:
             today_attendance = today_attendance.filter(employee__location_id=location_id)
 
-    clocked_in_employee_ids = set(today_attendance.values_list("employee_id", flat=True))
+    if isinstance(today_attendance, list):
+        clocked_in_employee_ids = {att.employee_id for att in today_attendance}
+    else:
+        clocked_in_employee_ids = set(today_attendance.values_list("employee_id", flat=True))
+
+    # Bulk-fetch approved leaves and active holidays for today (2 queries total instead of 2 per employee)
+    approved_leave_emp_ids = set(
+        LeaveRequest.objects.filter(
+            employee__company=company,
+            status="APPROVED",
+            start_date__lte=today,
+            end_date__gte=today,
+        ).values_list("employee_id", flat=True)
+    )
+    holiday_location_ids = set(
+        Holiday.objects.filter(company=company, date=today, is_active=True).values_list("location_id", flat=True)
+    )
+    if None in holiday_location_ids:
+        return []
+
     missed_clockin_list = []
 
     for emp in employees:
@@ -296,15 +317,9 @@ def _get_missed_clockin_employees(company, today, employees=None, today_attendan
             continue
         if emp.is_week_off(today):
             continue
-        if LeaveRequest.objects.filter(
-            employee=emp, status="APPROVED", start_date__lte=today, end_date__gte=today
-        ).exists():
+        if emp.id in approved_leave_emp_ids:
             continue
-        if (
-            Holiday.objects.filter(company=company, date=today, is_active=True)
-            .filter(Q(location=emp.location) | Q(location__isnull=True))
-            .exists()
-        ):
+        if emp.location_id in holiday_location_ids:
             continue
         missed_clockin_list.append(emp)
 
@@ -349,18 +364,21 @@ def admin_dashboard(request):
     if location_id:
         employees = employees.filter(location_id=location_id)
 
-    # Filter out inactive/resigned employees
-    employees = employees.filter(is_active=True, employment_status="ACTIVE")
+    # Filter out inactive/resigned employees and materialize once to avoid repeated COUNT/SELECT queries
+    employees_list = list(employees.filter(is_active=True, employment_status="ACTIVE"))
 
-    total_employees = employees.count()
+    total_employees = len(employees_list)
 
-    # Today's attendance records
-    today_attendance = Attendance.objects.filter(employee__company=company, date=today).select_related(
-        "employee", "employee__user", "employee__location"
+    # Today's attendance records (materialize once)
+    today_attendance_list = list(
+        Attendance.objects.filter(employee__company=company, date=today).select_related(
+            "employee", "employee__user", "employee__location"
+        )
     )
 
     if location_id:
-        today_attendance = today_attendance.filter(employee__location_id=location_id)
+        loc_id_int = int(location_id) if str(location_id).isdigit() else location_id
+        today_attendance_list = [att for att in today_attendance_list if att.employee.location_id == loc_id_int]
 
     # Calculate stats
     late_arrivals_list = []
@@ -374,10 +392,15 @@ def admin_dashboard(request):
 
     from core.utils import get_user_timezone
 
-    for att in today_attendance:
-        # Determine employee timezone using central utility
+    tz_cache = {}
+
+    for att in today_attendance_list:
+        # Determine employee timezone using central utility (cached per timezone name)
         tz_name = get_user_timezone(att.employee.user, company)
-        emp_tz = pytz.timezone(tz_name)
+        emp_tz = tz_cache.get(tz_name)
+        if emp_tz is None:
+            emp_tz = pytz.timezone(tz_name)
+            tz_cache[tz_name] = emp_tz
 
         if att.clock_in:
             # Attach local times to the object for template display
@@ -419,40 +442,25 @@ def admin_dashboard(request):
     missed_clockin_list = _get_missed_clockin_employees(
         company,
         today,
-        employees=employees,
-        today_attendance=today_attendance,
+        employees=employees_list,
+        today_attendance=today_attendance_list,
         location_id=location_id,
     )
     missed_clockin = len(missed_clockin_list)
 
     # --- Department Performance Logic ---
-    # Get distinct departments with improved deduplication
-    departments_raw = employees.values_list("department", flat=True).distinct()
-    departments_map = {}  # Maps normalized name to original names
-
-    # Build mapping of normalized names to original names
-    for dept in departments_raw:
-        if dept and dept.strip():
-            normalized = dept.strip()
-            if normalized not in departments_map:
-                departments_map[normalized] = []
-            departments_map[normalized].append(dept)
-
-    # Get sorted unique departments (normalized)
-    department_performance = []
-
     # Optimized Department Performance Calculation
     department_performance = []
 
     # Map employees to departments for total counts
     dept_total_counts = {}
-    for emp in employees:
+    for emp in employees_list:
         dept_name = emp.department.strip() if emp.department else "N/A"
         dept_total_counts[dept_name] = dept_total_counts.get(dept_name, 0) + 1
 
     # Map attendance to departments for present counts
     dept_present_counts = {}
-    for att in today_attendance:
+    for att in today_attendance_list:
         dept_name = att.employee.department.strip() if att.employee.department else "N/A"
         if att.status in ["PRESENT", "WFH", "ON_DUTY", "HALF_DAY"]:
             dept_present_counts[dept_name] = dept_present_counts.get(dept_name, 0) + 1
@@ -521,7 +529,7 @@ def admin_dashboard(request):
     month_end = date(current_year, current_month, num_days)
 
     # Get employees for calendar view (show all active employees)
-    calendar_employees = employees
+    calendar_employees = employees_list
 
     # --- Optimized Calendar Data Fetching ---
     month_attendance = Attendance.objects.filter(
@@ -569,9 +577,12 @@ def admin_dashboard(request):
     for emp in calendar_employees:
         emp_data = {"employee": emp, "days": []}
 
-        # Determine employee timezone
+        # Determine employee timezone (cached)
         tz_name = get_user_timezone(emp.user, company)
-        emp_tz = pytz.timezone(tz_name)
+        emp_tz = tz_cache.get(tz_name)
+        if emp_tz is None:
+            emp_tz = pytz.timezone(tz_name)
+            tz_cache[tz_name] = emp_tz
 
         # Get leaves for this employee
         emp_leaves = leave_cache.get(emp.id, [])
@@ -5823,7 +5834,7 @@ def send_missed_clockin_reminders(request):
     """Send automated reminder emails to all employees who missed clock-in today."""
     import json
 
-    from .email_utils import send_missed_clockin_reminders_bulk
+    from .tasks import safe_delay, send_missed_clockin_reminders_task
 
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": "Only POST method allowed"}, status=405)
@@ -5848,10 +5859,18 @@ def send_missed_clockin_reminders(request):
         employee_id = request.POST.get("employee_id") or None
 
     today = timezone.localtime().date()
-    missed_employees = _get_missed_clockin_employees(company, today, location_id=location_id)
 
     if employee_id is not None:
-        missed_employees = [emp for emp in missed_employees if str(emp.id) == str(employee_id)]
+        # Fast path: only inspect the single requested employee
+        emp_qs = Employee.objects.filter(
+            id=employee_id, company=company, is_active=True, employment_status="ACTIVE"
+        ).select_related("user", "location", "assigned_shift")
+        if location_id:
+            emp_qs = emp_qs.filter(location_id=location_id)
+        att_qs = Attendance.objects.filter(employee_id=employee_id, date=today)
+        missed_employees = _get_missed_clockin_employees(
+            company, today, employees=list(emp_qs), today_attendance=att_qs, location_id=location_id
+        )
         if not missed_employees:
             return JsonResponse(
                 {
@@ -5864,6 +5883,8 @@ def send_missed_clockin_reminders(request):
                 },
                 status=404,
             )
+    else:
+        missed_employees = _get_missed_clockin_employees(company, today, location_id=location_id)
 
     if not missed_employees:
         return JsonResponse(
@@ -5877,24 +5898,28 @@ def send_missed_clockin_reminders(request):
             }
         )
 
-    summary = send_missed_clockin_reminders_bulk(missed_employees, target_date=today)
-    sent = summary["sent"]
-    skipped = summary["skipped"]
-    failed = summary["failed"]
+    target_ids = [emp.id for emp in missed_employees if emp.user and emp.user.email]
+    skipped = len(missed_employees) - len(target_ids)
 
-    parts = [f"Sent {sent} reminder email{'s' if sent != 1 else ''}"]
+    if target_ids:
+        safe_delay(send_missed_clockin_reminders_task, target_ids, today.isoformat())
+
+    queued = len(target_ids)
+    parts = [f"Sending {queued} reminder email{'s' if queued != 1 else ''} in the background"]
     if skipped:
         parts.append(f"{skipped} skipped (no email)")
-    if failed:
-        parts.append(f"{failed} failed")
 
     return JsonResponse(
         {
-            "status": "success" if sent > 0 or (skipped > 0 and failed == 0) else "error",
-            **summary,
+            "status": "success" if queued > 0 or skipped > 0 else "error",
+            "queued": queued,
+            "sent": queued,
+            "skipped": skipped,
+            "failed": 0,
+            "total": len(missed_employees),
             "message": ", ".join(parts) + ".",
         },
-        status=200 if sent > 0 or failed == 0 else 500,
+        status=200,
     )
 
 

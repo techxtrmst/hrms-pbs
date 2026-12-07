@@ -3,6 +3,7 @@ import time
 import uuid
 
 import pytz
+from django.core.cache import cache
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -42,9 +43,18 @@ class CompanyIsolationMiddleware:
         """
         host = request.get_host().split(":")[0].lower()
 
+        if host in ["localhost", "127.0.0.1"]:
+            return None
+
+        cache_key = f"company_by_domain:{host}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return None if cached == "__none__" else cached
+
         # Try to find company by primary domain (uses index, very fast)
         company = Company.objects.filter(primary_domain__iexact=host, is_active=True).first()
         if company:
+            cache.set(cache_key, company, 300)
             return company
 
         # Fallback: Search in allowed_domains TextField (narrow search)
@@ -52,12 +62,10 @@ class CompanyIsolationMiddleware:
         candidate_companies = Company.objects.filter(allowed_domains__icontains=host, is_active=True)
         for company in candidate_companies:
             if company.is_domain_allowed(host):
+                cache.set(cache_key, company, 300)
                 return company
 
-        # For development: if localhost or 127.0.0.1, try to get from user's email domain
-        if host in ["localhost", "127.0.0.1"]:
-            return None
-
+        cache.set(cache_key, "__none__", 300)
         return None
 
     def __call__(self, request):

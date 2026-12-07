@@ -32,8 +32,8 @@ def get_posthog_client():
 
     api_key = os.environ.get("POSTHOG_API_KEY")
 
-    if not api_key:
-        logger.warning("PostHog API key not configured - analytics disabled")
+    if not api_key or api_key == "phc_your_project_api_key":
+        logger.debug("PostHog API key not configured - analytics disabled")
         return None
 
     try:
