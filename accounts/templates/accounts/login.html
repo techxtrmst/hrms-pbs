@@ -187,32 +187,18 @@
 
   .card-foot{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
 
-  /* orange sweep */
-  .sweep{position:absolute;inset:0;background:var(--orange);z-index:9;transform:scaleX(0);transform-origin:left;pointer-events:none}
-  .sweep.go1{animation:sweep .75s cubic-bezier(.7,0,.3,1) forwards}
-  @keyframes sweep{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}51%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
-
-  .stamp{position:absolute;left:50%;top:46%;z-index:10;pointer-events:none;opacity:0;
-         font-family:var(--display);font-stretch:70%;font-weight:900;text-transform:uppercase;color:var(--orange);
-         border:4px double var(--orange);border-radius:10px;padding:10px 22px 8px;text-align:center;line-height:.95;
-         transform:translate(-50%,-50%) rotate(-11deg) scale(2.6);mix-blend-mode:multiply;
-         -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-                 mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .stamp b{display:block;font-size:44px}
-  .stamp small{display:block;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.14em;margin-top:6px}
-  .stamp.hit{animation:stamp .38s cubic-bezier(.5,0,.75,0) forwards}
-  @keyframes stamp{to{opacity:.92;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}}
-
-  /* ───────── HAND-OFF TO DASHBOARD ───────── */
-  body.leaving .left,body.leaving .stage{transition:opacity .5s,filter .5s;opacity:0;filter:blur(4px)}
-  .handoff{position:fixed;z-index:50;background:var(--paper);border-radius:20px;overflow:hidden;color:var(--paper);pointer-events:none}
-  .handoff .in{position:absolute;inset:0;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:0;transition:opacity .4s .5s}
-  .handoff.done .in{opacity:1}
-  .handoff .in small{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#8F96AA}
-  .handoff .in b{font-stretch:75%;font-weight:800;font-size:40px;text-transform:uppercase}
-  .handoff .prog{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
-  .handoff .prog i{display:block;height:100%;width:0;background:var(--orange);transition:width 1.4s cubic-bezier(.6,0,.2,1) .5s}
-  .handoff.done .prog i{width:100%}
+  /* ───────── CENTERED PORTAL LOADER ───────── */
+  body.leaving .left,body.leaving .stage{transition:opacity .4s,filter .4s;opacity:0;filter:blur(4px);pointer-events:none}
+  .handoff{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:50;
+           width:min(460px,calc(100vw - 40px));background:#17171A;border:1px solid #2A2A30;border-radius:16px;
+           padding:28px 30px;color:var(--paper);box-shadow:0 32px 72px -20px rgba(0,0,0,.85);
+           opacity:0;transition:opacity .35s var(--e),transform .35s var(--e);pointer-events:none}
+  .handoff.done{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .handoff .top-row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#8F96AA;margin-bottom:10px}
+  .handoff .pct{color:var(--orange-soft);font-weight:600}
+  .handoff b{display:block;font-weight:700;font-size:26px;letter-spacing:-.015em;color:#F2F2F3;margin-bottom:18px}
+  .handoff .prog{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .handoff .prog i{display:block;height:100%;width:0%;background:var(--orange);border-radius:999px;transition:width .12s linear}
 
   @media (max-width:1100px){:root{--cw:28px;--ch:42px} body{gap:36px;padding:32px 36px}}
   @media (max-width:880px){body{grid-template-columns:1fr;padding:24px} :root{--cw:calc((100vw - 48px - 44px - 17*4px)/18);--ch:calc(var(--cw)*1.45)} .count{flex-wrap:wrap}}
@@ -283,8 +269,6 @@
     </div>
 
     <div class="card-foot"><span>© 2026 PetaBytz</span><span>Need help? <b style="color:var(--ink)">Contact HR</b></span></div>
-    <div class="sweep" id="sweep"></div>
-    <div class="stamp" id="stamp"><b>Clocked in</b><small id="stampTime">--:--</small></div>
   </form>
 </div>
 
@@ -466,14 +450,8 @@ card.addEventListener('submit',async e=>{
 
     go.classList.remove('busy');
     paused=true;
-    $('sweep').classList.add('go1');
-    await wait(380);
-    $('stampTime').textContent=dateLine();
-    const s=$('stamp');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');
-    setTimeout(()=>{card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),460)},360);
     show(0,nameShown?'WELCOME IN '+nameShown:'WELCOME IN',{WELCOME:'hot'});
-    show(1,'HAVE A GOOD DAY',{});
-    await wait(1300);
+    show(1,'LOADING PORTAL',{});
     handoff(resp.url);
   }catch(err){
     card.submit();
@@ -481,18 +459,24 @@ card.addEventListener('submit',async e=>{
 });
 
 function handoff(targetUrl){
-  const r=card.getBoundingClientRect(),h=document.createElement('div');
+  const h=document.createElement('div');
   h.className='handoff';
-  h.innerHTML=`<div class="in"><small>OPENING YOUR DASHBOARD</small><b>${nameShown?'Have a good day, '+nameShown.charAt(0)+nameShown.slice(1).toLowerCase():'Have a good day'}</b><div class="prog"><i></i></div></div>`;
-  Object.assign(h.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  document.body.appendChild(h);document.body.classList.add('leaving');
-  const tw=Math.min(innerWidth-80,1200),tx=(innerWidth-tw)/2;
-  const anim=h.animate([
-    {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',background:'#FAF6EE',borderRadius:'20px'},
-    {left:tx+'px',top:'90px',width:tw+'px',height:'190px',background:'#16203A',borderRadius:'16px'}
-  ],{duration:reduce?1:850,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-  anim.onfinish=()=>h.classList.add('done');
-  setTimeout(()=>{window.location.href=targetUrl||'/';},1650);
+  const greeting=nameShown?'Welcome to your portal, '+nameShown.charAt(0)+nameShown.slice(1).toLowerCase():'Welcome to your portal';
+  h.innerHTML=`<div class="top-row"><span>SIGNING YOU IN</span><span class="pct" id="loadPct">0%</span></div><b>${greeting}</b><div class="prog"><i id="loadBar"></i></div>`;
+  document.body.appendChild(h);
+  document.body.classList.add('leaving');
+  requestAnimationFrame(()=>h.classList.add('done'));
+  let pct=0;
+  const pctEl=document.getElementById('loadPct'), barEl=document.getElementById('loadBar');
+  const timer=setInterval(()=>{
+    pct=Math.min(100,pct+Math.floor(Math.random()*14)+10);
+    pctEl.textContent=pct+'%';
+    barEl.style.width=pct+'%';
+    if(pct>=100){
+      clearInterval(timer);
+      setTimeout(()=>{window.location.href=targetUrl||'/';},220);
+    }
+  },110);
 }
 </script>
 </body>

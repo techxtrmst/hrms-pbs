@@ -1853,241 +1853,280 @@
         }
     </style>
     {% if user.role == 'EMPLOYEE' or user.role == 'COMPANY_ADMIN' or user.role == 'MANAGER' %}
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* ═════════ EMPLOYEE PORTAL EDITORIAL PAPER & COBALT THEME ═════════ */
+        /* ═════════ GRAPHITE SIDEBAR & CLEAN HUMANIST SAAS THEME ═════════ */
         body.emp-editorial {
-            --ep-paper: #F5F2EB;
-            --ep-paper-2: #ECE7DC;
-            --ep-bg: #FBFAF7;
+            --ep-paper: #F7F7F5;
+            --ep-paper-2: #EFEFED;
+            --ep-bg: #F7F7F5;
             --ep-card: #FFFFFF;
-            --ep-ink: #16203A;
-            --ep-ink-2: #2A3554;
-            --ep-soft: #5B6274;
-            --ep-faint: #8C8F99;
-            --ep-rule: #DDD6C7;
-            --ep-rule-2: #ECE8DF;
-            --ep-cobalt: #2443D6;
-            --ep-cobalt-t: #E4E8FB;
-            --ep-green: #1F7A4D;
-            --ep-green-t: #E6F3EC;
-            --ep-amber: #B4620E;
-            --ep-amber-t: #FBF0E3;
-            --ep-red: #B5321F;
-            --ep-red-t: #F8E4DF;
-            --ep-serif: "Newsreader", Georgia, serif;
-            --ep-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-            --ep-mono: "IBM Plex Mono", ui-monospace, monospace;
-            --sidebar-width: 264px;
+            --ep-ink: #1B1B1F;
+            --ep-ink-2: #2E2E34;
+            --ep-soft: #6B6B74;
+            --ep-faint: #8A8A93;
+            --ep-rule: #E8E8E5;
+            --ep-rule-2: #ECECE9;
+            --ep-cobalt: #3E63F2;
+            --ep-cobalt-t: #EEF2FF;
+            --ep-green: #30A46C;
+            --ep-green-t: #E9F7F0;
+            --ep-amber: #E2A336;
+            --ep-amber-t: #FDF6E7;
+            --ep-red: #E5484D;
+            --ep-red-t: #FEECEC;
+            --ep-serif: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+            --ep-sans: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+            --ep-mono: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+            --sidebar-width: 248px;
             background-color: var(--ep-bg) !important;
             color: var(--ep-ink) !important;
             font-family: var(--ep-sans) !important;
+            font-size: 13.5px;
+            -webkit-font-smoothing: antialiased;
         }
         @media (min-width: 901px) {
-            body.emp-editorial.sb-rail { --sidebar-width: 76px; }
+            body.emp-editorial.sb-rail { --sidebar-width: 60px; }
         }
 
-        /* Editorial Sidebar */
+        /* PetaBytz Warm Paper + Orange Sidebar */
         body.emp-editorial .sb {
-            --w: 264px;
+            --w: 256px;
             font-family: var(--ep-sans) !important;
-            color: var(--ep-ink) !important;
+            font-size: 14px !important;
+            color: #13110F !important;
         }
         @media (min-width: 901px) {
+            body.emp-editorial { --sidebar-width: 256px; }
+            body.emp-editorial.sb-rail { --sidebar-width: 68px; }
             body.emp-editorial .sb.rail {
-                --w: 76px;
+                --w: 68px;
             }
             body.emp-editorial .sb.rail .top {
-                padding: 18px 14px 14px !important;
+                padding: 16px 0 !important;
                 justify-content: center;
             }
             body.emp-editorial .sb.rail .search {
-                margin: 0 16px 8px !important;
+                margin: 2px 12px 10px !important;
                 padding: 0 !important;
+                justify-content: center;
+            }
+            body.emp-editorial .sb.rail .pf {
+                padding: 8px !important;
+                justify-content: center;
             }
         }
         body.emp-editorial .sb .in {
-            background: var(--ep-paper) !important;
-            border-right: 1px solid var(--ep-rule) !important;
+            background: #FAF6EE !important;
+            border-right: 1px solid #E4DDD0 !important;
             box-shadow: none !important;
         }
         body.emp-editorial .sb .in::before { display: none !important; }
         body.emp-editorial .sb .edge {
-            background: var(--ep-card) !important;
-            border: 1px solid var(--ep-rule) !important;
-            color: var(--ep-soft) !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E4DDD0 !important;
+            color: #77716A !important;
+            width: 26px !important;
+            height: 26px !important;
+            right: -13px !important;
         }
         body.emp-editorial .sb .edge:hover {
-            background: var(--ep-paper-2) !important;
-            color: var(--ep-ink) !important;
-            border-color: var(--ep-rule) !important;
+            background: #FFF3EB !important;
+            color: #EE6B12 !important;
+            border-color: #EE6B12 !important;
         }
         body.emp-editorial .sb .top {
-            padding: 20px 18px 14px;
+            padding: 18px 18px 12px;
             height: auto;
         }
         body.emp-editorial .sb .brand {
-            font-family: var(--ep-serif) !important;
-            font-weight: 500 !important;
-            font-size: 20px !important;
-            color: var(--ep-ink) !important;
-            line-height: 1.1;
-        }
-        body.emp-editorial .sb .brand-sub {
-            display: block;
-            font-family: var(--ep-mono);
-            font-size: 10px;
-            color: var(--ep-soft);
-            letter-spacing: .06em;
-            margin-top: 2px;
+            font-family: var(--ep-sans) !important;
+            font-weight: 700 !important;
+            font-size: 16px !important;
+            color: #13110F !important;
+            line-height: 1.2;
         }
         body.emp-editorial .sb .search {
             background: transparent !important;
             box-shadow: none !important;
-            border-bottom: 1px solid var(--ep-rule) !important;
+            border: 0 !important;
+            border-bottom: 1px solid #E4DDD0 !important;
             border-radius: 0 !important;
-            margin: 0 16px 8px !important;
-            padding: 6px 4px !important;
+            margin: 2px 16px 10px !important;
+            padding: 0 4px !important;
             height: 36px !important;
-            color: var(--ep-soft) !important;
+            color: #77716A !important;
         }
+        body.emp-editorial .sb .search:hover,
         body.emp-editorial .sb .search:focus-within {
-            border-bottom-color: var(--ep-cobalt) !important;
-            color: var(--ep-cobalt) !important;
+            background: transparent !important;
+            border-bottom-color: #EE6B12 !important;
+            color: #EE6B12 !important;
         }
         body.emp-editorial .sb .search input {
-            color: var(--ep-ink) !important;
+            color: #13110F !important;
             font-size: 13.5px !important;
         }
-        body.emp-editorial .sb .search input::placeholder { color: var(--ep-soft) !important; }
-        body.emp-editorial .sb .kbd {
-            font-family: var(--ep-mono) !important;
-            font-size: 10px !important;
-            border: 1px solid var(--ep-rule) !important;
-            border-bottom-width: 2px !important;
-            border-radius: 4px !important;
-            padding: 1px 5px !important;
-            background: var(--ep-bg) !important;
-            color: var(--ep-soft) !important;
-        }
+        body.emp-editorial .sb .search input::placeholder { color: #77716A !important; }
+        body.emp-editorial .sb .kbd { display: none !important; }
         body.emp-editorial .emp-glabel {
-            font-family: var(--ep-mono);
-            font-size: 10px;
-            letter-spacing: .12em;
-            color: #8A8676;
+            font-family: var(--ep-sans);
+            font-size: 11px;
+            letter-spacing: .06em;
+            color: #8C857B;
             text-transform: uppercase;
-            padding: 12px 10px 4px;
+            font-weight: 600;
+            padding: 14px 10px 4px;
             white-space: nowrap;
         }
         body.emp-editorial .emp-glabel span {
-            color: var(--ep-cobalt);
+            color: #EE6B12;
             margin-right: 6px;
         }
-        body.emp-editorial .sb.rail .emp-glabel { display: none !important; }
-        body.emp-editorial .sb .nav { padding: 4px 12px 12px !important; }
+        body.emp-editorial .sb.rail .emp-glabel {
+            font-size: 0;
+            height: 1px;
+            padding: 0;
+            margin: 10px 12px;
+            background: #E4DDD0;
+        }
+        body.emp-editorial .sb .nav {
+            padding: 4px 12px 12px !important;
+            scrollbar-color: #D8CFC0 transparent !important;
+        }
+        body.emp-editorial .sb .nav::-webkit-scrollbar-thumb {
+            background: #D8CFC0 !important;
+        }
         body.emp-editorial .sb .link {
-            color: #353B4D !important;
-            border-radius: 7px !important;
-            padding: 8px 10px !important;
-            margin: 1px 0 !important;
-            font-size: 14px !important;
+            color: #3D3833 !important;
+            border-radius: 8px !important;
+            padding: 0 10px !important;
+            margin: 2px 0 !important;
+            font-size: 13.5px !important;
             height: 36px !important;
+            gap: 10px !important;
+        }
+        body.emp-editorial .sb .link .ic,
+        body.emp-editorial .sb .gh .ic {
+            width: 17px !important;
+            height: 17px !important;
+            color: #77716A !important;
+            transition: color .15s ease;
         }
         body.emp-editorial .sb .link:hover {
-            color: var(--ep-ink) !important;
-            background: var(--ep-paper-2) !important;
+            color: #13110F !important;
+            background: rgba(238, 107, 18, .09) !important;
+        }
+        body.emp-editorial .sb .link:hover .ic {
+            color: #EE6B12 !important;
         }
         body.emp-editorial .sb .link[aria-current="page"] {
-            color: var(--ep-ink) !important;
-            font-weight: 500 !important;
-            background: var(--ep-card) !important;
-            box-shadow: 0 0 0 1px var(--ep-rule) inset, 0 1px 0 var(--ep-rule) !important;
+            color: #13110F !important;
+            font-weight: 600 !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 0 0 1px #E4DDD0 inset, 0 1px 2px rgba(19, 17, 15, .05) !important;
         }
         body.emp-editorial .sb .link[aria-current="page"] .ic {
-            color: var(--ep-cobalt) !important;
+            color: #EE6B12 !important;
         }
         body.emp-editorial .sb .gh {
-            color: #353B4D !important;
-            border-radius: 7px !important;
-            padding: 8px 10px !important;
-            margin: 1px 0 !important;
-            font-size: 14px !important;
+            color: #3D3833 !important;
+            border-radius: 8px !important;
+            padding: 0 10px !important;
+            margin: 2px 0 !important;
+            font-size: 13.5px !important;
             height: 36px !important;
+            gap: 10px !important;
         }
         body.emp-editorial .sb .gh:hover {
-            color: var(--ep-ink) !important;
-            background: var(--ep-paper-2) !important;
+            color: #13110F !important;
+            background: rgba(238, 107, 18, .09) !important;
+        }
+        body.emp-editorial .sb .gh:hover .ic {
+            color: #EE6B12 !important;
         }
         body.emp-editorial .sb .grp.open .gh,
         body.emp-editorial .sb .grp.has-active .gh {
-            color: var(--ep-ink) !important;
-            font-weight: 500 !important;
+            color: #13110F !important;
+            font-weight: 600 !important;
         }
         body.emp-editorial .sb .grp.has-active .gh .ic {
-            color: var(--ep-cobalt) !important;
+            color: #EE6B12 !important;
         }
         body.emp-editorial .sb .gi {
-            border-left: 1px solid var(--ep-rule) !important;
-            margin-left: 19px !important;
+            border-left: 1px solid #E4DDD0 !important;
+            margin-left: 18px !important;
             padding-left: 10px !important;
         }
         body.emp-editorial .sb .link.sub {
-            height: 32px !important;
-            font-size: 13.5px !important;
-            color: var(--ep-soft) !important;
+            height: 31px !important;
+            font-size: 13px !important;
+            color: #5E5851 !important;
         }
-        body.emp-editorial .sb .link.sub:hover,
+        body.emp-editorial .sb .link.sub:hover {
+            background: rgba(238, 107, 18, .09) !important;
+            color: #EE6B12 !important;
+        }
         body.emp-editorial .sb .link.sub[aria-current="page"] {
-            color: var(--ep-ink) !important;
+            background: #FFFFFF !important;
+            color: #EE6B12 !important;
+            font-weight: 600 !important;
+            box-shadow: 0 0 0 1px #E4DDD0 inset !important;
         }
         body.emp-editorial .sb .nav-count {
-            background: var(--ep-cobalt-t) !important;
-            color: var(--ep-cobalt) !important;
-            font-family: var(--ep-mono) !important;
-            font-size: 10px !important;
+            background: rgba(238, 107, 18, .14) !important;
+            color: #C85408 !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
         }
         body.emp-editorial .topbar #employeeSearchInput {
             background: var(--ep-card) !important;
-            border: 1px solid #E3DFD5 !important;
-            border-radius: 8px !important;
+            border: 1px solid #E8E8E5 !important;
+            border-radius: 6px !important;
             color: var(--ep-ink) !important;
             font-size: 13.5px !important;
         }
         body.emp-editorial .topbar #employeeSearchInput:focus {
-            border-color: var(--ep-cobalt) !important;
-            box-shadow: 0 0 0 3px rgba(36, 67, 214, .12) !important;
+            border-color: #EE6B12 !important;
+            box-shadow: 0 0 0 3px rgba(238, 107, 18, .12) !important;
         }
         body.emp-editorial .sb .pill {
-            background: var(--ep-card) !important;
-            border-radius: 7px !important;
-            box-shadow: 0 0 0 1px var(--ep-rule) inset, 0 1px 0 var(--ep-rule) !important;
+            background: #FFFFFF !important;
+            border-radius: 8px !important;
+            box-shadow: 0 0 0 1px #E4DDD0 inset, 0 1px 2px rgba(19, 17, 15, .05) !important;
         }
         body.emp-editorial .sb .pill::before {
             content: "";
+            display: block !important;
             position: absolute;
             left: -12px;
             top: 8px;
             bottom: 8px;
             width: 4px;
             border-radius: 0 3px 3px 0;
-            background: var(--ep-cobalt);
+            background: #EE6B12;
         }
         body.emp-editorial .sb .nav-scroll-bar { display: none !important; }
         body.emp-editorial .sb .foot {
-            border-top: 1px solid var(--ep-rule) !important;
-            padding: 14px 16px 18px !important;
+            border-top: 1px solid #E4DDD0 !important;
+            padding: 12px 14px 16px !important;
             background: transparent !important;
         }
         body.emp-editorial .sb .pf {
-            background: var(--ep-card) !important;
-            border: 1px solid var(--ep-rule) !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E4DDD0 !important;
             box-shadow: none !important;
             border-radius: 10px !important;
-            padding: 11px 12px !important;
+            padding: 10px 12px !important;
             position: relative;
+        }
+        body.emp-editorial .sb .pf:hover {
+            background: #FFFFFF !important;
+            border-color: #D5CCC0 !important;
         }
         body.emp-editorial .sb .pf::before {
             content: "";
+            display: block !important;
             position: absolute;
             top: -4px;
             left: 50%;
@@ -2095,62 +2134,67 @@
             height: 7px;
             margin-left: -15px;
             border-radius: 4px;
-            background: var(--ep-paper);
-            border: 1px solid var(--ep-rule);
+            background: #FAF6EE;
+            border: 1px solid #E4DDD0;
         }
         body.emp-editorial .sb .av {
-            width: 38px !important;
-            height: 38px !important;
+            width: 34px !important;
+            height: 34px !important;
             border-radius: 50% !important;
-            background: var(--ep-cobalt-t) !important;
-            color: var(--ep-cobalt) !important;
-            font-family: var(--ep-serif) !important;
-            font-weight: 500 !important;
+            background: rgba(238, 107, 18, .14) !important;
+            color: #C85408 !important;
+            font-family: var(--ep-sans) !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
         }
         body.emp-editorial .sb .av img { border-radius: 50% !important; }
         body.emp-editorial .sb .av::after {
-            background: var(--ep-green) !important;
-            border-color: var(--ep-card) !important;
-            width: 10px !important;
-            height: 10px !important;
+            background: #1F7A4D !important;
+            border-color: #FFFFFF !important;
+            width: 9px !important;
+            height: 9px !important;
             right: -1px !important;
             bottom: -1px !important;
         }
         body.emp-editorial .sb .who b {
-            color: var(--ep-ink) !important;
-            font-weight: 500 !important;
-            font-size: 13.5px !important;
+            color: #13110F !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
         }
         body.emp-editorial .sb .who small {
-            color: var(--ep-soft) !important;
-            font-family: var(--ep-mono) !important;
-            font-size: 10.5px !important;
+            color: #77716A !important;
+            font-family: var(--ep-sans) !important;
+            font-size: 11.5px !important;
         }
         body.emp-editorial .sb .act {
-            height: 34px !important;
+            height: 32px !important;
             border-radius: 7px !important;
             font-size: 12.5px !important;
-            background: transparent !important;
-            border: 1px solid var(--ep-rule) !important;
-            color: var(--ep-ink) !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E4DDD0 !important;
+            color: #13110F !important;
         }
         body.emp-editorial .sb .act:hover {
-            background: var(--ep-paper-2) !important;
-            color: var(--ep-ink) !important;
+            background: rgba(238, 107, 18, .09) !important;
+            border-color: #EE6B12 !important;
+            color: #13110F !important;
         }
         body.emp-editorial .sb .out {
-            color: var(--ep-red) !important;
-            border-color: var(--ep-rule) !important;
-            background: transparent !important;
+            color: #C0321B !important;
+            border-color: #E4DDD0 !important;
+            background: #FFFFFF !important;
         }
         body.emp-editorial .sb .out:hover {
-            background: var(--ep-red-t) !important;
-            color: var(--ep-red) !important;
+            background: #FDECE8 !important;
+            border-color: #E5A99E !important;
+            color: #A6240E !important;
         }
         body.emp-editorial #tip {
-            background: var(--ep-ink) !important;
-            color: #fff !important;
-            border-color: var(--ep-ink-2) !important;
+            background: #202024 !important;
+            color: #E4E4E7 !important;
+            border: 1px solid #2E2E33 !important;
+            font-size: 12.5px !important;
+            border-radius: 5px !important;
         }
 
         /* Editorial Frosted Topbar */
@@ -2238,7 +2282,8 @@
             box-shadow: 0 16px 36px -12px rgba(22, 32, 58, .18) !important;
         }
 
-        /* Global Editorial Content Styles for EVERY Sidebar Page */
+        /* Global Editorial Content Styles (excluded on Admin Configuration pages) */
+        {% if 'shifts' not in request.path and 'week-off-config' not in request.path and 'config/holidays' not in request.path and 'domain-configuration' not in request.path and 'role-config' not in request.path and 'leave/configuration' not in request.path and 'handbooks/admin' not in request.path and 'policies/admin' not in request.path and 'announcement-configuration' not in request.path %}
         body.emp-editorial .content {
             background-color: var(--ep-bg) !important;
             padding: 28px 36px 64px !important;
@@ -2256,6 +2301,11 @@
             font-weight: 500;
             color: var(--ep-ink);
             letter-spacing: -.015em;
+        }
+        body.emp-editorial .content .keka-welcome-banner h1,
+        body.emp-editorial .content .keka-welcome-banner h2,
+        body.emp-editorial .content .welcome-title-text {
+            color: #FFFFFF !important;
         }
         body.emp-editorial .content .card,
         body.emp-editorial .content .modal-content {
@@ -2379,6 +2429,7 @@
             color: var(--ep-cobalt) !important;
             border-left: 3px solid var(--ep-cobalt) !important;
         }
+        {% endif %}
     </style>
     {% endif %}
     <style>
@@ -2469,7 +2520,6 @@
           </div>
           <div class="fade">
             <span class="brand">{% if request.user.company %}{{ request.user.company.name }}{% else %}PetaBytz{% endif %}</span>
-            {% if user.role == 'EMPLOYEE' %}<small class="brand-sub">EMPLOYEE · HRMS</small>{% elif user.role == 'COMPANY_ADMIN' %}<small class="brand-sub">ADMIN · HRMS</small>{% elif user.role == 'MANAGER' %}<small class="brand-sub">MANAGER · HRMS</small>{% endif %}
           </div>
         </div>
 

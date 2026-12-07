@@ -1,4 +1,4 @@
-{% extends 'core/base.html' %}
+﻿{% extends 'core/base.html' %}
 {% load static %}
 
 {% block title %}Dashboard | Manager{% endblock %}
@@ -239,94 +239,6 @@
     .btn-view-holidays i {
         font-size: 18px;
     }
-
-    /* ═════════ MANAGER EDITORIAL PAPER & COBALT OVERRIDES ═════════ */
-    body.emp-editorial {
-        --keka-primary: #2443D6;
-        --keka-bg: #FBFAF7;
-        --keka-text-primary: #16203A;
-        --keka-text-secondary: #5B6274;
-        font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif !important;
-        background-color: #FBFAF7 !important;
-    }
-    body.emp-editorial .dashboard-header {
-        background: transparent !important;
-        border-bottom: 1px solid #DDD6C7 !important;
-        padding: 4px 0 18px !important;
-        margin-bottom: 24px !important;
-    }
-    body.emp-editorial .page-title {
-        font-family: "Newsreader", Georgia, serif !important;
-        font-weight: 400 !important;
-        font-size: 36px !important;
-        letter-spacing: -.02em !important;
-        color: #16203A !important;
-    }
-    body.emp-editorial .stat-card,
-    body.emp-editorial .section-card,
-    body.emp-editorial .team-card,
-    body.emp-editorial .card-box {
-        background: #FFFFFF !important;
-        border: 1px solid #ECE8DF !important;
-        border-radius: 12px !important;
-        box-shadow: 0 1px 2px rgba(22, 32, 58, .03) !important;
-    }
-    body.emp-editorial .mgr-side-head {
-        background: #16203A !important;
-        background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 64px) !important;
-        color: #FFFFFF !important;
-        padding: 20px 20px 16px !important;
-    }
-    body.emp-editorial .mgr-side-head .section-title {
-        font-family: "Newsreader", Georgia, serif !important;
-        font-weight: 400 !important;
-        font-size: 21px !important;
-        color: #FFFFFF !important;
-    }
-    body.emp-editorial .mgr-side-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px !important;
-        overflow: visible !important;
-    }
-    body.emp-editorial .mgr-side-tabs .tab-btn {
-        padding: 4px 10px !important;
-        font-size: 12px !important;
-        font-weight: 500 !important;
-        border-radius: 999px !important;
-        border: 1px solid rgba(255,255,255,.22) !important;
-        color: #CBD5E1 !important;
-        background: transparent !important;
-        white-space: nowrap;
-    }
-    body.emp-editorial .mgr-side-tabs .tab-btn:hover {
-        color: #FFFFFF !important;
-        background: rgba(255,255,255,.1) !important;
-    }
-    body.emp-editorial .mgr-side-tabs .tab-btn.active {
-        background: #2443D6 !important;
-        border-color: #2443D6 !important;
-        color: #FFFFFF !important;
-    }
-    body.emp-editorial .stat-card h2,
-    body.emp-editorial .stat-card .stat-value {
-        font-family: "Newsreader", Georgia, serif !important;
-        font-weight: 400 !important;
-        color: #16203A !important;
-    }
-    body.emp-editorial .btn-view-holidays {
-        background: #16203A !important;
-        color: #FFFFFF !important;
-        border: 1px solid #16203A !important;
-        border-radius: 8px !important;
-        box-shadow: none !important;
-    }
-    body.emp-editorial .btn-view-holidays:hover {
-        background: #2443D6 !important;
-        border-color: #2443D6 !important;
-        transform: none !important;
-        box-shadow: none !important;
-    }
 </style>
 {% endblock %}
 
@@ -435,18 +347,18 @@
         <div class="col-lg-4">
             <!-- Consolidated Sidebar Card -->
             <div class="card-box p-0 overflow-hidden" style="min-height: 500px;">
-                <div class="p-4 mgr-side-head" style="background: linear-gradient(135deg, #5b47fb 0%, #4834d4 100%); color: white;">
+                <div class="p-4" style="background: linear-gradient(135deg, #5b47fb 0%, #4834d4 100%); color: white;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h2 class="section-title m-0 text-white" id="sidebar-tab-title">
                             <i class="fas fa-bullhorn me-2"></i> Announcements
                         </h2>
                         <button class="btn btn-sm btn-light rounded-pill px-3 fw-bold" onclick="openAnnouncementModal()"
-                            style="color: #16203A;">
+                            style="color: var(--keka-primary);">
                             <i class="fas fa-expand me-1"></i> Expand
                         </button>
                     </div>
 
-                    <div class="d-flex gap-2 pb-1 mgr-side-tabs" style="scrollbar-width: none;">
+                    <div class="d-flex gap-2 overflow-auto pb-1" style="scrollbar-width: none;">
                         <button class="btn btn-sm btn-light rounded-pill px-3 fw-bold tab-btn active"
                             data-target="tab-leaves" data-title="Announcements">Leaves</button>
                         <button class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold tab-btn"
