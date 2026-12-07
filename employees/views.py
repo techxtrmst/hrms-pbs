@@ -1949,9 +1949,7 @@ def employee_detail(request, pk):
 
         # Fetch Attendance for the period in a single query
         attendance_list = list(
-            Attendance.objects.filter(employee=employee, date__range=[start_date, end_date])
-            .prefetch_related("sessions")
-            .order_by("-date")
+            Attendance.objects.filter(employee=employee, date__range=[start_date, end_date]).order_by("-date")
         )
         attendance_records = {att.date: att for att in attendance_list}
 
