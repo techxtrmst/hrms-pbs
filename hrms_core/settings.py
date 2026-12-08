@@ -199,10 +199,43 @@ USE_I18N = True
 USE_TZ = True
 
 # =============================================================================
-# Session Configuration (Prevent JSON parse errors from session timeouts)
+# Cache & Celery Configuration (detect Redis early so SESSION_ENGINE stays safe)
+# =============================================================================
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/1")
+
+
+def _is_redis_reachable(url: str) -> bool:
+    """Quick startup check so local dev without Redis falls back to LocMemCache immediately."""
+    import socket
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or "localhost"
+        port = parsed.port or 6379
+        with socket.create_connection((host, port), timeout=0.2):
+            return True
+    except OSError:
+        return False
+
+
+_use_redis_cache = False
+try:
+    import django_redis  # noqa: F401
+
+    _use_redis_cache = _is_redis_reachable(env("REDIS_CACHE_URL", default=REDIS_URL))
+except ImportError:
+    _use_redis_cache = False
+
+# =============================================================================
+# Session Configuration (Prevent JSON parse errors & multi-worker stale cache)
 # =============================================================================
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 days (in seconds)
-SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"  # Read sessions from cache, persist to DB
+# Only use cached_db when a shared cache (Redis) is active; per-process LocMemCache
+# causes multi-worker Gunicorn sessions to go stale across requests.
+SESSION_ENGINE = (
+    "django.contrib.sessions.backends.cached_db" if _use_redis_cache else "django.contrib.sessions.backends.db"
+)
 SESSION_SAVE_EVERY_REQUEST = False  # Avoid DB session write on every read-only page load
 SESSION_COOKIE_HTTPONLY = True  # Security: prevent JavaScript access to session cookie
 SESSION_COOKIE_SECURE = not DEBUG  # Use secure cookies in production (HTTPS only)
@@ -320,32 +353,7 @@ CRISPY_TEMPLATE_PACK = "tailwind"
 # =============================================================================
 # Celery Configuration (Redis broker, database-backed periodic tasks)
 # =============================================================================
-REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/1")
-
-
-def _is_redis_reachable(url: str) -> bool:
-    """Quick startup check so local dev without Redis falls back to LocMemCache immediately."""
-    import socket
-    from urllib.parse import urlparse
-
-    try:
-        parsed = urlparse(url)
-        host = parsed.hostname or "localhost"
-        port = parsed.port or 6379
-        with socket.create_connection((host, port), timeout=0.2):
-            return True
-    except OSError:
-        return False
-
-
-# Cache Configuration (Redis when reachable, otherwise instant in-memory LocMemCache)
-_use_redis_cache = False
-try:
-    import django_redis  # noqa: F401
-
-    _use_redis_cache = _is_redis_reachable(env("REDIS_CACHE_URL", default=REDIS_URL))
-except ImportError:
-    _use_redis_cache = False
+# (REDIS_URL and _use_redis_cache are initialized above near SESSION_ENGINE)
 
 if _use_redis_cache:
     CACHES = {
