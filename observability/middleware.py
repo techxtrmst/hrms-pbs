@@ -192,17 +192,24 @@ class ObservabilityMiddleware:
         # Calculate duration
         duration_ms = (time.perf_counter() - start_time) * 1000
 
-        # Log the request (async to avoid blocking if possible, or skip if internal)
+        # Log the request only for errors, slow requests, or if LOG_ALL_REQUESTS is explicitly enabled
         try:
-            # Check if we should log based on configuration
             if self.config.get("ENABLED", True):
-                self._log_request(
-                    request=request,
-                    response=response,
-                    duration_ms=duration_ms,
-                    sql_capture=sql_capture,
-                    error_log=error_log,
+                slow_threshold_ms = self.config.get("SLOW_REQUEST_THRESHOLD_MS", 500)
+                should_log = (
+                    self.config.get("LOG_ALL_REQUESTS", False)
+                    or error_log is not None
+                    or (response is not None and response.status_code >= 400)
+                    or duration_ms >= slow_threshold_ms
                 )
+                if should_log:
+                    self._log_request(
+                        request=request,
+                        response=response,
+                        duration_ms=duration_ms,
+                        sql_capture=sql_capture,
+                        error_log=error_log,
+                    )
         except Exception as e:
             # Use bind to avoid double logging if already in context
             logger.warning(f"Observability failed to log: {e}")

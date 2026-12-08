@@ -581,23 +581,6 @@ def navigation_callback(request):
                 },
             ],
         },
-        {
-            "title": _("Activity Monitoring"),
-            "separator": True,
-            "collapsible": True,
-            "items": [
-                {
-                    "title": _("Activity Dashboard"),
-                    "icon": "analytics",
-                    "link": reverse_lazy("activity-dashboard"),
-                },
-                {
-                    "title": _("Employee Devices"),
-                    "icon": "devices",
-                    "link": reverse_lazy("admin:activity_monitoring_employeedevice_changelist"),
-                },
-            ],
-        },
     ]
 
     # Add sensitive sections only in debug mode

@@ -48,6 +48,46 @@ from .models import (
 )
 
 
+def _optimize_avatar_image(uploaded_file, max_size: int = 400):
+    """Resize and compress uploaded profile pictures so avatars load fast."""
+    import io
+    import time
+
+    from django.core.files.uploadedfile import InMemoryUploadedFile
+    from PIL import Image, ImageOps
+
+    try:
+        img = Image.open(uploaded_file)
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ("RGBA", "LA", "P"):
+            background = Image.new("RGB", img.size, (255, 255, 255))
+            if img.mode == "P":
+                img = img.convert("RGBA")
+            background.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
+            img = background
+        elif img.mode != "RGB":
+            img = img.convert("RGB")
+
+        img.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
+
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=82, optimize=True)
+        buf.seek(0)
+
+        filename = f"avatar_{int(time.time())}.jpg"
+        return InMemoryUploadedFile(
+            buf,
+            "ImageField",
+            filename,
+            "image/jpeg",
+            buf.getbuffer().nbytes,
+            None,
+        )
+    except Exception:
+        uploaded_file.seek(0)
+        return uploaded_file
+
+
 def detect_timezone_from_coordinates(lat, lng):
     """
     Detect timezone from latitude and longitude coordinates
@@ -237,8 +277,14 @@ class EmployeeListView(LoginRequiredMixin, ListView):
         else:
             all_employees = safe_queryset_filter(Employee, user=user)
 
-        context["active_count"] = all_employees.filter(is_active=True, employment_status="ACTIVE").count()
-        context["inactive_count"] = all_employees.filter(Q(is_active=False) | ~Q(employment_status="ACTIVE")).count()
+        from django.db.models import Count
+
+        status_counts = all_employees.aggregate(
+            active_count=Count("id", filter=Q(is_active=True, employment_status="ACTIVE")),
+            inactive_count=Count("id", filter=Q(is_active=False) | ~Q(employment_status="ACTIVE")),
+        )
+        context["active_count"] = status_counts["active_count"] or 0
+        context["inactive_count"] = status_counts["inactive_count"] or 0
         context["selected_filter"] = self.request.GET.get("status", "active")
 
         # Check if pseudo name should be shown (for Bluebix and Softstandard)
@@ -1382,8 +1428,8 @@ def employee_profile(request):
 
         # Handle Profile Picture Upload
         if "profile_picture" in request.FILES:
-            employee.profile_picture = request.FILES["profile_picture"]
-            employee.save()
+            employee.profile_picture = _optimize_avatar_image(request.FILES["profile_picture"])
+            employee.save(update_fields=["profile_picture"])
             return redirect("employee_profile")
 
         is_admin = request.user.role == User.Role.COMPANY_ADMIN

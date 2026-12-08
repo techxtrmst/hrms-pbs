@@ -41,6 +41,7 @@ class Command(BaseCommand):
             "activity_monitoring_systemevent",
             "activity_monitoring_activityscreenshot",
             "activity_monitoring_activitysession",
+            "activity_monitoring_employeedevice",
             "observability_requestlog",
             "observability_logentry",
             "observability_systemmetric",
@@ -59,7 +60,6 @@ class Command(BaseCommand):
                         cursor.execute(f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE;')
                         self.stdout.write(self.style.SUCCESS(f"  ✓ Freed space for {table}"))
                     except Exception as e:
-                        # Some tables might not exist if app is not enabled
                         self.stdout.write(self.style.NOTICE(f"  - Skipped {table}: {e}"))
 
         # Clear screenshot media files from disk
@@ -77,6 +77,18 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.SUCCESS("  ✓ Screenshot files deleted from disk."))
                 except Exception as e:
                     self.stdout.write(self.style.WARNING(f"  Could not remove screenshot files: {e}"))
+
+        # Remove leftover debug-12c2d1.log if present
+        debug_log = os.path.join(str(settings.BASE_DIR), "debug-12c2d1.log")
+        if os.path.exists(debug_log):
+            if dry_run:
+                self.stdout.write(f"  [DRY RUN] Would remove: {debug_log}")
+            else:
+                try:
+                    os.remove(debug_log)
+                    self.stdout.write(self.style.SUCCESS("  ✓ Removed debug-12c2d1.log."))
+                except Exception as e:
+                    self.stdout.write(self.style.WARNING(f"  Could not remove debug-12c2d1.log: {e}"))
 
         self.stdout.write(
             self.style.SUCCESS(

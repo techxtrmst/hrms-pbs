@@ -4,8 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 from django.contrib import messages
-from django.db.models import Q
-from django.db.models.functions import Lower
+from django.db.models import Count, Q, Sum
+from django.db.models.functions import Lower, TruncMonth
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -46,21 +46,25 @@ def dashboard(request):
         return redirect("finance_portal:dashboard")
 
     if request.GET.get("view") != "payroll":
-        companies = Company.objects.filter(is_active=True).order_by("name")
+        companies = list(Company.objects.filter(is_active=True).order_by("name"))
 
-        # Accounts & Cash
-        accounts = BankAccount.objects.all().order_by("-balance")
-        total_balance = sum(acc.balance for acc in accounts)
-        active_accounts_count = accounts.filter(status="active").count()
+        # Accounts & Cash (single query)
+        accounts = list(BankAccount.objects.all().order_by("-balance"))
+        total_balance = sum((acc.balance for acc in accounts), Decimal("0"))
+        active_accounts_count = sum(1 for acc in accounts if acc.status == "active")
 
-        # Purchases
-        pending_purchases = PurchaseRequest.objects.filter(status="pending")
-        pending_purchases_count = pending_purchases.count()
-        pending_purchases_amount = sum(req.estimated_amount for req in pending_purchases)
-
-        approved_purchases = PurchaseRequest.objects.filter(status="approved")
-        approved_purchases_count = approved_purchases.count()
-        rejected_purchases_count = PurchaseRequest.objects.filter(status="rejected").count()
+        # Purchases (single SQL aggregate + top 5 recent)
+        purchase_stats = PurchaseRequest.objects.aggregate(
+            pending_count=Count("id", filter=Q(status="pending")),
+            pending_amount=Sum("estimated_amount", filter=Q(status="pending")),
+            approved_count=Count("id", filter=Q(status="approved")),
+            rejected_count=Count("id", filter=Q(status="rejected")),
+        )
+        pending_purchases_count = purchase_stats["pending_count"] or 0
+        pending_purchases_amount = purchase_stats["pending_amount"] or Decimal("0")
+        approved_purchases_count = purchase_stats["approved_count"] or 0
+        rejected_purchases_count = purchase_stats["rejected_count"] or 0
+        recent_pending_purchases = list(PurchaseRequest.objects.filter(status="pending")[:5])
 
         total_purchases = pending_purchases_count + approved_purchases_count + rejected_purchases_count
         if total_purchases > 0:
@@ -72,41 +76,65 @@ def dashboard(request):
             approved_purchases_pct = 0
             rejected_purchases_pct = 0
 
-        # Transactions
-        transactions = Transaction.objects.all().order_by("-created_at")
-        total_transactions_count = transactions.count()
-        total_transactions_amount = sum(tx.amount for tx in transactions)
-        flagged_transactions_count = transactions.filter(status="flagged").count()
-        pending_review_transactions_count = transactions.filter(status="pending_review").count()
-        completed_transactions_count = transactions.filter(status="completed").count()
+        # Transactions (single SQL aggregate + top 5 recent)
+        tx_stats = Transaction.objects.aggregate(
+            total_count=Count("id"),
+            total_amount=Sum("amount"),
+            flagged_count=Count("id", filter=Q(status="flagged")),
+            pending_review_count=Count("id", filter=Q(status="pending_review")),
+            completed_count=Count("id", filter=Q(status="completed")),
+        )
+        total_transactions_count = tx_stats["total_count"] or 0
+        total_transactions_amount = tx_stats["total_amount"] or Decimal("0")
+        flagged_transactions_count = tx_stats["flagged_count"] or 0
+        pending_review_transactions_count = tx_stats["pending_review_count"] or 0
+        completed_transactions_count = tx_stats["completed_count"] or 0
+        recent_transactions = list(Transaction.objects.order_by("-created_at")[:5])
 
-        # Historical Transactions (last 6 months)
+        # Historical Transactions (last 6 months in a single SQL GROUP BY query)
         import datetime
 
         today_date = datetime.date.today()
         month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        month_keys = []
         last_6_months_labels = []
-        last_6_months_data = []
         for i in range(5, -1, -1):
             m = today_date.month - i
             y = today_date.year
             if m <= 0:
                 m += 12
                 y -= 1
-            month_label = month_names[m - 1]
-            last_6_months_labels.append(month_label)
-            month_txs = Transaction.objects.filter(created_at__year=y, created_at__month=m)
-            tx_sum = sum(tx.amount for tx in month_txs)
-            last_6_months_data.append(float(tx_sum))
+            month_keys.append((y, m))
+            last_6_months_labels.append(month_names[m - 1])
 
-        # Statements & Reconciliations
-        BankStatement.objects.all().order_by("-uploaded_at")
-        mismatched_reconciliations_count = ReconciliationResult.objects.filter(match_status="mismatch").count()
-        matched_reconciliations_count = ReconciliationResult.objects.filter(match_status="matched").count()
+        start_y, start_m = month_keys[0]
+        six_months_start = timezone.make_aware(datetime.datetime(start_y, start_m, 1))
+        monthly_totals_qs = (
+            Transaction.objects.filter(created_at__gte=six_months_start)
+            .annotate(tx_month=TruncMonth("created_at"))
+            .values("tx_month")
+            .annotate(total=Sum("amount"))
+        )
+        monthly_totals_map = {
+            (row["tx_month"].year, row["tx_month"].month): float(row["total"] or 0)
+            for row in monthly_totals_qs
+            if row["tx_month"] is not None
+        }
+        last_6_months_data = [monthly_totals_map.get(ym, 0.0) for ym in month_keys]
+
+        # Reconciliations (single SQL aggregate)
+        recon_stats = ReconciliationResult.objects.aggregate(
+            mismatched_count=Count("id", filter=Q(match_status="mismatch")),
+            matched_count=Count("id", filter=Q(match_status="matched")),
+        )
+        mismatched_reconciliations_count = recon_stats["mismatched_count"] or 0
+        matched_reconciliations_count = recon_stats["matched_count"] or 0
 
         # Recent Security Alert logs
-        security_audit_logs = FinanceAuditLog.objects.filter(action="SECURITY_FLAG").order_by("-timestamp")[:5]
-        general_audit_logs = FinanceAuditLog.objects.all().select_related("user", "company").order_by("-timestamp")[:10]
+        security_audit_logs = list(FinanceAuditLog.objects.filter(action="SECURITY_FLAG").order_by("-timestamp")[:5])
+        general_audit_logs = list(
+            FinanceAuditLog.objects.all().select_related("user", "company").order_by("-timestamp")[:10]
+        )
 
         # Prepare Charts Data
         bank_labels = [f"{acc.bank_name} ({acc.account_number[-4:]})" for acc in accounts]
@@ -158,8 +186,8 @@ def dashboard(request):
             "matched_reconciliations_count": matched_reconciliations_count,
             "security_audit_logs": security_audit_logs,
             "general_audit_logs": general_audit_logs,
-            "recent_transactions": transactions[:5],
-            "recent_pending_purchases": pending_purchases[:5],
+            "recent_transactions": recent_transactions,
+            "recent_pending_purchases": recent_pending_purchases,
             "charts_data_json": json.dumps(charts_data),
             "is_finance_readonly": is_readonly,
         }
@@ -520,17 +548,25 @@ def process_draft_payroll(request):
 
     from employees.models import Attendance
 
+    employees_list = list(employees.select_related("user", "company", "location"))
+    worked_days_map = {
+        row["employee_id"]: row["worked"]
+        for row in Attendance.objects.filter(
+            employee__in=employees_list,
+            date__year=year,
+            date__month=month,
+        )
+        .filter(Q(clock_in__isnull=False) | Q(status__in=["PRESENT", "WFH", "ON_DUTY", "HYBRID"]))
+        .values("employee_id")
+        .annotate(worked=Count("id"))
+    }
+
     processed_count = 0
     errors = []
 
-    for emp in employees:
+    for emp in employees_list:
         try:
-            # Count days with clock_in or status present in selected month/year
-            worked_days = (
-                Attendance.objects.filter(employee=emp, date__year=year, date__month=month)
-                .filter(Q(clock_in__isnull=False) | Q(status__in=["PRESENT", "WFH", "ON_DUTY", "HYBRID"]))
-                .count()
-            )
+            worked_days = worked_days_map.get(emp.id, 0)
 
             # Default to total days if employee has no attendance records at all
             if worked_days == 0:
@@ -1710,10 +1746,10 @@ def process_single_payroll(request):
 
 @finance_manager_required
 def bank_accounts_list(request):
-    accounts = BankAccount.objects.all().order_by("-created_at")
-    total_balance = sum(acc.balance for acc in accounts)
-    active_count = accounts.filter(status="active").count()
-    inactive_count = accounts.filter(status="inactive").count()
+    accounts = list(BankAccount.objects.all().order_by("-created_at"))
+    total_balance = sum((acc.balance for acc in accounts), Decimal("0"))
+    active_count = sum(1 for acc in accounts if acc.status == "active")
+    inactive_count = sum(1 for acc in accounts if acc.status == "inactive")
     return render(
         request,
         "finance_portal/bank_accounts.html",
@@ -1804,11 +1840,17 @@ def bank_account_edit_balance(request):
 
 @finance_manager_required
 def purchases_list(request):
-    purchases = PurchaseRequest.objects.all().order_by("-created_at")
-    pending_amount = sum(p.estimated_amount for p in purchases.filter(status="pending"))
-    pending_count = purchases.filter(status="pending").count()
-    approved_amount = sum(p.estimated_amount for p in purchases.filter(status="approved"))
-    approved_count = purchases.filter(status="approved").count()
+    purchases = list(PurchaseRequest.objects.all().order_by("-created_at"))
+    stats = PurchaseRequest.objects.aggregate(
+        pending_amount=Sum("estimated_amount", filter=Q(status="pending")),
+        pending_count=Count("id", filter=Q(status="pending")),
+        approved_amount=Sum("estimated_amount", filter=Q(status="approved")),
+        approved_count=Count("id", filter=Q(status="approved")),
+    )
+    pending_amount = stats["pending_amount"] or Decimal("0")
+    pending_count = stats["pending_count"] or 0
+    approved_amount = stats["approved_amount"] or Decimal("0")
+    approved_count = stats["approved_count"] or 0
     total_value = pending_amount + approved_amount
     return render(
         request,
@@ -1988,12 +2030,15 @@ def transaction_submit(request):
 
         return redirect("finance_portal:transaction_submit")
 
-    transactions = Transaction.objects.all().order_by("-created_at")
-
-    # Calculate ledger volume considering transaction types (credits - debits, or sum? Let's display total credits/debits if needed, but total_tx_amount can be net or total sum. Let's make it net cash flow or volume. Let's calculate total debits and credits for context if needed, but for simplicity, let's keep total_tx_amount as total transactions sum or total spent. Let's keep it as sum of all amounts for volume.)
-    total_tx_amount = sum(t.amount for t in transactions)
-    completed_count = transactions.filter(status="completed").count()
-    flagged_count = transactions.filter(status="flagged").count()
+    transactions = list(Transaction.objects.all().order_by("-created_at"))
+    tx_stats = Transaction.objects.aggregate(
+        total_tx_amount=Sum("amount"),
+        completed_count=Count("id", filter=Q(status="completed")),
+        flagged_count=Count("id", filter=Q(status="flagged")),
+    )
+    total_tx_amount = tx_stats["total_tx_amount"] or Decimal("0")
+    completed_count = tx_stats["completed_count"] or 0
+    flagged_count = tx_stats["flagged_count"] or 0
     return render(
         request,
         "finance_portal/transactions.html",

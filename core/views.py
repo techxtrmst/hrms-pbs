@@ -135,26 +135,28 @@ def manager_dashboard(request):
 
     today = timezone.localtime().date()
 
-    # Get direct reports (Team)
+    # Get direct reports (Team) — materialize once to avoid duplicate COUNT/SELECT/subquery
     # Filter out exited/resigned employees for active count
-    team_members = (
+    team_members_list = list(
         Employee.objects.filter(manager=request.user)
         .filter(is_active=True, employment_status="ACTIVE")
         .select_related("user", "location", "assigned_shift")
     )
 
-    team_ids = team_members.values_list("id", flat=True)
+    team_ids = [m.id for m in team_members_list]
 
     # 1. Team Stats
-
-    total_team_members = team_members.count()
+    total_team_members = len(team_members_list)
 
     # Today's Attendance for Team
-
-    team_attendance_list = list(
-        Attendance.objects.filter(employee__in=team_ids, date=today)
-        .select_related("employee", "employee__user", "employee__location")
-        .order_by("-clock_in")
+    team_attendance_list = (
+        list(
+            Attendance.objects.filter(employee_id__in=team_ids, date=today)
+            .select_related("employee", "employee__user", "employee__location")
+            .order_by("-clock_in")
+        )
+        if team_ids
+        else []
     )
 
     present_count = 0
@@ -179,9 +181,13 @@ def manager_dashboard(request):
     # 2. Pending Team Leave Requests
 
     pending_leaves = (
-        LeaveRequest.objects.filter(employee__in=team_ids, status="PENDING")
-        .select_related("employee", "employee__user")
-        .order_by("-created_at")
+        list(
+            LeaveRequest.objects.filter(employee_id__in=team_ids, status="PENDING")
+            .select_related("employee", "employee__user")
+            .order_by("-created_at")
+        )
+        if team_ids
+        else []
     )
 
     # 3. Team Recent Activity (e.g. recent clock-ins)
@@ -239,7 +245,7 @@ def manager_dashboard(request):
         "title": "Manager Dashboard",
         "manager": manager_profile,
         "today": today,
-        "team_members": team_members,
+        "team_members": team_members_list,
         "total_team_members": total_team_members,
         "present_count": present_count,
         "wfh_count": wfh_count,
@@ -646,20 +652,20 @@ def admin_dashboard(request):
 
         employee_calendar_data.append(emp_data)
 
-    # Get departments and locations for filter
-    departments = employees.values_list("department", flat=True).distinct()
-    locations = Location.objects.filter(company=company, is_active=True)
+    # Get departments and locations for filter (reuse already-fetched employees_list)
+    departments = sorted({emp.department for emp in employees_list if emp.department})
+    locations = list(Location.objects.filter(company=company, is_active=True))
 
     # --- Announcements Data (Next 30 Days) ---
     future_date = today + timedelta(days=30)
 
-    # 1. Upcoming Birthdays & Anniversaries (Optimized loop)
+    # 1. Upcoming Birthdays & Anniversaries (reuse already-fetched employees_list)
     upcoming_birthdays = []
     upcoming_anniversaries = []
 
-    for emp in employees.filter(is_active=True, employment_status="ACTIVE").filter(
-        Q(exit_date__isnull=True) | Q(exit_date__gt=today)
-    ):
+    for emp in employees_list:
+        if emp.exit_date is not None and emp.exit_date <= today:
+            continue
         # Birthday calculation
         if emp.dob:
             try:
@@ -1074,19 +1080,20 @@ def employee_dashboard(request):
     if week_total > 0:
         week_attendance_rate = round(((week_present + week_wfh) / week_total) * 100)
 
-    # Yearly stats - Simplified based on existing records + estimate
+    # Yearly stats - Single SQL aggregate instead of 4 separate COUNT queries
+    from django.db.models import Count
+
     year_start = today.replace(month=1, day=1)
-    year_attendance = Attendance.objects.filter(employee=employee, date__gte=year_start, date__lte=today)
-
-    year_present = year_attendance.filter(status="PRESENT").count()
-    year_wfh = year_attendance.filter(status="WFH").count()
-    year_leave = year_attendance.filter(status="LEAVE").count()
-
-    # Estimate total working days so far (excluding weekends)
-    (today - year_start).days + 1
-    # Very rough estimate: 5/7 of days are working days
-    # Better: count actual non-week-off days if possible, but for now let's keep it simple or use database
-    year_total = year_attendance.exclude(status__in=["WEEKLY_OFF", "HOLIDAY"]).count()
+    year_stats = Attendance.objects.filter(employee=employee, date__gte=year_start, date__lte=today).aggregate(
+        year_present=Count("id", filter=Q(status="PRESENT")),
+        year_wfh=Count("id", filter=Q(status="WFH")),
+        year_leave=Count("id", filter=Q(status="LEAVE")),
+        year_total=Count("id", filter=~Q(status__in=["WEEKLY_OFF", "HOLIDAY"])),
+    )
+    year_present = year_stats["year_present"] or 0
+    year_wfh = year_stats["year_wfh"] or 0
+    year_leave = year_stats["year_leave"] or 0
+    year_total = year_stats["year_total"] or 0
 
     # If year_total is less than historical records, it's definitely undercounting missed days
     # But without full history for year, we can't be precise.

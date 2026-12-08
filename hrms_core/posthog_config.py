@@ -185,18 +185,29 @@ class PostHogMiddleware:
     - Tracks request context for exceptions
     """
 
+    SKIP_PREFIXES = ("/static/", "/media/", "/favicon.ico", "/api/health/")
+
     def __init__(self, get_response):
         self.get_response = get_response
         # Initialize PostHog client on middleware creation
         get_posthog_client()
 
     def __call__(self, request):
+        path = request.path_info
+        if any(path.startswith(prefix) for prefix in self.SKIP_PREFIXES):
+            return self.get_response(request)
+
         # Add request context for exception capture
         request._posthog_context = self._build_request_context(request)
 
-        # Identify user if authenticated
+        # Identify user at most once per hour (cached) to avoid per-request overhead
         if hasattr(request, "user") and request.user.is_authenticated:
-            self._identify_request_user(request)
+            from django.core.cache import cache
+
+            cache_key = f"posthog_identified:{request.user.id}"
+            if not cache.get(cache_key):
+                self._identify_request_user(request)
+                cache.set(cache_key, 1, 3600)
 
         response = self.get_response(request)
         return response

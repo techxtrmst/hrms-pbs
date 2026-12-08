@@ -4019,43 +4019,7 @@
         });
     </script>
 
-    <!-- Monitoring Heartbeat -->
-    {% if user.is_authenticated and user.employee_profile %}
-    <script>
-        (function () {
-            const employeeId = "{{ user.employee_profile.id }}";
-            const trackingServer = "/activity-tracking/api/heartbeat";
-
-            function sendHeartbeat() {
-                fetch(`${trackingServer}/${employeeId}/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': '{{ csrf_token }}'
-                    },
-                    credentials: 'same-origin'
-                })
-                    .then(res => {
-                        if (!res.ok) {
-                            console.warn(`Monitoring: Heartbeat failed (${res.status})`);
-                            return null;
-                        }
-                        return res.json();
-                    })
-                    .then(data => {
-                        if (data) {
-                            console.log("Monitoring: Heartbeat active", data);
-                        }
-                    })
-                    .catch(err => console.log("Monitoring: Backend offline", err.message));
-            }
-
-            // Pulse every 30 seconds
-            sendHeartbeat();
-            setInterval(sendHeartbeat, 30000);
-        })();
-    </script>
-    {% endif %}
+    <!-- Monitoring Heartbeat removed (activity monitoring disabled) -->
 
     <!-- ═══════════════════════════════════════════════════════════════
          Clock-Out Reminder System
