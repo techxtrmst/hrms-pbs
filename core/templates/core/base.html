@@ -2768,169 +2768,156 @@
         {% if request.user.is_authenticated %}
         <div class="d-flex align-items-center gap-3">
             <!-- Account / Multi-Entity Switcher (Admin Portal) -->
-            {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'SUPERADMIN' or user.is_superuser %}
+            {% if user.role == 'COMPANY_ADMIN' or user.role == 'EMPLOYEE_MANAGER' or user.role == 'SUPERADMIN' or user.is_superuser or has_multiple_companies %}
+            <style>
+                .ws-switcher-menu {
+                    width: 300px;
+                    min-width: 300px;
+                    border-radius: 12px;
+                    padding: 6px;
+                    background: #ffffff;
+                    border: 1px solid #e5e7eb !important;
+                    box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.05) !important;
+                    margin-top: 8px !important;
+                    z-index: 1060;
+                }
+                .ws-switcher-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    width: 100%;
+                    padding: 8px 10px;
+                    border: none;
+                    background: transparent;
+                    border-radius: 8px;
+                    text-align: left;
+                    transition: background-color 0.15s ease;
+                    cursor: pointer;
+                    color: #111827;
+                }
+                .ws-switcher-item:hover {
+                    background-color: #f3f4f6;
+                }
+                .ws-switcher-item.is-active {
+                    background-color: #f8fafc;
+                }
+                .ws-switcher-badge {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 7px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.78rem;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                    background: #f1f5f9;
+                    color: #334155;
+                }
+                .ws-switcher-label {
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                    color: #6b7280;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    padding: 6px 10px 4px;
+                }
+                .ws-switcher-divider {
+                    height: 1px;
+                    background: #f1f5f9;
+                    margin: 6px 4px;
+                }
+            </style>
             <div class="dropdown" id="accountSwitcherDropdownContainer">
-                <!-- Topbar Pill Trigger -->
-                <button class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-3 py-1 dropdown-toggle"
+                <!-- Topbar Trigger -->
+                <button class="btn btn-sm d-flex align-items-center gap-2 px-2.5 py-1.5"
                         type="button" id="accountSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false"
-                        style="background: #ffffff; border: 1.5px solid #e2e8f0; color: #0f172a; font-size: 0.88rem; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: all 0.2s ease;">
-                    <span class="d-inline-flex align-items-center justify-content-center"
-                          style="width: 28px; height: 28px; border-radius: 8px; background: {{ current_account_data.theme_bg|default:'#ede9fe' }}; color: {{ current_account_data.theme_text|default:'#7c3aed' }}; font-size: 0.85rem;">
-                        <i class="fas fa-building"></i>
+                        style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; color: #111827; font-size: 0.85rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                    <span class="ws-switcher-badge" style="width: 24px; height: 24px; border-radius: 6px; font-size: 0.72rem; background: {{ current_account_data.theme_bg|default:'#eef2ff' }}; color: {{ current_account_data.theme_text|default:'#4f46e5' }};">
+                        {{ active_company.name|default:request.user.company.name|default:"H"|slice:":1"|upper }}
                     </span>
                     <span class="d-none d-md-inline text-truncate" style="max-width: 150px;">
-                        {{ request.user.company.name|default:"HRMS Portal" }}
+                        {{ active_company.name|default:request.user.company.name|default:"HRMS Portal" }}
                     </span>
-                    <i class="fas fa-chevron-down ms-1" style="font-size: 0.72rem; color: #64748b;"></i>
+                    <i class="fas fa-chevron-down" style="font-size: 0.68rem; color: #6b7280;"></i>
                 </button>
 
-                <!-- Dropdown Menu Card (Exact Match) -->
-                <div class="dropdown-menu dropdown-menu-end shadow-lg border-0" aria-labelledby="accountSwitcherBtn"
-                     style="width: 530px; min-width: 530px; max-width: 550px; border-radius: 24px; padding: 24px; box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0,0,0,0.08) !important; z-index: 1060; margin-top: 12px; position: relative; background: #ffffff; border: 1px solid #edf2f7 !important;">
-
-                    <!-- Upward Caret / Pointer -->
-                    <div style="position: absolute; top: -7px; right: 28px; width: 14px; height: 14px; background: #ffffff; transform: rotate(45deg); border-left: 1px solid #edf2f7; border-top: 1px solid #edf2f7;"></div>
-
-                    <!-- CURRENT ACCOUNT Section -->
-                    <div class="text-uppercase fw-bold mb-2" style="font-size: 0.76rem; color: #64748b; letter-spacing: 0.8px;">
-                        CURRENT ACCOUNT
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between mb-4"
-                         style="background: #f0f5ff; border: 1.5px solid #dce7fe; border-radius: 18px; padding: 16px 20px;">
-                        <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1 me-3">
-                            <div class="d-flex align-items-center justify-content-center flex-shrink-0"
-                                 style="width: 36px; height: 36px; min-width: 36px; min-height: 36px;">
-                                <!-- Modern Building Illustration -->
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="5" y="4" width="10" height="17" rx="1.5" fill="#4f46e5"/>
-                                    <rect x="7" y="7" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <rect x="11" y="7" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <rect x="7" y="11" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <rect x="11" y="11" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <rect x="7" y="15" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <rect x="11" y="15" width="2" height="2" rx="0.5" fill="#ffffff"/>
-                                    <path d="M15 10H19V21H15V10Z" fill="#818cf8"/>
-                                    <rect x="16.5" y="12.5" width="1.5" height="1.5" rx="0.3" fill="#ffffff"/>
-                                    <rect x="16.5" y="16" width="1.5" height="1.5" rx="0.3" fill="#ffffff"/>
-                                    <rect x="4" y="20.5" width="16" height="1.5" rx="0.75" fill="#312e81"/>
-                                </svg>
-                            </div>
+                <!-- Clean Workspace Switcher Menu -->
+                <div class="dropdown-menu dropdown-menu-end ws-switcher-menu" aria-labelledby="accountSwitcherBtn">
+                    <!-- Current Signed-in User / Company -->
+                    <div class="d-flex align-items-center justify-content-between px-2.5 py-2">
+                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                            <span class="ws-switcher-badge" style="background: {{ current_account_data.theme_bg|default:'#eef2ff' }}; color: {{ current_account_data.theme_text|default:'#4f46e5' }};">
+                                {{ active_company.name|default:request.user.company.name|default:"H"|slice:":1"|upper }}
+                            </span>
                             <div class="overflow-hidden">
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="fw-bold text-dark text-truncate" style="font-size: 1.05rem; color: #0f172a; letter-spacing: -0.2px;">
-                                        {{ request.user.company.name|default:"Softstandard" }} Admin
-                                    </span>
-                                    <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-0.5 rounded-pill"
-                                          style="background: #dcfce7; color: #16a34a; font-size: 0.75rem; font-weight: 600;">
-                                        <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block;"></span> Active
-                                    </span>
+                                <div class="fw-semibold text-truncate" style="font-size: 0.86rem; color: #111827; line-height: 1.25;">
+                                    {{ active_company.name|default:request.user.company.name|default:"HRMS Portal" }}
                                 </div>
-                                <div class="text-muted text-truncate mt-0.5" style="font-size: 0.86rem; color: #64748b !important; font-weight: 400;">
-                                    {{ request.user.role|title }}
+                                <div class="text-truncate" style="font-size: 0.74rem; color: #6b7280;">
+                                    {{ request.user.get_role_display|default:request.user.role }}
                                 </div>
                             </div>
                         </div>
-                        <a href="{% url 'employee_profile' %}" class="btn btn-sm d-flex align-items-center gap-2 px-3 py-2 flex-shrink-0"
-                           style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; color: #1e293b; font-size: 0.88rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.03); text-decoration: none;">
-                            <i class="fas fa-cog" style="color: #64748b; font-size: 0.95rem;"></i> Manage
+                        <a href="{% url 'employee_profile' %}" class="btn btn-sm px-2 py-1"
+                           style="font-size: 0.75rem; font-weight: 500; color: #4b5563; border: 1px solid #e5e7eb; border-radius: 6px; background: #ffffff;"
+                           title="Profile & Settings">
+                            Manage
                         </a>
                     </div>
 
-                    <!-- OTHER ACCOUNTS Header + Search -->
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="text-uppercase fw-bold" style="font-size: 0.76rem; color: #64748b; letter-spacing: 0.8px;">
-                            OTHER ACCOUNTS
-                        </div>
-                        <div class="d-flex align-items-center px-3 py-1.5" style="border: 1.5px solid #e2e8f0; background: #ffffff; border-radius: 10px;">
-                            <i class="fas fa-search me-2" style="font-size: 0.85rem; color: #94a3b8 !important;"></i>
-                            <input type="text" id="switcherAccountSearchInput" placeholder="Search teams or accounts..."
-                                   style="border: none; outline: none; background: transparent; font-size: 0.82rem; width: 195px; color: #334155;">
-                        </div>
+                    {% if has_multiple_companies %}
+                    <div class="ws-switcher-divider"></div>
+                    <div class="ws-switcher-label">Switch Company</div>
+                    <div style="max-height: 220px; overflow-y: auto;">
+                        {% for comp in accessible_companies %}
+                        <form action="{% url 'switch_company' comp.id %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="ws-switcher-item {% if comp.is_current %}is-active{% endif %}">
+                                <span class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                    <span class="ws-switcher-badge" style="color: {{ comp.theme_text|default:'#334155' }};">
+                                        {{ comp.name|slice:":1"|upper }}
+                                    </span>
+                                    <span class="text-truncate" style="font-size: 0.85rem; font-weight: {% if comp.is_current %}600{% else %}500{% endif %};">
+                                        {{ comp.name }}
+                                    </span>
+                                </span>
+                                {% if comp.is_current %}
+                                <i class="fas fa-check" style="font-size: 0.75rem; color: #16a34a;"></i>
+                                {% else %}
+                                <span style="font-size: 0.74rem; color: #6b7280;">Switch</span>
+                                {% endif %}
+                            </button>
+                        </form>
+                        {% endfor %}
                     </div>
+                    {% endif %}
 
-                    <!-- OTHER ACCOUNTS List -->
-                    <div id="switcherAccountsList" style="max-height: 240px; overflow-y: auto; padding-right: 2px;">
-                        {% if other_linked_accounts %}
-                            {% for acc in other_linked_accounts %}
-                            <div class="d-flex align-items-center justify-content-between p-3 mb-2.5 switcher-account-row"
-                                 data-account-name="{{ acc.company_name|lower }} {{ acc.full_name|lower }} {{ acc.role_display|lower }}"
-                                 style="background: #ffffff; border: 1.5px solid #edf2f7; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); transition: all 0.2s;">
-                                <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1 me-3">
-                                    <div class="d-flex align-items-center justify-content-center flex-shrink-0"
-                                         style="width: 36px; height: 36px; min-width: 36px; min-height: 36px;">
-                                        {% if 'bluebix' in acc.company_name|lower %}
-                                        <!-- Vector Building & Tree Illustration for Bluebix -->
-                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <rect x="5" y="7" width="9" height="14" rx="1" fill="#0d9488"/>
-                                            <rect x="7" y="9.5" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <rect x="10.5" y="9.5" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <rect x="7" y="13" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <rect x="10.5" y="13" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <rect x="7" y="16.5" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <rect x="10.5" y="16.5" width="2" height="2" rx="0.4" fill="#ffffff"/>
-                                            <circle cx="18" cy="15" r="3.5" fill="#16a34a"/>
-                                            <rect x="17.2" y="17" width="1.6" height="4" rx="0.4" fill="#b45309"/>
-                                            <rect x="4" y="20.5" width="16" height="1.5" rx="0.75" fill="#047857"/>
-                                        </svg>
-                                        {% else %}
-                                        <i class="fas fa-building" style="color: {{ acc.theme_text|default:'#0284c7' }}; font-size: 1.35rem;"></i>
-                                        {% endif %}
-                                    </div>
-                                    <div class="overflow-hidden" style="min-width: 0;">
-                                        <div class="fw-bold text-dark text-truncate" style="font-size: 1.05rem; color: #0f172a; letter-spacing: -0.2px;">
-                                            {{ acc.company_name }}
-                                        </div>
-                                        <div class="text-muted text-truncate mt-0.5" style="font-size: 0.86rem; color: #64748b !important; font-weight: 400;">
-                                            {{ acc.role_display }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                    <form action="{% url 'switch_account' acc.user_id %}" method="post" class="m-0">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="next" value="{{ request.path }}">
-                                        <button type="submit" class="btn btn-sm d-flex align-items-center gap-2 px-3 py-2"
-                                                style="background: #ffffff; border: 1.5px solid #3b82f6; color: #2563eb; font-weight: 600; font-size: 0.88rem; border-radius: 10px; transition: all 0.2s;"
-                                                title="Switch to this account">
-                                            <i class="fas fa-exchange-alt" style="font-size: 0.85rem;"></i> Switch
-                                        </button>
-                                    </form>
-                                    <div class="dropdown">
-                                        <button type="button" class="btn btn-sm text-muted p-1 border-0" data-bs-toggle="dropdown" aria-expanded="false" style="color: #64748b;" title="Options">
-                                            <i class="fas fa-ellipsis-v" style="font-size: 1rem;"></i>
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-1" style="border-radius: 10px; font-size: 0.82rem; min-width: 140px; border: 1px solid #e2e8f0 !important;">
-                                            <li>
-                                                <a class="dropdown-item text-danger d-flex align-items-center gap-2 py-1.5 remove-linked-acc-btn" href="javascript:void(0);" data-user-id="{{ acc.user_id }}">
-                                                    <i class="fas fa-trash-alt" style="font-size: 0.8rem;"></i> Remove
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="text-center py-4 text-muted px-2" style="font-size: 0.86rem;" id="noOtherAccountsPlaceholder">
-                                <i class="fas fa-building fa-2x mb-2 text-secondary opacity-50 d-block"></i>
-                                <span>No other accounts linked yet.</span>
-                                <div class="small text-muted mt-1">Click below to link your account from another entity.</div>
-                            </div>
-                        {% endif %}
+                    {% if other_linked_accounts %}
+                    <div class="ws-switcher-divider"></div>
+                    <div class="ws-switcher-label">Linked Accounts</div>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        {% for acc in other_linked_accounts %}
+                        <form action="{% url 'switch_account' acc.user_id %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="ws-switcher-item">
+                                <span class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                    <span class="ws-switcher-badge" style="color: {{ acc.theme_text|default:'#334155' }};">
+                                        {{ acc.company_name|slice:":1"|upper }}
+                                    </span>
+                                    <span class="overflow-hidden">
+                                        <span class="d-block text-truncate" style="font-size: 0.85rem; font-weight: 500;">{{ acc.company_name }}</span>
+                                        <span class="d-block text-truncate" style="font-size: 0.72rem; color: #6b7280;">{{ acc.role_display }}</span>
+                                    </span>
+                                </span>
+                                <span style="font-size: 0.74rem; color: #6b7280;">Switch</span>
+                            </button>
+                        </form>
+                        {% endfor %}
                     </div>
-
-                    <!-- Add Another Account Button (Exact Match) -->
-                    <div class="mt-2.5">
-                        <button type="button" class="btn w-100 d-flex align-items-center justify-content-center gap-2 py-3"
-                                data-bs-toggle="modal" data-bs-target="#addAccountModal"
-                                style="background: #eff6ff; border: 1.5px dashed #93c5fd; border-radius: 14px; color: #2563eb; font-weight: 600; font-size: 0.95rem; transition: all 0.2s;">
-                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                                  style="width: 24px; height: 24px; min-width: 24px; min-height: 24px; background: #2563eb; color: #ffffff; font-size: 0.75rem; font-weight: bold;">
-                                <i class="fas fa-plus"></i>
-                            </span>
-                            <span>Add Another Account</span>
-                        </button>
-                    </div>
+                    {% endif %}
                 </div>
             </div>
             {% endif %}
@@ -4435,6 +4422,56 @@
             updateScrollBtns();
         })();
     </script>
+
+    {% if show_company_picker_on_login and has_multiple_companies %}
+    <!-- Post-Login Company Picker Modal (Same-Email Multi-Company Access) -->
+    <div class="modal fade" id="loginCompanyPickerModal" tabindex="-1" aria-labelledby="loginCompanyPickerLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+            <div class="modal-content" style="border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.16);">
+                <div class="modal-header border-bottom px-4 py-3" style="border-color: #f1f5f9 !important;">
+                    <div>
+                        <h6 class="modal-title fw-semibold text-dark mb-0" id="loginCompanyPickerLabel" style="font-size: 0.98rem;">
+                            Select Company
+                        </h6>
+                        <p class="text-muted mb-0" style="font-size: 0.78rem;">Choose which company you want to open</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.75rem;"></button>
+                </div>
+                <div class="modal-body p-2">
+                    {% for comp in accessible_companies %}
+                    <form action="{% url 'switch_company' comp.id %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="ws-switcher-item {% if comp.is_current %}is-active{% endif %}" style="padding: 10px 12px;">
+                            <span class="d-flex align-items-center gap-2.5">
+                                <span class="ws-switcher-badge" style="color: {{ comp.theme_text|default:'#334155' }};">
+                                    {{ comp.name|slice:":1"|upper }}
+                                </span>
+                                <span style="font-size: 0.9rem; font-weight: {% if comp.is_current %}600{% else %}500{% endif %}; color: #111827;">
+                                    {{ comp.name }}
+                                </span>
+                            </span>
+                            {% if comp.is_current %}
+                            <span style="font-size: 0.74rem; font-weight: 600; color: #16a34a;">Current</span>
+                            {% else %}
+                            <i class="fas fa-arrow-right" style="font-size: 0.75rem; color: #9ca3af;"></i>
+                            {% endif %}
+                        </button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var pickerEl = document.getElementById('loginCompanyPickerModal');
+            if (pickerEl && typeof bootstrap !== 'undefined') {
+                new bootstrap.Modal(pickerEl).show();
+            }
+        });
+    </script>
+    {% endif %}
 </body>
 
 </html>

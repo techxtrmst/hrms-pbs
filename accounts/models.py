@@ -15,6 +15,12 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True)
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="users", null=True, blank=True)
+    managed_companies = models.ManyToManyField(
+        Company,
+        blank=True,
+        related_name="managing_users",
+        help_text="Additional companies this user can switch to and manage with the same email.",
+    )
     role = models.CharField(max_length=50, choices=Role.choices, default=Role.EMPLOYEE)
     must_change_password = models.BooleanField(default=True)
     is_finance_manager = models.BooleanField(default=False)
@@ -24,6 +30,16 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+    def get_accessible_companies(self):
+        """Return active companies this user can access (primary company + managed_companies)."""
+        qs = Company.objects.filter(is_active=True)
+        if self.role == self.Role.SUPERADMIN:
+            return qs.order_by("name")
+        company_ids = set(self.managed_companies.filter(is_active=True).values_list("id", flat=True))
+        if self.company_id and self.company and self.company.is_active:
+            company_ids.add(self.company_id)
+        return qs.filter(id__in=company_ids).order_by("name")
 
 
 class LinkedAccount(models.Model):

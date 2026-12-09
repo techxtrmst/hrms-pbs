@@ -41,13 +41,14 @@ class CustomUserAdmin(ConditionalHijackMixin, UserAdmin, ModelAdmin, ImportExpor
     list_filter = ("role", "company", "is_staff", "is_active")
     search_fields = ("email", "username", "first_name", "last_name")
     ordering = ("email",)
+    filter_horizontal = ("managed_companies",)
 
     fieldsets = UserAdmin.fieldsets + (
-        ("Company Info", {"fields": ("company", "role", "is_finance_manager")}),
+        ("Company Info", {"fields": ("company", "managed_companies", "role", "is_finance_manager")}),
         ("Security Settings", {"fields": ("must_change_password",)}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ("Company Info", {"fields": ("company", "role", "is_finance_manager")}),
+        ("Company Info", {"fields": ("company", "managed_companies", "role", "is_finance_manager")}),
         ("Security Settings", {"fields": ("must_change_password",)}),
     )
 

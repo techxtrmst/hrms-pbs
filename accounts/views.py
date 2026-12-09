@@ -15,6 +15,7 @@ from django.db.models import Case, IntegerField, Value, When
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from companies.models import Company
@@ -69,6 +70,15 @@ class CustomLoginView(LoginView):
         # If no images found, template falls back to Unsplash placeholder images
         context["slide_images"] = slide_images
         return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.request.session.pop("active_company_id", None)
+        if self.request.user.get_accessible_companies().count() > 1:
+            self.request.session["show_company_picker_on_login"] = True
+        else:
+            self.request.session.pop("show_company_picker_on_login", None)
+        return response
 
 
 class CustomPasswordChangeView(PasswordChangeView):
@@ -267,6 +277,29 @@ def switch_account_view(request, user_id):
         next_url = reverse("dashboard")
 
     return redirect(next_url)
+
+
+@login_required
+@require_POST
+def switch_company_view(request, company_id):
+    """
+    Switch the active company in session for users with multi-company access
+    (via managed_companies or SUPERADMIN) using their single login email.
+    """
+    target_company = get_object_or_404(Company, id=company_id, is_active=True)
+    if not request.user.get_accessible_companies().filter(id=target_company.id).exists():
+        messages.error(request, "You do not have permission to access this company.")
+        return redirect("dashboard")
+
+    request.session["active_company_id"] = target_company.id
+    request.session.pop("show_company_picker_on_login", None)
+    request.session.modified = True
+
+    messages.success(request, f"Switched to {target_company.name}.")
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
+    return redirect("dashboard")
 
 
 @login_required

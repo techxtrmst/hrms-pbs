@@ -20,5 +20,6 @@ urlpatterns = [
     # Multi-account / multi-entity switcher endpoints
     path("link-account/", views.link_account_api, name="link_account_api"),
     path("switch/<int:user_id>/", views.switch_account_view, name="switch_account"),
+    path("switch-company/<int:company_id>/", views.switch_company_view, name="switch_company"),
     path("remove-linked/<int:user_id>/", views.remove_linked_account_api, name="remove_linked_account_api"),
 ]

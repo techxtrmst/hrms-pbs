@@ -1983,16 +1983,43 @@ def employee_detail(request, pk):
 
         today = timezone.localdate()
 
-        # Date Filter (Default to current month)
+        # Date Filter (Default to All)
         import calendar
 
-        month = int(request.GET.get("month", today.month))
-        year = int(request.GET.get("year", today.year))
+        raw_month = request.GET.get("month", "all")
+        raw_year = request.GET.get("year", "all")
 
-        # Get start and end of month
-        num_days = calendar.monthrange(year, month)[1]
-        start_date = timezone.datetime(year, month, 1).date()
-        end_date = timezone.datetime(year, month, num_days).date()
+        month = "all" if str(raw_month).lower() == "all" else int(raw_month)
+        year = "all" if str(raw_year).lower() == "all" else int(raw_year)
+
+        if month != "all" and year != "all":
+            num_days = calendar.monthrange(year, month)[1]
+            start_date = timezone.datetime(year, month, 1).date()
+            end_date = timezone.datetime(year, month, num_days).date()
+            period_label = f"{calendar.month_name[month]} {year}"
+            period_short_label = calendar.month_name[month]
+        elif month == "all" and year != "all":
+            start_date = timezone.datetime(year, 1, 1).date()
+            end_date = timezone.datetime(year, 12, 31).date()
+            period_label = f"All Months {year}"
+            period_short_label = str(year)
+        elif month != "all" and year == "all":
+            start_date = timezone.datetime(today.year, month, 1).date()
+            num_days = calendar.monthrange(today.year, month)[1]
+            end_date = timezone.datetime(today.year, month, num_days).date()
+            period_label = f"{calendar.month_name[month]} (All Years)"
+            period_short_label = calendar.month_name[month]
+        else:
+            earliest_att = (
+                Attendance.objects.filter(employee=employee).order_by("date").values_list("date", flat=True).first()
+            )
+            candidate_starts = [d for d in [employee.date_of_joining, earliest_att] if d is not None]
+            start_date = min(candidate_starts) if candidate_starts else timezone.datetime(today.year, 1, 1).date()
+            end_date = today
+            period_label = "All Time"
+            period_short_label = "All"
+
+        attendance_year = year if year != "all" else today.year
 
         # Fetch Attendance for the period in a single query
         attendance_list = list(
@@ -2103,12 +2130,13 @@ def employee_detail(request, pk):
             int(raw_payable_days) if raw_payable_days == int(raw_payable_days) else round(raw_payable_days, 1)
         )
 
-        # Month-filtered Leave Requests (all statuses)
-        month_leaves = list(
-            LeaveRequest.objects.filter(employee=employee, start_date__lte=end_date, end_date__gte=start_date).order_by(
-                "-start_date", "-created_at"
-            )
-        )
+        # Period-filtered Leave Requests (all statuses)
+        leave_qs = LeaveRequest.objects.filter(employee=employee)
+        if month != "all" and year == "all":
+            leave_qs = leave_qs.filter(Q(start_date__month=month) | Q(end_date__month=month))
+        elif not (month == "all" and year == "all"):
+            leave_qs = leave_qs.filter(start_date__lte=end_date, end_date__gte=start_date)
+        month_leaves = list(leave_qs.order_by("-start_date", "-created_at"))
         leave_stats = {
             "total": len(month_leaves),
             "approved": sum(1 for lr in month_leaves if lr.status == "APPROVED"),
@@ -2117,14 +2145,15 @@ def employee_detail(request, pk):
         }
         leave_balance = getattr(employee, "leave_balance", None)
 
-        # Month-filtered Regularization Requests
+        # Period-filtered Regularization Requests
         from .models import RegularizationRequest
 
-        regularization_requests = list(
-            RegularizationRequest.objects.filter(employee=employee, date__range=[start_date, end_date]).order_by(
-                "-date", "-created_at"
-            )
-        )
+        reg_qs = RegularizationRequest.objects.filter(employee=employee)
+        if month != "all" and year == "all":
+            reg_qs = reg_qs.filter(date__month=month)
+        elif not (month == "all" and year == "all"):
+            reg_qs = reg_qs.filter(date__range=[start_date, end_date])
+        regularization_requests = list(reg_qs.order_by("-date", "-created_at"))
         reg_stats = {
             "total": len(regularization_requests),
             "approved": sum(1 for r in regularization_requests if r.status == "APPROVED"),
@@ -2231,9 +2260,12 @@ def employee_detail(request, pk):
         context = {
             "employee": employee,
             "attendance_history": full_history,
-            "current_month": start_date.strftime("%B"),
+            "current_month": "All Months" if month == "all" else start_date.strftime("%B"),
             "current_month_num": month,
             "current_year": year,
+            "attendance_year": attendance_year,
+            "period_label": period_label,
+            "period_short_label": period_short_label,
             "year_options": [today.year - 2, today.year - 1, today.year, today.year + 1],
             "stats": {
                 "total": total_days,

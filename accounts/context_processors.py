@@ -13,18 +13,69 @@ def linked_accounts_context(request):
             "linked_accounts": [],
             "other_linked_accounts": [],
             "has_other_accounts": False,
+            "accessible_companies": [],
+            "has_multiple_companies": False,
+            "active_company": getattr(request, "company", None),
+            "show_company_picker_on_login": False,
         }
 
     current_user = request.user
+    active_company = getattr(request, "company", None) or current_user.company
+    active_company_id = active_company.id if active_company else ""
     session_accounts = request.session.get("linked_accounts", [])
     session_user_ids = [acc.get("user_id") for acc in session_accounts if isinstance(acc, dict) and "user_id" in acc]
 
-    cache_key = f"linked_accounts_ctx:{current_user.id}:{'_'.join(str(x) for x in session_user_ids)}"
+    # Build accessible companies for single-email multi-company switching
+    accessible_qs = current_user.get_accessible_companies()
+    accessible_companies = []
+    for idx, comp in enumerate(accessible_qs):
+        name_lower = (comp.name or "").lower()
+        if "softstandard" in name_lower:
+            theme_text = "#7c3aed"
+        elif "petabytz" in name_lower:
+            theme_text = "#0284c7"
+        elif "bluebix" in name_lower:
+            theme_text = "#16a34a"
+        elif "attest" in name_lower:
+            theme_text = "#d97706"
+        else:
+            theme_text = ["#0284c7", "#16a34a", "#d97706", "#7c3aed", "#e11d48", "#0d9488"][idx % 6]
+        accessible_companies.append(
+            {
+                "id": comp.id,
+                "name": comp.name,
+                "slug": comp.slug,
+                "is_current": active_company is not None and comp.id == active_company.id,
+                "theme_text": theme_text,
+            }
+        )
+
+    has_multiple_companies = len(accessible_companies) > 1
+    show_company_picker_on_login = False
+    if (
+        has_multiple_companies
+        and request.session.get("show_company_picker_on_login")
+        and request.headers.get("X-Requested-With") != "XMLHttpRequest"
+    ):
+        show_company_picker_on_login = bool(request.session.pop("show_company_picker_on_login", False))
+
+    cache_key = (
+        f"linked_accounts_ctx:{current_user.id}:{active_company_id}:{'_'.join(str(x) for x in session_user_ids)}"
+    )
     cached_payload = cache.get(cache_key)
     if cached_payload is not None:
         if request.session.get("linked_accounts") != cached_payload["session_data"]:
             request.session["linked_accounts"] = cached_payload["session_data"]
-        return cached_payload["context"]
+        ctx = dict(cached_payload["context"])
+        ctx.update(
+            {
+                "accessible_companies": accessible_companies,
+                "has_multiple_companies": has_multiple_companies,
+                "active_company": active_company,
+                "show_company_picker_on_login": show_company_picker_on_login,
+            }
+        )
+        return ctx
 
     # Color palette matching the UI design
     COLOR_PALETTES = [
@@ -133,4 +184,12 @@ def linked_accounts_context(request):
         "has_other_accounts": len(other_linked_accounts) > 0,
     }
     cache.set(cache_key, {"context": context, "session_data": session_data}, 60)
+    context.update(
+        {
+            "accessible_companies": accessible_companies,
+            "has_multiple_companies": has_multiple_companies,
+            "active_company": active_company,
+            "show_company_picker_on_login": show_company_picker_on_login,
+        }
+    )
     return context

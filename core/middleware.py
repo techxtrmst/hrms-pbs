@@ -121,9 +121,29 @@ class CompanyIsolationMiddleware:
 
             user_company = request.user.company
 
+            # Support multi-company switching with the same email via managed_companies
+            active_company_id = request.session.get("active_company_id")
+            if active_company_id and active_company_id != getattr(user_company, "id", None):
+                has_company_access = (
+                    is_superadmin
+                    or request.user.company_id == active_company_id
+                    or request.user.managed_companies.filter(id=active_company_id, is_active=True).exists()
+                )
+                if has_company_access:
+                    switched_company = Company.objects.filter(id=active_company_id, is_active=True).first()
+                    if switched_company:
+                        user_company = switched_company
+                        # Update in-memory company on request.user so views reading request.user.company
+                        # respect the switched company without mutating the database record.
+                        request.user.company = switched_company
+                    else:
+                        request.session.pop("active_company_id", None)
+                else:
+                    request.session.pop("active_company_id", None)
+
             # Validate user belongs to the correct company (if domain company is identified)
             if not is_superadmin and domain_company and user_company and domain_company.id != user_company.id:
-                # Check if user has verified linked account access with the domain company
+                # Check if user has verified linked account access or managed_companies access with the domain company
                 from accounts.models import LinkedAccount
 
                 has_linked_access = LinkedAccount.objects.filter(
@@ -131,8 +151,12 @@ class CompanyIsolationMiddleware:
                     linked_user__company=domain_company,
                     linked_user__is_active=True,
                 ).exists()
+                has_managed_access = (
+                    request.user.company_id == domain_company.id
+                    or request.user.managed_companies.filter(id=domain_company.id, is_active=True).exists()
+                )
 
-                if not has_linked_access:
+                if not has_linked_access and not has_managed_access:
                     # User is trying to access wrong company's domain
                     return HttpResponseForbidden(
                         f"Access Denied: You are not authorized to access {domain_company.name}. "
