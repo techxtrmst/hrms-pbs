@@ -1,0 +1,201 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Transfer Employees Between Entities - SuperAdmin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'superadmin/css/superadmin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="superadmin-container">
+    <nav class="sa-breadcrumb">
+        <a href="{% url 'superadmin:dashboard' %}" class="sa-breadcrumb-item">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <span class="sa-breadcrumb-separator">/</span>
+        <a href="{% url 'superadmin:companies' %}" class="sa-breadcrumb-item">Companies</a>
+        <span class="sa-breadcrumb-separator">/</span>
+        <span class="sa-breadcrumb-item active">Transfer Employees</span>
+    </nav>
+
+    <div class="sa-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="sa-header-title">Transfer Employees Between Entities</h1>
+            <p class="sa-header-subtitle">Move employees (e.g., Softstandard Dhaka &rarr; Aironauts) without losing any attendance, leave, payslip, or document data.</p>
+        </div>
+        <a href="{% url 'superadmin:companies' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Companies
+        </a>
+    </div>
+
+    {% if not aironauts_exists %}
+    <div class="alert alert-info d-flex justify-content-between align-items-center mb-4" role="alert">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'img/aironauts_logo.png' %}" alt="Aironauts" style="height: 28px; background: #fff; padding: 4px 8px; border-radius: 6px;">
+            <div>
+                <strong>Aironauts entity is not created yet.</strong>
+                <div class="small text-muted">Click the button to create Aironauts with its logo and shared email domains in one step.</div>
+            </div>
+        </div>
+        <form method="post" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="setup_aironauts">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-magic"></i> Setup Aironauts Entity &amp; Logo
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Filter / Preview Form -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">From Company</label>
+                    <select name="source_company" id="sourceCompanySelect" class="form-select">
+                        {% for comp in companies %}
+                        <option value="{{ comp.id }}" {% if source_company and comp.id == source_company.id %}selected{% endif %}>
+                            {{ comp.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Location Filter</label>
+                    <select name="location_filter" id="locationFilterSelect" class="form-select">
+                        <option value="">All Locations</option>
+                        {% for loc_name in source_locations %}
+                        <option value="{{ loc_name }}" {% if location_filter|lower == loc_name|lower %}selected{% endif %}>
+                            {{ loc_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">To Company</label>
+                    <select name="target_company" class="form-select">
+                        {% if not aironauts_exists %}
+                        <option value="">-- Create Aironauts First --</option>
+                        {% endif %}
+                        {% for comp in companies %}
+                        <option value="{{ comp.id }}" {% if target_company and comp.id == target_company.id %}selected{% endif %}>
+                            {{ comp.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="generate_new_ids" id="generateNewIds" {% if generate_new_ids %}checked{% endif %}>
+                        <label class="form-check-label" for="generateNewIds">
+                            Assign new Employee IDs
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Preview Employees
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview & Execute Table -->
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="execute">
+        <input type="hidden" name="source_company" value="{{ source_company.id|default:'' }}">
+        <input type="hidden" name="target_company" value="{{ target_company.id|default:'' }}">
+        <input type="hidden" name="location_filter" value="{{ location_filter }}">
+        <input type="hidden" name="generate_new_ids" value="{% if generate_new_ids %}on{% else %}off{% endif %}">
+
+        <div class="sa-table-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    Preview: {{ preview_rows|length }} Employee(s) Found
+                    {% if source_company %}from <strong>{{ source_company.name }}</strong>{% endif %}
+                    {% if location_filter %}(Location: <strong>{{ location_filter }}</strong>){% endif %}
+                </h5>
+                {% if preview_rows and target_company and source_company.id != target_company.id %}
+                <button type="submit" class="btn btn-success"
+                    onclick="return confirm('Move the selected employees to {{ target_company.name }}? All attendance, leave, payslip, and document history will be preserved.');">
+                    <i class="fas fa-check-circle"></i> Confirm &amp; Move Selected to {{ target_company.name }}
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="sa-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" id="selectAllEmployees" checked>
+                            </th>
+                            <th>Current ID</th>
+                            <th>New ID</th>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in preview_rows %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="emp-checkbox" name="employee_ids" value="{{ row.id }}" checked>
+                            </td>
+                            <td><span class="badge bg-light text-dark">{{ row.old_badge_id }}</span></td>
+                            <td>
+                                {% if row.new_badge_id != row.old_badge_id %}
+                                <span class="badge bg-success">{{ row.new_badge_id }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ row.new_badge_id }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ row.full_name }}</strong></td>
+                            <td>{{ row.email }}</td>
+                            <td>{{ row.location_name }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No matching employees found for the selected company and location filter.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('selectAllEmployees');
+    const boxes = document.querySelectorAll('.emp-checkbox');
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            boxes.forEach(cb => cb.checked = selectAll.checked);
+        });
+    }
+
+    const locationsByCompany = {{ locations_by_company_json|safe }};
+    const sourceSelect = document.getElementById('sourceCompanySelect');
+    const locationSelect = document.getElementById('locationFilterSelect');
+    if (sourceSelect && locationSelect) {
+        sourceSelect.addEventListener('change', function () {
+            const locs = locationsByCompany[this.value] || [];
+            locationSelect.innerHTML = '<option value="">All Locations</option>';
+            locs.forEach(function (locName) {
+                const opt = document.createElement('option');
+                opt.value = locName;
+                opt.textContent = locName;
+                locationSelect.appendChild(opt);
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -292,6 +292,8 @@ def generate_payslip_internal(
     travel_allowance=0.0,
     tds_deduction=0.0,
     arrears=0.0,
+    incentives=0.0,
+    reimbursement=0.0,
 ):
     """
     Core payroll generation helper (mirroring core/views.py process_payslip_generation).
@@ -302,6 +304,8 @@ def generate_payslip_internal(
     travel_allowance = float(travel_allowance or 0.0)
     tds_deduction = float(tds_deduction or 0.0)
     arrears = float(arrears or 0.0)
+    incentives = float(incentives or 0.0)
+    reimbursement = float(reimbursement or 0.0)
 
     if worked_days is None:
         worked_days = float(total_days)
@@ -322,6 +326,8 @@ def generate_payslip_internal(
         travel_allowance=travel_allowance,
         tds_deduction=tds_deduction,
         arrears=arrears,
+        incentives=incentives,
+        reimbursement=reimbursement,
     )
 
     payslip, created = Payslip.objects.get_or_create(employee=employee, month=month_date)
@@ -334,6 +340,8 @@ def generate_payslip_internal(
     payslip.travel_allowance = breakdown["travel_allowance"]
     payslip.tds_deduction = breakdown["tds_deduction"]
     payslip.arrears = breakdown.get("arrears", arrears)
+    payslip.incentives = breakdown.get("incentives", incentives)
+    payslip.reimbursement = breakdown.get("reimbursement", reimbursement)
 
     # Map allowances
     payslip.conveyance_allowance = breakdown.get(
@@ -643,6 +651,10 @@ def save_draft_payslip(request):
             payslip.tds_deduction = float(data["tds_deduction"])
         if "arrears" in data:
             payslip.arrears = float(data["arrears"])
+        if "incentives" in data:
+            payslip.incentives = float(data["incentives"])
+        if "reimbursement" in data:
+            payslip.reimbursement = float(data["reimbursement"])
 
         # Dynamic salary calculations based on manual overrides
         positive_arrears = float(payslip.arrears) if float(payslip.arrears or 0) > 0 else 0.0
@@ -656,6 +668,8 @@ def save_draft_payslip(request):
                 + payslip.conveyance_allowance
                 + payslip.special_allowance
                 + float(payslip.travel_allowance or 0.0)
+                + float(payslip.incentives or 0.0)
+                + float(payslip.reimbursement or 0.0)
                 + positive_arrears
             )
             payslip.monthly_gross = payslip.gross_salary
@@ -1401,9 +1415,19 @@ def recalculate_components(request):
         if arrears_val is not None:
             payslip.arrears = float(arrears_val)
 
+        incentives_val = data.get("incentives")
+        if incentives_val is not None:
+            payslip.incentives = float(incentives_val)
+
+        reimbursement_val = data.get("reimbursement")
+        if reimbursement_val is not None:
+            payslip.reimbursement = float(reimbursement_val)
+
         travel_allowance = float(payslip.travel_allowance or 0.0)
         tds_deduction = float(payslip.tds_deduction or 0.0)
         arrears = float(payslip.arrears or 0.0)
+        incentives = float(payslip.incentives or 0.0)
+        reimbursement = float(payslip.reimbursement or 0.0)
         positive_arrears = arrears if arrears > 0 else 0.0
 
         # Update payslip with recalculated values
@@ -1414,9 +1438,9 @@ def recalculate_components(request):
         payslip.employee_pf = employee_pf
         payslip.employer_pf = employer_pf
         payslip.professional_tax = professional_tax
-        payslip.gross_salary = gross + travel_allowance + positive_arrears
-        payslip.monthly_gross = monthly_gross + travel_allowance + positive_arrears
-        payslip.net_salary = net + travel_allowance + arrears - tds_deduction
+        payslip.gross_salary = gross + travel_allowance + positive_arrears + incentives + reimbursement
+        payslip.monthly_gross = monthly_gross + travel_allowance + positive_arrears + incentives + reimbursement
+        payslip.net_salary = net + travel_allowance + arrears + incentives + reimbursement - tds_deduction
         payslip.save()
 
         # Audit log
@@ -1446,6 +1470,8 @@ def recalculate_components(request):
                 "travel_allowance": round(travel_allowance, 2),
                 "tds_deduction": round(tds_deduction, 2),
                 "arrears": round(arrears, 2),
+                "incentives": round(incentives, 2),
+                "reimbursement": round(reimbursement, 2),
                 "pf_enabled": pf_enabled,
             }
         )
@@ -1569,9 +1595,11 @@ def search_employees_finance(request):
     if company_id and company_id != "all":
         employees = employees.filter(company_id=company_id)
 
-    employees = employees.filter(
-        Q(user__first_name__icontains=query) | Q(user__last_name__icontains=query) | Q(badge_id__icontains=query)
-    ).select_related("user", "location", "company")[:15]
+    for term in query.split():
+        employees = employees.filter(
+            Q(user__first_name__icontains=term) | Q(user__last_name__icontains=term) | Q(badge_id__icontains=term)
+        )
+    employees = employees.select_related("user", "location", "company")[:15]
 
     results = []
     for emp in employees:
@@ -1581,6 +1609,8 @@ def search_employees_finance(request):
         saved_tds_deduction = 0.0
         saved_arrears = 0.0
         saved_arrears_type = "+"
+        saved_incentives = 0.0
+        saved_reimbursement = 0.0
         if month_val and year_val:
             try:
                 from datetime import date
@@ -1592,6 +1622,8 @@ def search_employees_finance(request):
                     saved_worked_days = float(payslip.worked_days) if payslip.worked_days is not None else None
                     saved_travel_allowance = float(payslip.travel_allowance or 0.0)
                     saved_tds_deduction = float(payslip.tds_deduction or 0.0)
+                    saved_incentives = float(payslip.incentives or 0.0)
+                    saved_reimbursement = float(payslip.reimbursement or 0.0)
                     raw_arr = float(payslip.arrears or 0.0)
                     if raw_arr < 0:
                         saved_arrears_type = "-"
@@ -1629,6 +1661,8 @@ def search_employees_finance(request):
             "saved_tds_deduction": saved_tds_deduction,
             "saved_arrears": saved_arrears,
             "saved_arrears_type": saved_arrears_type,
+            "saved_incentives": saved_incentives,
+            "saved_reimbursement": saved_reimbursement,
         }
         results.append(result)
 
@@ -1653,6 +1687,8 @@ def calculate_payslip_preview(request):
             raw_arrears = float(data.get("arrears", 0.0) or 0.0)
             arrears_type = str(data.get("arrears_type", "+")).strip().lower()
             arrears = -abs(raw_arrears) if arrears_type in ["-", "minus"] or raw_arrears < 0 else abs(raw_arrears)
+            incentives = float(data.get("incentives", 0.0) or 0.0)
+            reimbursement = float(data.get("reimbursement", 0.0) or 0.0)
 
             # A finance manager can manage any employee in the active companies
             employee = get_object_or_404(Employee, id=employee_id)
@@ -1673,6 +1709,8 @@ def calculate_payslip_preview(request):
                 travel_allowance=travel_allowance,
                 tds_deduction=tds_deduction,
                 arrears=arrears,
+                incentives=incentives,
+                reimbursement=reimbursement,
             )
             return JsonResponse({"status": "success", "breakdown": breakdown})
         except Exception as e:
@@ -1703,6 +1741,12 @@ def process_single_payroll(request):
         raw_arrears = float(request.POST.get("arrears") or 0.0)
         arrears_type = str(request.POST.get("arrears_type", "+")).strip().lower()
         arrears = -abs(raw_arrears) if arrears_type in ["-", "minus"] or raw_arrears < 0 else abs(raw_arrears)
+    incentives = 0.0
+    if request.POST.get("incentives_enabled") == "on":
+        incentives = float(request.POST.get("incentives") or 0.0)
+    reimbursement = 0.0
+    if request.POST.get("reimbursement_enabled") == "on":
+        reimbursement = float(request.POST.get("reimbursement") or 0.0)
 
     try:
         employee = get_object_or_404(Employee, id=employee_id)
@@ -1724,6 +1768,8 @@ def process_single_payroll(request):
             travel_allowance=travel_allowance,
             tds_deduction=tds_deduction,
             arrears=arrears,
+            incentives=incentives,
+            reimbursement=reimbursement,
             is_draft=True,
         )
         messages.success(request, f"Successfully generated draft payslip for {employee.user.get_full_name()}!")

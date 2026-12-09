@@ -41,6 +41,9 @@
                     {% elif request.company.slug == 'petabytz' %}
                     <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz Logo"
                         style="height: 60px; width: auto; max-width: 100%; border-radius: 8px;">
+                    {% elif request.company.slug == 'aironauts' %}
+                    <img src="{% static 'img/aironauts_logo.png' %}" alt="Aironauts Logo"
+                        style="height: 60px; width: auto; max-width: 100%; border-radius: 8px; background: #fff; padding: 6px 12px;">
                     {% elif request.company.logo %}
                     <img src="{{ request.company.logo.url }}" alt="{{ request.company.name }} Logo"
                         style="height: 60px; width: auto; max-width: 100%; border-radius: 8px;">

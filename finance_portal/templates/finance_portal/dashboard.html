@@ -654,6 +654,28 @@
                         </div>
                     </div>
 
+                    <div class="mb-4">
+                        <div class="form-check form-switch py-1 mb-2">
+                            <input class="form-check-input" type="checkbox" id="calc_incentives_enabled" name="incentives_enabled" onchange="toggleIncentivesInput()">
+                            <label class="form-check-label fw-bold text-slate-700 small" for="calc_incentives_enabled">Calculate with Incentive</label>
+                        </div>
+                        <div id="incentives_container" style="display: none;">
+                            <input type="number" name="incentives" id="calc_incentives" class="form-control"
+                                placeholder="Incentive Amount" step="0.01" value="0.00">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch py-1 mb-2">
+                            <input class="form-check-input" type="checkbox" id="calc_reimbursement_enabled" name="reimbursement_enabled" onchange="toggleReimbursementInput()">
+                            <label class="form-check-label fw-bold text-slate-700 small" for="calc_reimbursement_enabled">Calculate with Reimbursement</label>
+                        </div>
+                        <div id="reimbursement_container" style="display: none;">
+                            <input type="number" name="reimbursement" id="calc_reimbursement" class="form-control"
+                                placeholder="Reimbursement Amount" step="0.01" value="0.00">
+                        </div>
+                    </div>
+
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-view flex-grow-1 py-2" onclick="calculatePayslip()">
                             <i class="fas fa-calculator me-1"></i> Calculate
@@ -702,6 +724,14 @@
                     <div id="res_travel_allowance_section" class="d-flex justify-content-between mb-2" style="display: none !important;">
                         <span class="text-muted small">Travel Allowance:</span>
                         <span id="res_travel_allowance" class="fw-semibold text-success fw-bold"></span>
+                    </div>
+                    <div id="res_incentives_section" class="d-flex justify-content-between mb-2" style="display: none !important;">
+                        <span class="text-muted small">Incentive:</span>
+                        <span id="res_incentives" class="fw-semibold text-success fw-bold"></span>
+                    </div>
+                    <div id="res_reimbursement_section" class="d-flex justify-content-between mb-2" style="display: none !important;">
+                        <span class="text-muted small">Reimbursement:</span>
+                        <span id="res_reimbursement" class="fw-semibold text-success fw-bold"></span>
                     </div>
                     <div id="res_arrears_earnings_section" class="d-flex justify-content-between mb-2" style="display: none !important;">
                         <span class="text-muted small">Arrears (+):</span>
@@ -1137,6 +1167,16 @@
                                                     <input type="number" step="0.01" class="form-control travel-allowance-input"
                                                            value="{{ item.payslip.travel_allowance|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
                                                 </div>
+                                                <div class="col-6 mb-2">
+                                                    <label class="form-label small text-muted">Incentive</label>
+                                                    <input type="number" step="0.01" class="form-control incentives-input"
+                                                           value="{{ item.payslip.incentives|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
+                                                </div>
+                                                <div class="col-6 mb-2">
+                                                    <label class="form-label small text-muted">Reimbursement</label>
+                                                    <input type="number" step="0.01" class="form-control reimbursement-input"
+                                                           value="{{ item.payslip.reimbursement|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
+                                                </div>
                                                 <div class="col-12 mb-2">
                                                     <label class="form-label small text-muted">Arrears (+/-)</label>
                                                     <div class="input-group input-group-sm">
@@ -1465,6 +1505,16 @@
                                                     <input type="number" step="0.01" class="form-control travel-allowance-input"
                                                            value="{{ item.payslip.travel_allowance|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
                                                 </div>
+                                                <div class="col-6 mb-2">
+                                                    <label class="form-label small text-muted">Incentive</label>
+                                                    <input type="number" step="0.01" class="form-control incentives-input"
+                                                           value="{{ item.payslip.incentives|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
+                                                </div>
+                                                <div class="col-6 mb-2">
+                                                    <label class="form-label small text-muted">Reimbursement</label>
+                                                    <input type="number" step="0.01" class="form-control reimbursement-input"
+                                                           value="{{ item.payslip.reimbursement|default:'0.00' }}" data-id="{{ item.payslip.id }}" oninput="updateSummary('{{ item.payslip.id }}')">
+                                                </div>
                                                 <div class="col-12 mb-2">
                                                     <label class="form-label small text-muted">Arrears (+/-)</label>
                                                     <div class="input-group input-group-sm">
@@ -1741,6 +1791,8 @@
         const conveyance = parseFloat(row.querySelector('.conveyance-input').value) || 0;
         const special = parseFloat(row.querySelector('.special-input').value) || 0;
         const travelAllowance = parseFloat(row.querySelector('.travel-allowance-input').value) || 0;
+        const incentives = parseFloat(row.querySelector('.incentives-input') ? row.querySelector('.incentives-input').value : 0) || 0;
+        const reimbursement = parseFloat(row.querySelector('.reimbursement-input') ? row.querySelector('.reimbursement-input').value : 0) || 0;
         const pt = parseFloat(row.querySelector('.pt-input').value) || 0;
         const empPf = parseFloat(row.querySelector('.employee-pf-input').value) || 0;
         const erPf = parseFloat(row.querySelector('.employer-pf-input').value) || 0;
@@ -1751,8 +1803,8 @@
         const arrears = arrearsType === '-' ? -Math.abs(rawArrears) : Math.abs(rawArrears);
         const positiveArrears = arrears > 0 ? arrears : 0;
 
-        const gross = basic + hra + conveyance + special + travelAllowance + positiveArrears;
-        const net = (basic + hra + conveyance + special + travelAllowance + arrears) - empPf - erPf - pt - tds;
+        const gross = basic + hra + conveyance + special + travelAllowance + incentives + reimbursement + positiveArrears;
+        const net = (basic + hra + conveyance + special + travelAllowance + incentives + reimbursement + arrears) - empPf - erPf - pt - tds;
 
         document.getElementById(`gross-input-${id}`).value = gross.toFixed(2);
         document.getElementById(`net-input-${id}`).value = net.toFixed(2);
@@ -1765,6 +1817,8 @@
         const hra = parseFloat(row.querySelector('.hra-input').value) || 0;
         const conveyance = parseFloat(row.querySelector('.conveyance-input').value) || 0;
         const travelAllowance = parseFloat(row.querySelector('.travel-allowance-input').value) || 0;
+        const incentives = parseFloat(row.querySelector('.incentives-input') ? row.querySelector('.incentives-input').value : 0) || 0;
+        const reimbursement = parseFloat(row.querySelector('.reimbursement-input') ? row.querySelector('.reimbursement-input').value : 0) || 0;
         const pt = parseFloat(row.querySelector('.pt-input').value) || 0;
         const empPf = parseFloat(row.querySelector('.employee-pf-input').value) || 0;
         const erPf = parseFloat(row.querySelector('.employer-pf-input').value) || 0;
@@ -1775,15 +1829,15 @@
         const arrears = arrearsType === '-' ? -Math.abs(rawArrears) : Math.abs(rawArrears);
         const positiveArrears = arrears > 0 ? arrears : 0;
 
-        // Calculate residual special allowance: Special = Gross - Basic - HRA - Conveyance - TravelAllowance - positiveArrears
-        let special = gross - basic - hra - conveyance - travelAllowance - positiveArrears;
+        // Calculate residual special allowance: Special = Gross - Basic - HRA - Conveyance - TravelAllowance - Incentives - Reimbursement - positiveArrears
+        let special = gross - basic - hra - conveyance - travelAllowance - incentives - reimbursement - positiveArrears;
         if (special < 0) {
             special = 0;
         }
         row.querySelector('.special-input').value = special.toFixed(2);
 
-        // Net = (Basic + HRA + Conveyance + Special + TravelAllowance + Arrears) - Employee PF - Employer PF - PT - TDS
-        const net = (basic + hra + conveyance + special + travelAllowance + arrears) - empPf - erPf - pt - tds;
+        // Net = (Basic + HRA + Conveyance + Special + TravelAllowance + Incentives + Reimbursement + Arrears) - Employee PF - Employer PF - PT - TDS
+        const net = (basic + hra + conveyance + special + travelAllowance + incentives + reimbursement + arrears) - empPf - erPf - pt - tds;
         document.getElementById(`net-input-${id}`).value = net.toFixed(2);
     }
 
@@ -1837,6 +1891,8 @@
                 annual_ctc: newCTC,
                 worked_days: workedDays,
                 travel_allowance: parseFloat(row.querySelector('.travel-allowance-input').value) || 0,
+                incentives: parseFloat(row.querySelector('.incentives-input') ? row.querySelector('.incentives-input').value : 0) || 0,
+                reimbursement: parseFloat(row.querySelector('.reimbursement-input') ? row.querySelector('.reimbursement-input').value : 0) || 0,
                 tds_deduction: parseFloat(row.querySelector('.tds-input').value) || 0,
                 arrears: arrears,
                 pf_enabled: pfEnabled
@@ -1854,6 +1910,12 @@
                 row.querySelector('.employer-pf-input').value = data.employer_pf;
                 row.querySelector('.pt-input').value = data.professional_tax;
                 row.querySelector('.travel-allowance-input').value = data.travel_allowance.toFixed(2);
+                if (row.querySelector('.incentives-input') && data.incentives !== undefined) {
+                    row.querySelector('.incentives-input').value = data.incentives.toFixed(2);
+                }
+                if (row.querySelector('.reimbursement-input') && data.reimbursement !== undefined) {
+                    row.querySelector('.reimbursement-input').value = data.reimbursement.toFixed(2);
+                }
                 row.querySelector('.tds-input').value = data.tds_deduction.toFixed(2);
 
                 if (data.arrears !== undefined) {
@@ -1920,6 +1982,8 @@
             conveyance_allowance: parseFloat(row.querySelector('.conveyance-input').value) || 0,
             special_allowance: parseFloat(row.querySelector('.special-input').value) || 0,
             travel_allowance: parseFloat(row.querySelector('.travel-allowance-input').value) || 0,
+            incentives: parseFloat(row.querySelector('.incentives-input') ? row.querySelector('.incentives-input').value : 0) || 0,
+            reimbursement: parseFloat(row.querySelector('.reimbursement-input') ? row.querySelector('.reimbursement-input').value : 0) || 0,
             arrears: arrears,
             professional_tax: parseFloat(row.querySelector('.pt-input').value) || 0,
             employee_pf: parseFloat(row.querySelector('.employee-pf-input').value) || 0,
@@ -2003,6 +2067,8 @@
                 annual_ctc: newCTC,
                 worked_days: parseFloat(row.querySelector('.worked-days-input').value) || 0,
                 travel_allowance: parseFloat(row.querySelector('.travel-allowance-input').value) || 0,
+                incentives: parseFloat(row.querySelector('.incentives-input') ? row.querySelector('.incentives-input').value : 0) || 0,
+                reimbursement: parseFloat(row.querySelector('.reimbursement-input') ? row.querySelector('.reimbursement-input').value : 0) || 0,
                 tds_deduction: parseFloat(row.querySelector('.tds-input').value) || 0
             })
         })
@@ -2019,6 +2085,12 @@
                 row.querySelector('.employer-pf-input').value = data.employer_pf;
                 row.querySelector('.pt-input').value = data.professional_tax;
                 row.querySelector('.travel-allowance-input').value = data.travel_allowance.toFixed(2);
+                if (row.querySelector('.incentives-input') && data.incentives !== undefined) {
+                    row.querySelector('.incentives-input').value = data.incentives.toFixed(2);
+                }
+                if (row.querySelector('.reimbursement-input') && data.reimbursement !== undefined) {
+                    row.querySelector('.reimbursement-input').value = data.reimbursement.toFixed(2);
+                }
                 row.querySelector('.tds-input').value = data.tds_deduction.toFixed(2);
 
                 document.getElementById(`gross-input-${id}`).value = data.gross.toFixed(2);
@@ -2241,6 +2313,28 @@
             });
         }
 
+        // Incentives input handler
+        const incentivesInput = document.getElementById('calc_incentives');
+        if (incentivesInput) {
+            incentivesInput.addEventListener('input', function () {
+                const calcResults = document.getElementById('calcResults');
+                if (calcResults && calcResults.style.display !== 'none') {
+                    calculatePayslip();
+                }
+            });
+        }
+
+        // Reimbursement input handler
+        const reimbursementInput = document.getElementById('calc_reimbursement');
+        if (reimbursementInput) {
+            reimbursementInput.addEventListener('input', function () {
+                const calcResults = document.getElementById('calcResults');
+                if (calcResults && calcResults.style.display !== 'none') {
+                    calculatePayslip();
+                }
+            });
+        }
+
         // Hide results on outside click
         document.addEventListener('click', function (e) {
             if (searchInput && resultsBox && !searchInput.contains(e.target) && !resultsBox.contains(e.target)) {
@@ -2431,6 +2525,42 @@
                 toggleArrearsInputSilent();
             }
 
+            // Restore or reset Incentive when selecting employee
+            const incentivesEnabledInput = document.getElementById('calc_incentives_enabled');
+            const incentivesInput = document.getElementById('calc_incentives');
+            if (incentivesEnabledInput) {
+                if (emp.has_payslip && emp.saved_incentives > 0) {
+                    incentivesEnabledInput.checked = true;
+                    if (incentivesInput) {
+                        incentivesInput.value = emp.saved_incentives.toFixed(2);
+                    }
+                } else {
+                    incentivesEnabledInput.checked = false;
+                    if (incentivesInput) {
+                        incentivesInput.value = '0.00';
+                    }
+                }
+                toggleIncentivesInputSilent();
+            }
+
+            // Restore or reset Reimbursement when selecting employee
+            const reimbursementEnabledInput = document.getElementById('calc_reimbursement_enabled');
+            const reimbursementInput = document.getElementById('calc_reimbursement');
+            if (reimbursementEnabledInput) {
+                if (emp.has_payslip && emp.saved_reimbursement > 0) {
+                    reimbursementEnabledInput.checked = true;
+                    if (reimbursementInput) {
+                        reimbursementInput.value = emp.saved_reimbursement.toFixed(2);
+                    }
+                } else {
+                    reimbursementEnabledInput.checked = false;
+                    if (reimbursementInput) {
+                        reimbursementInput.value = '0.00';
+                    }
+                }
+                toggleReimbursementInputSilent();
+            }
+
             resultsBox.classList.remove('show');
 
             if (emp.annual_ctc) {
@@ -2462,6 +2592,26 @@
     function toggleArrearsInputSilent() {
         const isChecked = document.getElementById('calc_arrears_enabled').checked;
         const container = document.getElementById('arrears_container');
+        if (isChecked) {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    function toggleIncentivesInputSilent() {
+        const isChecked = document.getElementById('calc_incentives_enabled').checked;
+        const container = document.getElementById('incentives_container');
+        if (isChecked) {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    function toggleReimbursementInputSilent() {
+        const isChecked = document.getElementById('calc_reimbursement_enabled').checked;
+        const container = document.getElementById('reimbursement_container');
         if (isChecked) {
             container.style.display = 'block';
         } else {
@@ -2523,6 +2673,40 @@
         }
     }
 
+    function toggleIncentivesInput() {
+        const isChecked = document.getElementById('calc_incentives_enabled').checked;
+        const container = document.getElementById('incentives_container');
+        const input = document.getElementById('calc_incentives');
+        if (isChecked) {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+            input.value = '0.00';
+        }
+
+        const calcResults = document.getElementById('calcResults');
+        if (calcResults && calcResults.style.display !== 'none') {
+            calculatePayslip();
+        }
+    }
+
+    function toggleReimbursementInput() {
+        const isChecked = document.getElementById('calc_reimbursement_enabled').checked;
+        const container = document.getElementById('reimbursement_container');
+        const input = document.getElementById('calc_reimbursement');
+        if (isChecked) {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+            input.value = '0.00';
+        }
+
+        const calcResults = document.getElementById('calcResults');
+        if (calcResults && calcResults.style.display !== 'none') {
+            calculatePayslip();
+        }
+    }
+
     function calculatePayslip() {
         const employeeId = document.getElementById('calc_employee_id').value;
         const annualCTC = document.getElementById('calc_annual_ctc').value;
@@ -2535,6 +2719,10 @@
         const arrearsEnabled = document.getElementById('calc_arrears_enabled').checked;
         const arrears = arrearsEnabled ? (parseFloat(document.getElementById('calc_arrears').value) || 0) : 0;
         const arrearsType = arrearsEnabled ? document.getElementById('calc_arrears_type').value : '+';
+        const incentivesEnabled = document.getElementById('calc_incentives_enabled').checked;
+        const incentives = incentivesEnabled ? (parseFloat(document.getElementById('calc_incentives').value) || 0) : 0;
+        const reimbursementEnabled = document.getElementById('calc_reimbursement_enabled').checked;
+        const reimbursement = reimbursementEnabled ? (parseFloat(document.getElementById('calc_reimbursement').value) || 0) : 0;
         const month = "{{ selected_month }}";
         const year = "{{ selected_year }}";
 
@@ -2558,6 +2746,8 @@
                 tds_deduction: tdsDeduction,
                 arrears: arrears,
                 arrears_type: arrearsType,
+                incentives: incentives,
+                reimbursement: reimbursement,
                 month: month,
                 year: year
             })
@@ -2594,6 +2784,24 @@
                     document.getElementById('res_travel_allowance').innerText = symbol + travelAllowanceVal.toLocaleString();
                 } else {
                     travelAllowanceSection.style.setProperty('display', 'none', 'important');
+                }
+
+                const incentivesSection = document.getElementById('res_incentives_section');
+                const incentivesVal = res.incentives || 0;
+                if (incentivesVal > 0) {
+                    incentivesSection.style.setProperty('display', 'flex', 'important');
+                    document.getElementById('res_incentives').innerText = symbol + incentivesVal.toLocaleString();
+                } else {
+                    incentivesSection.style.setProperty('display', 'none', 'important');
+                }
+
+                const reimbursementSection = document.getElementById('res_reimbursement_section');
+                const reimbursementVal = res.reimbursement || 0;
+                if (reimbursementVal > 0) {
+                    reimbursementSection.style.setProperty('display', 'flex', 'important');
+                    document.getElementById('res_reimbursement').innerText = symbol + reimbursementVal.toLocaleString();
+                } else {
+                    reimbursementSection.style.setProperty('display', 'none', 'important');
                 }
 
                 // Arrears in earnings (if positive)

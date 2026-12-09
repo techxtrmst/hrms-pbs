@@ -2524,6 +2524,8 @@
                 <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw" alt="Bluebix" style="background:#fff;padding:3px;border-radius:6px;">
                 {% elif request.user.company.slug == 'petabytz' %}
                 <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz">
+                {% elif request.user.company.slug == 'aironauts' %}
+                <img src="{% static 'img/aironauts_logo.png' %}" alt="Aironauts" style="background:#fff;padding:3px 6px;border-radius:6px;">
                 {% elif request.user.company.logo %}
                 <img src="{{ request.user.company.logo.url }}" alt="{{ request.user.company.name }}">
                 {% else %}
@@ -2533,9 +2535,11 @@
                 <img src="{% static 'img/petabytz_logo.jpg' %}" alt="PetaBytz">
             {% endif %}
           </div>
+          {% if request.user.company.slug != 'aironauts' %}
           <div class="fade">
             <span class="brand">{% if request.user.company %}{{ request.user.company.name }}{% else %}PetaBytz{% endif %}</span>
           </div>
+          {% endif %}
         </div>
 
         <label class="search" id="searchBox" data-tip="Search menu">
@@ -2718,7 +2722,7 @@
           {% endif %}
           <div class="acts">
             <a class="act" href="{% url 'change_password' %}" data-tip="Change password"><svg class="ic"><use href="#i-key"/></svg><span class="fade">Password</span></a>
-            <button class="act out" id="out" type="button" data-tip="Hold to log out" aria-label="Log out (press and hold)"><svg class="ic"><use href="#i-out"/></svg><span class="fade" id="outLbl">Log out</span></button>
+            <button class="act out" id="out" type="button" data-tip="Log out" aria-label="Log out"><svg class="ic"><use href="#i-out"/></svg><span class="fade" id="outLbl">Log out</span></button>
           </div>
           <form id="sidebarLogoutForm" action="{% url 'logout' %}" method="post" style="display:none">{% csrf_token %}</form>
         </div>
@@ -4405,21 +4409,11 @@
             }
 
             const out = $('#out'), lbl = $('#outLbl'), logoutForm = $('#sidebarLogoutForm');
-            if (out && lbl) {
-                let t0 = 0, raf = 0;
-                function hold() {
-                    if (t0) return; t0 = performance.now(); lbl.textContent = 'Keep holding';
-                    (function f() {
-                        const p = Math.min((performance.now() - t0) / 800, 1); out.style.setProperty('--hold', p);
-                        if (p >= 1) { lbl.textContent = 'Signed out'; if (logoutForm) logoutForm.submit(); return; }
-                        raf = requestAnimationFrame(f);
-                    })();
-                }
-                function release() { cancelAnimationFrame(raf); t0 = 0; out.style.setProperty('--hold', 0); lbl.textContent = 'Log out'; }
-                out.addEventListener('pointerdown', hold);
-                ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => out.addEventListener(ev, release));
-                out.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); hold(); } });
-                out.addEventListener('keyup', release);
+            if (out && logoutForm) {
+                out.addEventListener('click', () => {
+                    if (lbl) lbl.textContent = 'Signing out...';
+                    logoutForm.submit();
+                });
             }
 
             const btnUp = $('#navScrollUp'), btnDown = $('#navScrollDown'), scrollBar = $('#navScrollBar');

@@ -118,13 +118,14 @@ class EmployeeListView(LoginRequiredMixin, ListView):
             # Apply search and department filter on the backend for exporting
             search_query = request.GET.get("search")
             if search_query:
-                queryset = queryset.filter(
-                    Q(user__first_name__icontains=search_query)
-                    | Q(user__last_name__icontains=search_query)
-                    | Q(user__email__icontains=search_query)
-                    | Q(designation__icontains=search_query)
-                    | Q(pseudo_name__icontains=search_query)
-                )
+                for term in search_query.split():
+                    queryset = queryset.filter(
+                        Q(user__first_name__icontains=term)
+                        | Q(user__last_name__icontains=term)
+                        | Q(user__email__icontains=term)
+                        | Q(designation__icontains=term)
+                        | Q(pseudo_name__icontains=term)
+                    )
 
             department_filter = request.GET.get("department")
             if department_filter:
@@ -2063,8 +2064,11 @@ def employee_detail(request, pk):
         total_days = len(full_history)
         present = 0
         wfh = 0
+        half_day = 0
         leave = 0
         absent = 0
+        weekly_off = 0
+        holiday = 0
 
         for item in full_history:
             status = item.status if isinstance(item, Attendance) else item.get("status")
@@ -2073,10 +2077,60 @@ def employee_detail(request, pk):
                 present += 1
             elif status == "WFH":
                 wfh += 1
+            elif status == "HALF_DAY":
+                half_day += 1
             elif status == "LEAVE":
                 leave += 1
             elif status in ["ABSENT", "MISSED"]:
                 absent += 1
+            elif status == "WEEKLY_OFF":
+                weekly_off += 1
+            elif status == "HOLIDAY":
+                holiday += 1
+
+        late_logins = sum(
+            1 for att in attendance_list if att.is_late or (att.late_by_minutes and att.late_by_minutes > 0)
+        )
+        early_logouts = sum(
+            1
+            for att in attendance_list
+            if att.is_early_departure or (att.early_departure_minutes and att.early_departure_minutes > 0)
+        )
+        working_days = max(0, total_days - weekly_off - holiday)
+        attendance_rate = round(((present + wfh + 0.5 * half_day) / working_days * 100), 1) if working_days > 0 else 0
+        raw_payable_days = present + wfh + leave + weekly_off + holiday + (0.5 * half_day)
+        payable_days = (
+            int(raw_payable_days) if raw_payable_days == int(raw_payable_days) else round(raw_payable_days, 1)
+        )
+
+        # Month-filtered Leave Requests (all statuses)
+        month_leaves = list(
+            LeaveRequest.objects.filter(employee=employee, start_date__lte=end_date, end_date__gte=start_date).order_by(
+                "-start_date", "-created_at"
+            )
+        )
+        leave_stats = {
+            "total": len(month_leaves),
+            "approved": sum(1 for lr in month_leaves if lr.status == "APPROVED"),
+            "pending": sum(1 for lr in month_leaves if lr.status == "PENDING"),
+            "rejected": sum(1 for lr in month_leaves if lr.status == "REJECTED"),
+        }
+        leave_balance = getattr(employee, "leave_balance", None)
+
+        # Month-filtered Regularization Requests
+        from .models import RegularizationRequest
+
+        regularization_requests = list(
+            RegularizationRequest.objects.filter(employee=employee, date__range=[start_date, end_date]).order_by(
+                "-date", "-created_at"
+            )
+        )
+        reg_stats = {
+            "total": len(regularization_requests),
+            "approved": sum(1 for r in regularization_requests if r.status == "APPROVED"),
+            "pending": sum(1 for r in regularization_requests if r.status == "PENDING"),
+            "rejected": sum(1 for r in regularization_requests if r.status == "REJECTED"),
+        }
 
         # Location Data for Map (Today's path or last active day)
         # Reuse already-fetched attendance_list (ordered by -date)
@@ -2178,14 +2232,29 @@ def employee_detail(request, pk):
             "employee": employee,
             "attendance_history": full_history,
             "current_month": start_date.strftime("%B"),
+            "current_month_num": month,
             "current_year": year,
+            "year_options": [today.year - 2, today.year - 1, today.year, today.year + 1],
             "stats": {
                 "total": total_days,
                 "present": present,
                 "wfh": wfh,
+                "half_day": half_day,
                 "leave": leave,
                 "absent": absent,
+                "weekly_off": weekly_off,
+                "holiday": holiday,
+                "working_days": working_days,
+                "late_logins": late_logins,
+                "early_logouts": early_logouts,
+                "attendance_rate": attendance_rate,
+                "payable_days": payable_days,
             },
+            "month_leaves": month_leaves,
+            "leave_stats": leave_stats,
+            "leave_balance": leave_balance,
+            "regularization_requests": regularization_requests,
+            "reg_stats": reg_stats,
             "map_data": json.dumps(map_data),
             "map_date": map_date,
             "probation_date": probation_date,
@@ -3550,6 +3619,11 @@ class RegularizationCreateView(LoginRequiredMixin, CreateView):
     template_name = "employees/regularization_form.html"
     success_url = reverse_lazy("regularization_list")  # Redirect to list or profile
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
     def get_initial(self):
         initial = super().get_initial()
         date_param = self.request.GET.get("date")
@@ -3723,11 +3797,12 @@ class RegularizationListView(LoginRequiredMixin, ListView):
         if employee_filter:
             from django.db.models import Q
 
-            qs = qs.filter(
-                Q(employee__user__first_name__icontains=employee_filter)
-                | Q(employee__user__last_name__icontains=employee_filter)
-                | Q(employee__badge_id__icontains=employee_filter)
-            )
+            for term in employee_filter.split():
+                qs = qs.filter(
+                    Q(employee__user__first_name__icontains=term)
+                    | Q(employee__user__last_name__icontains=term)
+                    | Q(employee__badge_id__icontains=term)
+                )
 
         if start_date_filter:
             qs = qs.filter(date__gte=start_date_filter)

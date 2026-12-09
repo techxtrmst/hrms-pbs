@@ -966,14 +966,10 @@ body {
               {% endif %}
             </div>
             <div class="kp-field-label" style="margin-bottom:12px;">Working Days</div>
-            <div class="d-flex gap-2">
-              <span class="kp-day {% if not employee.week_off_sunday %}on{% else %}off{% endif %}">Sun</span>
-              <span class="kp-day {% if not employee.week_off_monday %}on{% else %}off{% endif %}">Mon</span>
-              <span class="kp-day {% if not employee.week_off_tuesday %}on{% else %}off{% endif %}">Tue</span>
-              <span class="kp-day {% if not employee.week_off_wednesday %}on{% else %}off{% endif %}">Wed</span>
-              <span class="kp-day {% if not employee.week_off_thursday %}on{% else %}off{% endif %}">Thu</span>
-              <span class="kp-day {% if not employee.week_off_friday %}on{% else %}off{% endif %}">Fri</span>
-              <span class="kp-day {% if not employee.week_off_saturday %}on{% else %}off{% endif %}">Sat</span>
+            <div class="d-flex flex-wrap gap-2">
+              {% for day in employee.get_working_days_display %}
+              <span class="kp-day {% if day.is_working %}on{% else %}off{% endif %}">{{ day.label }}</span>
+              {% endfor %}
             </div>
             {% else %}
             <div class="kp-empty"><i class="fas fa-clock fa-2x mb-2" style="opacity:0.25;"></i><p>No shift assigned. Contact HR.</p></div>

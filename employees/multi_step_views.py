@@ -336,6 +336,24 @@ def add_employee_step3(request):
             # Create Employee
             from datetime import datetime
 
+            # Inherit Location's week-off config if configured
+            week_off_defaults = {}
+            if personal_data.get("location_id"):
+                from companies.models import LocationWeekOff
+
+                loc_wo = LocationWeekOff.objects.filter(location_id=personal_data["location_id"]).first()
+                if loc_wo:
+                    week_off_defaults = {
+                        "week_off_monday": loc_wo.monday,
+                        "week_off_tuesday": loc_wo.tuesday,
+                        "week_off_wednesday": loc_wo.wednesday,
+                        "week_off_thursday": loc_wo.thursday,
+                        "week_off_friday": loc_wo.friday,
+                        "week_off_saturday": loc_wo.saturday,
+                        "week_off_sunday": loc_wo.sunday,
+                        "week_off_rules": loc_wo.week_off_rules or {},
+                    }
+
             # Finance
             annual_ctc = finance_data.get("annual_ctc")
             employee = Employee.objects.create(
@@ -370,6 +388,7 @@ def add_employee_step3(request):
                 pan_number=finance_data.get("pan_number"),
                 pf_enabled=finance_data.get("pf_enabled", False),
                 annual_ctc=annual_ctc,
+                **week_off_defaults,
             )
 
             # Create CTC Change/Initial Entry in WorkHistory

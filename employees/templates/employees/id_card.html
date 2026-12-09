@@ -25,6 +25,8 @@
                         {% elif company.slug == 'bluebix' %}
                         <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw"
                             alt="Bluebix" class="company-logo">
+                        {% elif company.slug == 'aironauts' %}
+                        <img src="{% static 'img/aironauts_logo.png' %}" alt="Aironauts" class="company-logo">
                         {% elif company.logo %}
                         <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="company-logo">
                         {% else %}

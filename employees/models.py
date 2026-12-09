@@ -162,6 +162,11 @@ class Employee(models.Model):
     week_off_friday = models.BooleanField(default=False, help_text="Friday is week-off")
     week_off_saturday = models.BooleanField(default=True, help_text="Saturday is week-off")
     week_off_sunday = models.BooleanField(default=True, help_text="Sunday is week-off")
+    week_off_rules = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Optional per-weekday week-of-month rules, e.g. {'5': [2, 4]} for 2nd & 4th Saturday.",
+    )
 
     # Email Notification Tracking
     last_birthday_email_year = models.IntegerField(null=True, blank=True, help_text="Year of last sent birthday email")
@@ -176,8 +181,14 @@ class Employee(models.Model):
         return f"{self.user.get_full_name()} ({self.designation})"
 
     def is_week_off(self, date):
-        """Check if the given date is a week-off for this employee"""
+        """Check if the given date is a week-off for this employee (supports week-of-month rules)."""
         day_of_week = date.weekday()  # 0=Monday, 6=Sunday
+        rules = self.week_off_rules or {}
+        day_key = str(day_of_week)
+        if day_key in rules and isinstance(rules[day_key], list) and len(rules[day_key]) > 0:
+            week_of_month = ((date.day - 1) // 7) + 1
+            return week_of_month in rules[day_key]
+
         week_off_map = {
             0: self.week_off_monday,
             1: self.week_off_tuesday,
@@ -188,6 +199,60 @@ class Employee(models.Model):
             6: self.week_off_sunday,
         }
         return week_off_map.get(day_of_week, False)
+
+    def get_week_off_summary(self):
+        """Return a human-readable summary of this employee's week-off schedule."""
+        day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        ordinals = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th"}
+        flags = [
+            self.week_off_monday,
+            self.week_off_tuesday,
+            self.week_off_wednesday,
+            self.week_off_thursday,
+            self.week_off_friday,
+            self.week_off_saturday,
+            self.week_off_sunday,
+        ]
+        rules = self.week_off_rules or {}
+        parts = []
+        for idx, name in enumerate(day_names):
+            weeks = rules.get(str(idx))
+            if isinstance(weeks, list) and len(weeks) > 0:
+                w_str = "&".join(ordinals.get(int(w), str(w)) for w in sorted(weeks))
+                parts.append(f"{w_str} {name}")
+            elif flags[idx]:
+                parts.append(name)
+        return ", ".join(parts) if parts else "None"
+
+    def get_working_days_display(self):
+        """Return working day badges, including partial week-of-month days like 'Sat (1st, 3rd, 5th)'."""
+        day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        ordinals = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th"}
+        flags = [
+            self.week_off_monday,
+            self.week_off_tuesday,
+            self.week_off_wednesday,
+            self.week_off_thursday,
+            self.week_off_friday,
+            self.week_off_saturday,
+            self.week_off_sunday,
+        ]
+        rules = self.week_off_rules or {}
+        working_days = []
+        for idx, name in enumerate(day_names):
+            weeks = rules.get(str(idx))
+            if isinstance(weeks, list) and len(weeks) > 0:
+                off_set = {int(w) for w in weeks}
+                if len(off_set) < 5:
+                    off_str = "&".join(ordinals.get(w, str(w)) for w in sorted(off_set))
+                    working_days.append({"label": f"{name} (except {off_str})", "partial": True, "is_working": True})
+                else:
+                    working_days.append({"label": name, "partial": False, "is_working": False})
+            elif not flags[idx]:
+                working_days.append({"label": name, "partial": False, "is_working": True})
+            else:
+                working_days.append({"label": name, "partial": False, "is_working": False})
+        return working_days
 
     def get_probation_status(self):
         """
@@ -278,6 +343,9 @@ class Employee(models.Model):
                 else:
                     # Default prefix for other companies in Hyderabad
                     prefix = "EMPHYD"
+            elif "DHAKA" in location_name or "BANGLADESH" in location_name:
+                company_code = self.company.name[:3].upper()
+                prefix = f"{company_code}DHAKA"
             else:
                 # For other locations, use first 3 letters of company + first 3 of location
                 company_code = self.company.name[:3].upper()
@@ -1934,6 +2002,7 @@ class Payslip(models.Model):
         max_digits=12, decimal_places=2, default=0, verbose_name="Medical Allowance"
     )
     travel_allowance = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    reimbursement = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     monthly_gross = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     gross_salary = models.DecimalField(max_digits=12, decimal_places=2, default=0)
 

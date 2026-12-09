@@ -443,7 +443,8 @@ class RegularizationRequestForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
         super().__init__(*args, **kwargs)
         # Make all fields required
         self.fields["date"].required = True
@@ -452,12 +453,35 @@ class RegularizationRequestForm(forms.ModelForm):
         self.fields["check_out"].required = True
         self.fields["reason"].required = True
 
-        # Add required attribute to widgets
+        # Add required attribute to widgets and restrict date to today or earlier
         self.fields["date"].widget.attrs["required"] = True
+        self.fields["date"].widget.attrs["max"] = self._get_max_allowed_date().isoformat()
         self.fields["change_type"].widget.attrs["required"] = True
         self.fields["check_in"].widget.attrs["required"] = True
         self.fields["check_out"].widget.attrs["required"] = True
         self.fields["reason"].widget.attrs["required"] = True
+
+    def _get_max_allowed_date(self):
+        """Return today's date in the employee's attendance timezone."""
+        import pytz
+        from django.utils import timezone
+
+        from core.utils import get_user_timezone
+
+        company = getattr(self.user, "company", None) if self.user else None
+        tz_name = get_user_timezone(self.user, company)
+        try:
+            local_tz = pytz.timezone(tz_name)
+            return timezone.now().astimezone(local_tz).date()
+        except pytz.UnknownTimeZoneError:
+            return timezone.localdate()
+
+    def clean_date(self):
+        """Prevent regularization requests for future dates."""
+        selected_date = self.cleaned_data.get("date")
+        if selected_date and selected_date > self._get_max_allowed_date():
+            raise forms.ValidationError("You cannot request regularization for a future date.")
+        return selected_date
 
     def clean(self):
         cleaned_data = super().clean()

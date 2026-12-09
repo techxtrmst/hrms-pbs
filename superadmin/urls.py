@@ -12,6 +12,7 @@ urlpatterns = [
     path("api/test-biometric-sync/", views.test_biometric_sync_api, name="test_biometric_sync_api"),
     # Drill-down views
     path("companies/create/", views.create_company_view, name="company_create"),
+    path("companies/transfer-employees/", views.transfer_employees_view, name="transfer_employees"),
     path("companies/", views.company_list_view, name="companies"),
     path("employees/", views.employee_list_view, name="employees"),
     path("attendance/today/", views.attendance_today_view, name="attendance_today"),

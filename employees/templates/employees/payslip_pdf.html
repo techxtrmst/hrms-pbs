@@ -186,6 +186,8 @@
                 {% else %}
                 {% if "SOFTSTANDARD" in branding.name or "RMINDS" in branding.name %}
                 <img src="https://softstandard.com/wp-content/uploads/2016/05/logo.jpg" class="logo">
+                {% elif "AIRONAUTS" in branding.name %}
+                <img src="{% static 'img/aironauts_logo.png' %}" class="logo">
                 {% else %}
                 <img src="https://media.licdn.com/dms/image/v2/D560BAQE9Kwch-NT0WQ/company-logo_200_200/company-logo_200_200/0/1665120774767/petabytz_technologies_logo?e=2147483647&v=beta&t=fQbdSHkcjGe3nkyRCM9OzU41lDlU9awEe6zLkfmIBzI"
                     class="logo">
@@ -292,6 +294,18 @@
                     <tr>
                         <td style="padding: 2px 0;">Travel Allowance</td>
                         <td style="text-align: right; padding: 2px 0;">{{ payslip.travel_allowance|floatformat:2 }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if payslip.incentives > 0 %}
+                    <tr>
+                        <td style="padding: 2px 0;">Incentive</td>
+                        <td style="text-align: right; padding: 2px 0;">{{ payslip.incentives|floatformat:2 }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if payslip.reimbursement > 0 %}
+                    <tr>
+                        <td style="padding: 2px 0;">Reimbursement</td>
+                        <td style="text-align: right; padding: 2px 0;">{{ payslip.reimbursement|floatformat:2 }}</td>
                     </tr>
                     {% endif %}
                     {% if arrears_rounded > 0 %}

@@ -7,7 +7,7 @@
     <div class="row mb-4">
         <div class="col-12">
             <h2 class="fw-bold text-dark">Week-Off Configuration</h2>
-            <p class="text-secondary">Configure weekly off days for employees based on location.</p>
+            <p class="text-secondary">Set weekly offs (including 2nd &amp; 4th Saturday, 1st &amp; 3rd Saturday, or custom days) for an entire company, a location, or selected employees.</p>
         </div>
     </div>
 
@@ -31,101 +31,113 @@
     </div>
 
     {% if selected_location %}
-    <form method="post">
+    <form method="post" id="weekOffForm">
         {% csrf_token %}
 
         <!-- Configuration Card -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
-            <div class="card-header bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold" style="color: #4f46e5;">
-                    <i class="fas fa-calendar-alt me-2"></i>
-                    {% if selected_employee %}
-                    Configure Week-Offs for <span class="text-dark">{{ selected_employee.user.get_full_name }}</span>
-                    {% else %}
-                    Configure Week-Offs for {{ selected_location.name }}
-                    {% endif %}
-                </h5>
+        <div class="card border-0 shadow-sm mb-4 wo-config-card">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="wo-header-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">
+                            {% if selected_employee %}
+                            Week-Offs for <span class="text-primary">{{ selected_employee.user.get_full_name }}</span>
+                            {% else %}
+                            Week-Offs for {{ selected_location.name }}
+                            {% endif %}
+                        </h5>
+                        <small class="text-muted">Configure weekly non-working days and monthly week-off rules</small>
+                    </div>
+                </div>
                 {% if selected_employee %}
-                <a href="?location={{ selected_location.id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <a href="?location={{ selected_location.id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-medium">
                     <i class="fas fa-undo me-1"></i> Back to Location Config
                 </a>
                 {% endif %}
             </div>
             <div class="card-body p-4">
-                <div class="d-flex flex-wrap gap-3 justify-content-center py-3">
-                    <!-- Monday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.monday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-monday" name="monday">
-                        <label class="btn btn-outline-primary day-label" for="btn-monday">Mon</label>
-                    </div>
-                    <!-- Tuesday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.tuesday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-tuesday" name="tuesday">
-                        <label class="btn btn-outline-primary day-label" for="btn-tuesday">Tue</label>
-                    </div>
-                    <!-- Wednesday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.wednesday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-wednesday" name="wednesday">
-                        <label class="btn btn-outline-primary day-label" for="btn-wednesday">Wed</label>
-                    </div>
-                    <!-- Thursday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.thursday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-thursday" name="thursday">
-                        <label class="btn btn-outline-primary day-label" for="btn-thursday">Thu</label>
-                    </div>
-                    <!-- Friday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.friday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-friday" name="friday">
-                        <label class="btn btn-outline-primary day-label" for="btn-friday">Fri</label>
-                    </div>
-                    <!-- Saturday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.saturday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-saturday" name="saturday">
-                        <label class="btn btn-outline-primary day-label" for="btn-saturday">Sat</label>
-                    </div>
-                    <!-- Sunday -->
-                    <div class="day-checkbox-wrapper">
-                        <input {% if config.sunday %}checked{% endif %} type="checkbox" class="btn-check"
-                            id="btn-sunday" name="sunday">
-                        <label class="btn btn-outline-primary day-label" for="btn-sunday">Sun</label>
-                    </div>
+                <!-- Compact 7-Day Horizontal Bar -->
+                <div class="wo-days-bar mb-3">
+                    {% for d in day_configs %}
+                    <label class="wo-day-chip {% if d.enabled %}day-card-active{% endif %}" for="day-toggle-{{ d.idx }}" data-day-idx="{{ d.idx }}">
+                        <input class="form-check-input day-toggle wo-chip-check" type="checkbox" role="switch"
+                            id="day-toggle-{{ d.idx }}" name="{{ d.key }}"
+                            {% if d.enabled %}checked{% endif %}>
+                        <span class="wo-chip-abbr">{{ d.short }}</span>
+                        <span class="wo-chip-name">{{ d.label }}</span>
+                    </label>
+                    {% endfor %}
                 </div>
-                <!-- Formatter Safe Update applied 4 (attributes first) -->
-                <div class="text-center mt-3 text-muted small">
-                    <i class="fas fa-info-circle me-1"></i> Selected days will be marked as <strong>Week Off</strong>
-                    (Non-working days).
+
+                <!-- Compact Week-of-Month Rules (only shown for enabled days) -->
+                <div class="wo-rules-wrap">
+                    {% for d in day_configs %}
+                    <div class="week-picker wo-rule-row {% if not d.enabled %}d-none{% endif %}" id="week-picker-{{ d.idx }}">
+                        <span class="wo-rule-day">{{ d.short }}</span>
+                        <div class="wo-week-pills">
+                            {% for w_num, w_label in week_numbers %}
+                            <input type="checkbox" class="btn-check week-check"
+                                id="w-{{ d.idx }}-{{ w_num }}" name="weeks_{{ d.idx }}" value="{{ w_num }}"
+                                {% if w_num in d.weeks %}checked{% endif %}>
+                            <label class="btn week-pill"
+                                for="w-{{ d.idx }}-{{ w_num }}">{{ w_label }}</label>
+                            {% endfor %}
+                        </div>
+                        <span class="wo-week-hint">All if empty</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="wo-info-note mt-3">
+                    <i class="fas fa-info-circle me-2 text-primary"></i>
+                    <span>Click any day to mark it as <strong>Week Off</strong>, then optionally pick specific weeks (e.g. <strong>2nd &amp; 4th</strong> Saturday).</span>
                 </div>
             </div>
         </div>
 
-        <!-- Employees List -->
+        <!-- Employees List & Apply Actions -->
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
-            <div class="card-header bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold text-secondary"><i class="fas fa-users me-2"></i> Affected Employees ({{ employees|length }})</h5>
-                <span class="badge bg-light text-dark border">Location: {{ selected_location.name }}</span>
+            <div class="card-header bg-white border-0 py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0 fw-bold text-secondary">
+                    <i class="fas fa-users me-2"></i> Employees in {{ selected_location.name }} ({{ employees|length }})
+                </h5>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light text-dark border" id="selectedCountBadge" style="display: none;">
+                        0 selected
+                    </span>
+                    <span class="badge bg-light text-dark border">Location: {{ selected_location.name }}</span>
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light">
                             <tr>
-                                <th class="ps-4">Employee</th>
+                                {% if not selected_employee %}
+                                <th class="ps-4" style="width: 40px;">
+                                    <input type="checkbox" class="form-check-input" id="selectAllEmployees"
+                                        title="Select all employees">
+                                </th>
+                                {% endif %}
+                                <th class="{% if selected_employee %}ps-4{% endif %}">Employee</th>
                                 <th>Designation</th>
                                 <th>Current Shift</th>
-                                <th>Status</th>
+                                <th>Current Week-Offs</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for emp in employees %}
-                            <tr {% if selected_employee.id == emp.id %}style="background-color: rgba(79, 70, 229, 0.05);"
-                                {% endif %}>
+                            <tr {% if selected_employee.id == emp.id %}style="background-color: rgba(79, 70, 229, 0.05);"{% endif %}>
+                                {% if not selected_employee %}
                                 <td class="ps-4">
+                                    <input type="checkbox" class="form-check-input emp-checkbox"
+                                        name="employee_ids" value="{{ emp.id }}">
+                                </td>
+                                {% endif %}
+                                <td class="{% if selected_employee %}ps-4{% endif %}">
                                     <div class="d-flex align-items-center">
                                         {% if emp.profile_picture %}
                                         <img src="{{ emp.profile_picture.url }}" class="rounded-circle me-3" width="36"
@@ -155,22 +167,40 @@
                                     <span class="text-muted">-</span>
                                     {% endif %}
                                 </td>
-                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ emp.get_week_off_summary }}</span>
+                                </td>
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center py-4 text-muted">No employees found in this location.
-                                </td>
+                                <td colspan="5" class="text-center py-4 text-muted">No employees found in this location.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="card-footer bg-white border-top-0 py-3 px-4 text-end">
-                <button type="submit" class="btn btn-primary px-4 py-2 fw-medium shadow-sm">
-                    <i class="fas fa-save me-2"></i> Save & Apply Configuration
+            <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap justify-content-end gap-2">
+                {% if selected_employee %}
+                <button type="submit" name="apply_scope" value="selected_employees"
+                    class="btn btn-primary px-4 py-2 fw-medium shadow-sm">
+                    <i class="fas fa-user-check me-2"></i> Save for {{ selected_employee.user.get_full_name }}
                 </button>
+                {% else %}
+                <button type="submit" name="apply_scope" value="selected_employees" id="applySelectedBtn"
+                    class="btn btn-outline-primary px-3 py-2 fw-medium" style="display: none;">
+                    <i class="fas fa-user-check me-1"></i> Apply to Selected Employees
+                </button>
+                <button type="submit" name="apply_scope" value="location"
+                    class="btn btn-primary px-4 py-2 fw-medium shadow-sm">
+                    <i class="fas fa-map-marker-alt me-2"></i> Save &amp; Apply to {{ selected_location.name }}
+                </button>
+                <button type="submit" name="apply_scope" value="company"
+                    class="btn btn-dark px-4 py-2 fw-medium shadow-sm"
+                    onclick="return confirm('Apply this week-off rule to ALL locations and ALL employees in your entire company?');">
+                    <i class="fas fa-building me-2"></i> Apply to Entire Company
+                </button>
+                {% endif %}
             </div>
         </div>
     </form>
@@ -178,36 +208,210 @@
 </div>
 
 <style>
-    .day-checkbox-wrapper {
-        width: 60px;
-        height: 60px;
+    .wo-config-card {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0 !important;
     }
 
-    .day-label {
-        width: 100%;
-        height: 100%;
+    .wo-header-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .wo-presets-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+
+    .wo-section-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #475569;
+    }
+
+    .wo-preset-pill {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.18s ease;
+    }
+
+    .wo-preset-pill:hover {
+        border-color: #6366f1;
+        color: #4f46e5;
+        background: #eef2ff;
+    }
+
+    .wo-preset-pill.active-preset {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .wo-days-bar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    @media (max-width: 992px) {
+        .wo-days-bar {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .wo-days-bar {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .wo-day-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 10px 8px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.18s ease;
+        text-align: center;
+    }
+
+    .wo-day-chip:hover {
+        border-color: #a5b4fc;
+        background: #f8fafc;
+    }
+
+    .wo-day-chip.day-card-active {
+        background: #eef2ff;
+        border-color: #4f46e5;
+        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.14);
+    }
+
+    .wo-chip-check {
+        display: none;
+    }
+
+    .wo-chip-abbr {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .wo-day-chip.day-card-active .wo-chip-abbr {
+        color: #4f46e5;
+    }
+
+    .wo-chip-name {
+        font-size: 0.7rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .wo-day-chip.day-card-active .wo-chip-name {
+        color: #4338ca;
+    }
+
+    .wo-rules-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .wo-rule-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 6px 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .wo-rule-day {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4f46e5;
+        background: #eef2ff;
+        padding: 3px 9px;
+        border-radius: 6px;
+    }
+
+    .wo-week-pills {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 2px;
+    }
+
+    .wo-week-hint {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .week-pill {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        transition: all 0.15s ease;
+    }
+
+    .week-pill:hover {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .btn-check:checked + .week-pill {
+        background: #4f46e5;
+        color: #fff;
+        box-shadow: 0 1px 4px rgba(79, 70, 229, 0.3);
+    }
+
+    .wo-info-note {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 600;
-        border-radius: 12px;
-        border: 2px solid #e2e8f0;
-        color: #64748b;
-        transition: all 0.2s ease;
-    }
-
-    .btn-check:checked+.day-label {
-        background-color: #ef4444;
-        /* Red for OFF */
-        border-color: #ef4444;
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3);
-    }
-
-    .btn-check:not(:checked)+.day-label:hover {
-        border-color: #cbd5e1;
-        background-color: #f8fafc;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        color: #475569;
     }
 
     .bg-soft-primary {
@@ -219,4 +423,80 @@
         text-decoration: underline !important;
     }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Toggle week-of-month picker when a day chip changes
+    document.querySelectorAll('.day-toggle').forEach(toggle => {
+        toggle.addEventListener('change', function () {
+            const chip = this.closest('.wo-day-chip');
+            const idx = chip.dataset.dayIdx;
+            const picker = document.getElementById('week-picker-' + idx);
+            if (this.checked) {
+                chip.classList.add('day-card-active');
+                picker.classList.remove('d-none');
+            } else {
+                chip.classList.remove('day-card-active');
+                picker.classList.add('d-none');
+                picker.querySelectorAll('.week-check').forEach(cb => cb.checked = false);
+            }
+        });
+    });
+
+    // Quick Presets
+    const presets = {
+        sat_sun: { days: [5, 6], weeks: {} },
+        '2nd_4th_sat_sun': { days: [5, 6], weeks: { 5: [2, 4] } },
+        '1st_3rd_sat_sun': { days: [5, 6], weeks: { 5: [1, 3] } },
+        fri_sat: { days: [4, 5], weeks: {} },
+        fri_only: { days: [4], weeks: {} },
+        sun_only: { days: [6], weeks: {} }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+            this.classList.add('active-preset');
+            const cfg = presets[this.dataset.preset];
+            if (!cfg) return;
+            for (let idx = 0; idx < 7; idx++) {
+                const toggle = document.getElementById('day-toggle-' + idx);
+                const picker = document.getElementById('week-picker-' + idx);
+                const chip = toggle.closest('.wo-day-chip');
+                const enabled = cfg.days.includes(idx);
+                toggle.checked = enabled;
+                chip.classList.toggle('day-card-active', enabled);
+                picker.classList.toggle('d-none', !enabled);
+                const targetWeeks = cfg.weeks[idx] || [];
+                picker.querySelectorAll('.week-check').forEach(cb => {
+                    cb.checked = targetWeeks.includes(parseInt(cb.value, 10));
+                });
+            }
+        });
+    });
+
+    // Employee multi-select checkboxes
+    const selectAll = document.getElementById('selectAllEmployees');
+    const empChecks = document.querySelectorAll('.emp-checkbox');
+    const applySelectedBtn = document.getElementById('applySelectedBtn');
+    const selectedBadge = document.getElementById('selectedCountBadge');
+
+    function updateSelectedUI() {
+        const count = Array.from(empChecks).filter(c => c.checked).length;
+        if (applySelectedBtn) applySelectedBtn.style.display = count > 0 ? 'inline-block' : 'none';
+        if (selectedBadge) {
+            selectedBadge.style.display = count > 0 ? 'inline-block' : 'none';
+            selectedBadge.textContent = count + ' selected';
+        }
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            empChecks.forEach(c => c.checked = this.checked);
+            updateSelectedUI();
+        });
+    }
+    empChecks.forEach(c => c.addEventListener('change', updateSelectedUI));
+});
+</script>
 {% endblock %}

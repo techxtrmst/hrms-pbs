@@ -91,7 +91,7 @@
   .tagline b{color:var(--paper);font-weight:600}
 
   /* organization cards */
-  .org-list{display:flex;flex-direction:column;gap:10px;max-width:480px;animation:fadeUp .7s var(--e) 1.55s both}
+  .org-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px;animation:fadeUp .7s var(--e) 1.55s both}
   .org-card{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid #2C2723;transition:border-color .2s,background .2s,transform .2s}
   .org-card:hover{background:rgba(238,107,18,.07);border-color:rgba(238,107,18,.45);transform:translateX(3px)}
   .org-logo{width:38px;height:38px;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0;padding:3px}
@@ -208,6 +208,7 @@
 
   @media (max-width:1100px){:root{--cw:28px;--ch:42px} body{gap:36px;padding:32px 36px}}
   @media (max-width:880px){body{grid-template-columns:1fr;padding:24px} :root{--cw:calc((100vw - 48px - 44px - 17*4px)/18);--ch:calc(var(--cw)*1.45)} .count{flex-wrap:wrap}}
+  @media (max-width:640px){.org-list{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -238,6 +239,8 @@
           <img src="https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw" alt="BlueBix Logo">
         {% elif "softstandard" in company.name.lower %}
           <img src="https://softstandard.com/wp-content/uploads/2016/05/logo.jpg" alt="SoftStandard Logo">
+        {% elif "aironauts" in company.name.lower %}
+          <img src="{% static 'img/aironauts_logo.png' %}" alt="Aironauts Logo">
         {% elif company.logo %}
           <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo">
         {% else %}
@@ -250,6 +253,7 @@
           {% if "petabytz" in company.name.lower %}Technology for a better tomorrow.
           {% elif "bluebix" in company.name.lower %}Building solutions, delivering excellence.
           {% elif "softstandard" in company.name.lower %}Innovating systems, empowering people.
+          {% elif "aironauts" in company.name.lower %}Building next-gen AI & engineering teams.
           {% else %}Enterprise HRMS Workspace{% endif %}
         </span>
       </div>

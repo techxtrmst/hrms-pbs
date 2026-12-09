@@ -138,6 +138,20 @@ class Company(models.Model):
             ]:
                 if d not in domains:
                     domains.append(d)
+
+        if "aironauts" in company_name_lower:
+            for d in [
+                "aironauts.com",
+                "softstandard.com",
+                "bluebixinc.com",
+                "oppora.ai",
+                "rmindstech.com",
+                "trainingforce.tech",
+                "contrivainc.com",
+                "getfulltimejob.com",
+            ]:
+                if d not in domains:
+                    domains.append(d)
         return domains
 
     def is_email_domain_allowed(self, email):
@@ -555,6 +569,11 @@ class LocationWeekOff(models.Model):
     friday = models.BooleanField(default=False)
     saturday = models.BooleanField(default=True)
     sunday = models.BooleanField(default=True)
+    week_off_rules = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Optional per-weekday week-of-month rules, e.g. {'5': [2, 4]} for 2nd & 4th Saturday.",
+    )
 
     updated_at = models.DateTimeField(auto_now=True)
 

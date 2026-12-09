@@ -857,14 +857,16 @@ def search_employees_api(request):
             logger.error("User has no company assigned")
             return JsonResponse({"employees": [], "error": "No company assigned"})
 
-        # Search employees by name (first name or last name) - Include ex-employees for payroll history
+        # Search employees by name (first, last, or full name) or badge ID - Include ex-employees for payroll history
+        name_filter = Q()
+        for term in query.split():
+            name_filter &= (
+                Q(user__first_name__icontains=term) | Q(user__last_name__icontains=term) | Q(badge_id__icontains=term)
+            )
+
         employees = list(
             Employee.objects.filter(company=company)
-            .filter(
-                Q(user__first_name__icontains=query)
-                | Q(user__last_name__icontains=query)
-                | Q(badge_id__icontains=query)
-            )
+            .filter(name_filter)
             .select_related("user", "location", "manager")[:15]
         )
 
@@ -3484,6 +3486,7 @@ def attendance_report(request):
         "holiday": 0,
         "late_count": 0,
         "early_count": 0,
+        "payable_days": 0,
     }
 
     for emp in employees:
@@ -3619,6 +3622,17 @@ def attendance_report(request):
         emp_data["working_days"] = working_days
         emp_data["present_days"] = present_days
         emp_data["attendance_percentage"] = round((present_days / working_days * 100) if working_days > 0 else 0, 1)
+        raw_payable_days = (
+            emp_data["stats"]["present"]
+            + (emp_data["stats"]["leave"] - emp_data["stats"]["lop"])
+            + emp_data["stats"]["weekly_off"]
+            + emp_data["stats"]["holiday"]
+            + (0.5 * emp_data["stats"]["half_day"])
+        )
+        emp_data["payable_days"] = (
+            int(raw_payable_days) if raw_payable_days == int(raw_payable_days) else round(raw_payable_days, 1)
+        )
+        total_stats["payable_days"] += emp_data["payable_days"]
         emp_data["late_details_str"] = " | ".join(emp_data["late_details"]) if emp_data["late_details"] else "None"
         emp_data["early_details_str"] = " | ".join(emp_data["early_details"]) if emp_data["early_details"] else "None"
 
@@ -3722,6 +3736,7 @@ def download_attendance(request):
         "Late Login Details",
         "Total Early Logouts",
         "Early Logout Details",
+        "Total Payable Days",
     ]
     headers.extend(summary_headers)
 
@@ -3971,6 +3986,18 @@ def download_attendance(request):
         ws.cell(row=row_num, column=col_idx, value=stats["early_count"])
         col_idx += 1
         ws.cell(row=row_num, column=col_idx, value=" | ".join(early_details_list) if early_details_list else "None")
+        col_idx += 1
+        raw_payable_days = (
+            stats["present"]
+            + (stats["leave"] - stats["lop"])
+            + stats["weekly_off"]
+            + stats["holiday"]
+            + (0.5 * stats["half_day"])
+        )
+        payable_days = (
+            int(raw_payable_days) if raw_payable_days == int(raw_payable_days) else round(raw_payable_days, 1)
+        )
+        ws.cell(row=row_num, column=col_idx, value=payable_days)
         col_idx += 1
 
         row_num += 1
@@ -4304,11 +4331,12 @@ def leave_requests(request):
         leave_requests = leave_requests.filter(status=status_filter)
 
     if employee_filter:
-        leave_requests = leave_requests.filter(
-            Q(employee__user__first_name__icontains=employee_filter)
-            | Q(employee__user__last_name__icontains=employee_filter)
-            | Q(employee__badge_id__icontains=employee_filter)
-        )
+        for term in employee_filter.split():
+            leave_requests = leave_requests.filter(
+                Q(employee__user__first_name__icontains=term)
+                | Q(employee__user__last_name__icontains=term)
+                | Q(employee__badge_id__icontains=term)
+            )
 
     if department_filter:
         leave_requests = leave_requests.filter(employee__department__icontains=department_filter)
@@ -4399,11 +4427,12 @@ def leave_history(request):
     # Apply filters
 
     if employee_filter:
-        leave_history = leave_history.filter(
-            Q(employee__user__first_name__icontains=employee_filter)
-            | Q(employee__user__last_name__icontains=employee_filter)
-            | Q(employee__badge_id__icontains=employee_filter)
-        )
+        for term in employee_filter.split():
+            leave_history = leave_history.filter(
+                Q(employee__user__first_name__icontains=term)
+                | Q(employee__user__last_name__icontains=term)
+                | Q(employee__badge_id__icontains=term)
+            )
 
     if department_filter:
         leave_history = leave_history.filter(employee__department__icontains=department_filter)

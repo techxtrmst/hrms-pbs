@@ -421,9 +421,14 @@
         // Current Date Validation & URL Param Prefill
         const dateInput = document.querySelector('input[type="date"]');
         if (dateInput) {
-            // Prevent future dates
-            const today = new Date().toISOString().split('T')[0];
-            dateInput.setAttribute('max', today);
+            // Preserve server-provided max date (employee's office timezone); fallback to local date
+            if (!dateInput.getAttribute('max')) {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                dateInput.setAttribute('max', `${yyyy}-${mm}-${dd}`);
+            }
 
             // Prefill date from URL query parameter if not already populated
             const urlParams = new URLSearchParams(window.location.search);

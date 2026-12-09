@@ -10,6 +10,8 @@ def calculate_payslip_breakdown(
     travel_allowance=0.0,
     tds_deduction=0.0,
     arrears=0.0,
+    incentives=0.0,
+    reimbursement=0.0,
 ):
     """
     Calculates the payslip breakdown based on the user's provided logic.
@@ -28,6 +30,8 @@ def calculate_payslip_breakdown(
     travel_allowance = float(travel_allowance or 0.0)
     tds_deduction = float(tds_deduction or 0.0)
     arrears = float(arrears or 0.0)
+    incentives = float(incentives or 0.0)
+    reimbursement = float(reimbursement or 0.0)
     import calendar as _calendar
 
     # Convert inputs to float/Decimal
@@ -256,8 +260,12 @@ def calculate_payslip_breakdown(
     return {
         "monthly_ctc": monthly_ctc,
         "full_monthly_ctc": full_monthly_ctc,
-        "gross_monthly": prorated_breakdown["gross"] + travel_allowance + positive_arrears,
-        "full_monthly_gross": full_breakdown["gross"] + travel_allowance + positive_arrears,
+        "gross_monthly": prorated_breakdown["gross"] + travel_allowance + positive_arrears + incentives + reimbursement,
+        "full_monthly_gross": full_breakdown["gross"]
+        + travel_allowance
+        + positive_arrears
+        + incentives
+        + reimbursement,
         "basic": prorated_breakdown["basic"],
         "hra": prorated_breakdown["hra"],
         "conveyance": prorated_breakdown.get("conveyance", 0.00),
@@ -273,7 +281,12 @@ def calculate_payslip_breakdown(
         "employee_pf": prorated_breakdown["employee_pf"],
         "employer_pf": prorated_breakdown["employer_pf"],
         "professional_tax": float(prorated_breakdown["professional_tax"]),
-        "net_salary": prorated_breakdown["net_salary"] + travel_allowance + arrears - tds_deduction,
+        "net_salary": prorated_breakdown["net_salary"]
+        + travel_allowance
+        + arrears
+        + incentives
+        + reimbursement
+        - tds_deduction,
         "worked_days": worked_days,
         "actual_worked_days": actual_worked_days,
         "total_days": total_days,
@@ -285,6 +298,8 @@ def calculate_payslip_breakdown(
         "travel_allowance": travel_allowance,
         "tds_deduction": tds_deduction,
         "arrears": arrears,
+        "incentives": incentives,
+        "reimbursement": reimbursement,
     }
 
 

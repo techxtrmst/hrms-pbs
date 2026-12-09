@@ -174,6 +174,10 @@ def generate_payslip_pdf_with_generator(payslip_instance, output_dir="media/pays
             earnings.append({"name": "Special Allowance", "amount": float(payslip_instance.special_allowance)})
         if hasattr(payslip_instance, "travel_allowance") and payslip_instance.travel_allowance > 0:
             earnings.append({"name": "Travel Allowance", "amount": float(payslip_instance.travel_allowance)})
+        if hasattr(payslip_instance, "incentives") and payslip_instance.incentives > 0:
+            earnings.append({"name": "Incentive", "amount": float(payslip_instance.incentives)})
+        if hasattr(payslip_instance, "reimbursement") and payslip_instance.reimbursement > 0:
+            earnings.append({"name": "Reimbursement", "amount": float(payslip_instance.reimbursement)})
         if hasattr(payslip_instance, "arrears") and payslip_instance.arrears > 0:
             earnings.append({"name": "Arrears", "amount": float(payslip_instance.arrears)})
 

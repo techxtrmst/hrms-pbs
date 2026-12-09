@@ -735,8 +735,8 @@
         {% endif %}
     </div>
 
-    <!-- Nav Tabs for Organization -->
-    <div class="mb-4">
+    <!-- Nav Tabs & Global Month Filter -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <ul class="nav nav-pills gap-2 p-1 bg-white rounded-pill shadow-sm d-inline-flex border" id="detailTabs"
             role="tablist">
             <li class="nav-item" role="presentation">
@@ -747,13 +747,53 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-bold" id="leaves-tab" data-bs-toggle="tab"
+                    data-bs-target="#leaves-pane" type="button" role="tab" aria-controls="leaves-pane"
+                    aria-selected="false">
+                    <i class="fas fa-umbrella-beach me-2"></i>Leaves
+                    <span class="badge bg-primary bg-opacity-10 text-primary ms-1">{{ leave_stats.total }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-bold" id="regularization-tab" data-bs-toggle="tab"
+                    data-bs-target="#regularization-pane" type="button" role="tab" aria-controls="regularization-pane"
+                    aria-selected="false">
+                    <i class="fas fa-clock me-2"></i>Regularizations
+                    <span class="badge bg-primary bg-opacity-10 text-primary ms-1">{{ reg_stats.total }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill px-4 fw-bold" id="profile-tab" data-bs-toggle="tab"
                     data-bs-target="#profile-pane" type="button" role="tab" aria-controls="profile-pane"
                     aria-selected="false">
-                    <i class="fas fa-id-card me-2"></i>Profile Details
+                    <i class="fas fa-id-card me-2"></i>Work Details
                 </button>
             </li>
         </ul>
+
+        <!-- Month / Year Filter Form -->
+        <form method="get" class="d-flex align-items-center gap-2 bg-white p-2 rounded-pill shadow-sm border">
+            <span class="text-muted small fw-bold ps-2"><i class="fas fa-filter me-1"></i>Period:</span>
+            <select name="month" class="form-select form-select-sm border-0 bg-light rounded-pill" style="width: auto;" onchange="this.form.submit()">
+                <option value="1" {% if current_month_num == 1 %}selected{% endif %}>January</option>
+                <option value="2" {% if current_month_num == 2 %}selected{% endif %}>February</option>
+                <option value="3" {% if current_month_num == 3 %}selected{% endif %}>March</option>
+                <option value="4" {% if current_month_num == 4 %}selected{% endif %}>April</option>
+                <option value="5" {% if current_month_num == 5 %}selected{% endif %}>May</option>
+                <option value="6" {% if current_month_num == 6 %}selected{% endif %}>June</option>
+                <option value="7" {% if current_month_num == 7 %}selected{% endif %}>July</option>
+                <option value="8" {% if current_month_num == 8 %}selected{% endif %}>August</option>
+                <option value="9" {% if current_month_num == 9 %}selected{% endif %}>September</option>
+                <option value="10" {% if current_month_num == 10 %}selected{% endif %}>October</option>
+                <option value="11" {% if current_month_num == 11 %}selected{% endif %}>November</option>
+                <option value="12" {% if current_month_num == 12 %}selected{% endif %}>December</option>
+            </select>
+            <select name="year" class="form-select form-select-sm border-0 bg-light rounded-pill" style="width: auto;" onchange="this.form.submit()">
+                {% for yr in year_options %}
+                <option value="{{ yr }}" {% if current_year == yr %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+        </form>
     </div>
 
     <div class="tab-content" id="detailTabsContent">
@@ -794,6 +834,46 @@
                         <div class="stats-icon bg-soft-danger"><i class="fas fa-user-slash"></i></div>
                         <div class="stat-title">Absent</div>
                         <div class="stat-value">{{ stats.absent }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Monthly Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Attendance Rate</div>
+                        <div class="stat-value fs-4 text-primary">{{ stats.attendance_rate }}%</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Payable Days</div>
+                        <div class="stat-value fs-4 text-success">{{ stats.payable_days }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Half Days</div>
+                        <div class="stat-value fs-4 text-warning">{{ stats.half_day }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Late Logins</div>
+                        <div class="stat-value fs-4 text-danger">{{ stats.late_logins }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Early Logouts</div>
+                        <div class="stat-value fs-4 text-secondary">{{ stats.early_logouts }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="stats-card py-3">
+                        <div class="stat-title">Regularizations</div>
+                        <div class="stat-value fs-4 text-info">{{ reg_stats.total }}</div>
                     </div>
                 </div>
             </div>
@@ -950,6 +1030,174 @@
             </div>
         </div>
 
+        <!-- LEAVES PANE -->
+        <div class="tab-pane fade" id="leaves-pane" role="tabpanel" aria-labelledby="leaves-tab">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-primary"><i class="fas fa-list"></i></div>
+                        <div class="stat-title">Requests ({{ current_month }})</div>
+                        <div class="stat-value">{{ leave_stats.total }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-success"><i class="fas fa-check"></i></div>
+                        <div class="stat-title">Approved</div>
+                        <div class="stat-value">{{ leave_stats.approved }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-warning"><i class="fas fa-hourglass-half"></i></div>
+                        <div class="stat-title">Pending</div>
+                        <div class="stat-value">{{ leave_stats.pending }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-info"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-title">CL / SL Balance</div>
+                        <div class="stat-value fs-4">
+                            {% if leave_balance %}
+                            {{ leave_balance.casual_leave_balance|floatformat:1 }} / {{ leave_balance.sick_leave_balance|floatformat:1 }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modern-table">
+                <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-umbrella-beach me-2 text-primary"></i>Leave Requests — {{ current_month }} {{ current_year }}</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Duration</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lr in month_leaves %}
+                            <tr>
+                                <td class="fw-semibold">{{ lr.get_leave_type_display }}</td>
+                                <td>{{ lr.start_date|date:"d M, Y" }}</td>
+                                <td>{{ lr.end_date|date:"d M, Y" }}</td>
+                                <td>{{ lr.get_duration_display }}</td>
+                                <td>{{ lr.reason|default:"-" }}</td>
+                                <td>
+                                    {% if lr.status == 'APPROVED' %}
+                                    <span class="status-badge status-present">Approved</span>
+                                    {% elif lr.status == 'PENDING' %}
+                                    <span class="status-badge status-wfh">Pending</span>
+                                    {% elif lr.status == 'REJECTED' %}
+                                    <span class="status-badge status-absent">Rejected</span>
+                                    {% else %}
+                                    <span class="status-badge status-leave">{{ lr.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No leave requests found for {{ current_month }} {{ current_year }}.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGULARIZATION REQUESTS PANE -->
+        <div class="tab-pane fade" id="regularization-pane" role="tabpanel" aria-labelledby="regularization-tab">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-primary"><i class="fas fa-clock"></i></div>
+                        <div class="stat-title">Total Requests</div>
+                        <div class="stat-value">{{ reg_stats.total }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-success"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-title">Approved</div>
+                        <div class="stat-value">{{ reg_stats.approved }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-warning"><i class="fas fa-hourglass-half"></i></div>
+                        <div class="stat-title">Pending</div>
+                        <div class="stat-value">{{ reg_stats.pending }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-soft-danger"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-title">Rejected</div>
+                        <div class="stat-value">{{ reg_stats.rejected }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modern-table">
+                <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-history me-2 text-primary"></i>Regularization Requests — {{ current_month }} {{ current_year }}</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Check-In</th>
+                                <th>Check-Out</th>
+                                <th>Reason</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in regularization_requests %}
+                            <tr>
+                                <td class="fw-semibold">{{ reg.date|date:"d M, Y" }}</td>
+                                <td>{{ reg.get_change_type_display }}</td>
+                                <td>{{ reg.check_in|time:"h:i A"|default:"-" }}</td>
+                                <td>{{ reg.check_out|time:"h:i A"|default:"-" }}</td>
+                                <td>{{ reg.reason|default:"-" }}</td>
+                                <td>{{ reg.manager_comment|default:"-" }}</td>
+                                <td>
+                                    {% if reg.status == 'APPROVED' %}
+                                    <span class="status-badge status-present">Approved</span>
+                                    {% elif reg.status == 'PENDING' %}
+                                    <span class="status-badge status-wfh">Pending</span>
+                                    {% elif reg.status == 'REJECTED' %}
+                                    <span class="status-badge status-absent">Rejected</span>
+                                    {% else %}
+                                    <span class="status-badge status-leave">{{ reg.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No regularization requests found for {{ current_month }} {{ current_year }}.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- PROFILE PANE -->
         <div class="tab-pane fade" id="profile-pane" role="tabpanel" aria-labelledby="profile-tab">
             <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -957,7 +1205,8 @@
                     <div class="row g-5">
                         <!-- Left Side: Profile Info -->
                         <div class="col-lg-8">
-                            <!-- Personal Details Section -->
+                            <!-- Personal Details Section (Hidden from Managers) -->
+                            {% if is_admin %}
                             <div class="mb-5">
                                 <h6 class="section-title"><i class="fas fa-user"></i> Personal Information <a href="#"
                                         data-bs-toggle="modal" data-bs-target="#editPersonalModal"
@@ -987,13 +1236,16 @@
                                     </div>
                                 </div>
                             </div>
+                            {% endif %}
 
                             <!-- Job Details Section -->
                             <div class="mb-5">
                                 <h6 class="section-title"><i class="fas fa-briefcase"></i> Job & Organizational Details
+                                    {% if is_admin %}
                                     <a href="#" data-bs-toggle="modal" data-bs-target="#editJobModal"
                                         class="ms-auto btn btn-link text-primary p-0" title="Edit Job Details"><i
                                             class="fas fa-edit"></i></a>
+                                    {% endif %}
                                 </h6>
                                 <div class="info-grid">
                                     <div class="info-item">
@@ -1042,10 +1294,10 @@
 
                         <!-- Right Side: Work Timeline -->
                         <div class="col-lg-4">
-                            <h6 class="section-title"><i class="fas fa-history"></i> Work Timeline <a href="#"
+                            <h6 class="section-title"><i class="fas fa-history"></i> Work Timeline {% if is_admin %}<a href="#"
                                     data-bs-toggle="modal" data-bs-target="#editJobModal"
                                     class="ms-auto btn btn-link text-primary p-0" title="Edit Timeline (Job Details)"><i
-                                        class="fas fa-edit"></i></a></h6>
+                                        class="fas fa-edit"></i></a>{% endif %}</h6>
                             <div class="timeline-wrapper">
                                 <div class="timeline-line"></div>
 
@@ -1145,13 +1397,11 @@
                                     </div>
                                     <div class="info-value">
                                         <div class="working-days-badges">
-                                            {% if not employee.week_off_monday %}<span class="badge bg-primary me-1">Mon</span>{% endif %}
-                                            {% if not employee.week_off_tuesday %}<span class="badge bg-primary me-1">Tue</span>{% endif %}
-                                            {% if not employee.week_off_wednesday %}<span class="badge bg-primary me-1">Wed</span>{% endif %}
-                                            {% if not employee.week_off_thursday %}<span class="badge bg-primary me-1">Thu</span>{% endif %}
-                                            {% if not employee.week_off_friday %}<span class="badge bg-primary me-1">Fri</span>{% endif %}
-                                            {% if not employee.week_off_saturday %}<span class="badge bg-primary me-1">Sat</span>{% endif %}
-                                            {% if not employee.week_off_sunday %}<span class="badge bg-primary me-1">Sun</span>{% endif %}
+                                            {% for day in employee.get_working_days_display %}
+                                                {% if day.is_working %}
+                                                <span class="badge {% if day.partial %}bg-info text-dark{% else %}bg-primary{% endif %} me-1">{{ day.label }}</span>
+                                                {% endif %}
+                                            {% endfor %}
                                         </div>
                                     </div>
                                 </div>
@@ -1179,7 +1429,8 @@
                     </div>
                     {% endif %}
 
-                    <!-- Addresses Section -->
+                    <!-- Addresses Section (Hidden from Managers) -->
+                    {% if is_admin %}
                     <div class="mb-5">
                         <h6 class="section-title"><i class="fas fa-map-marked-alt"></i> Addresses <a href="#"
                                 data-bs-toggle="modal" data-bs-target="#editAddressModal"
@@ -1204,6 +1455,7 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
 
                     <!-- Financial Details (Visible to Admins only) -->
                     {% if user.role == 'COMPANY_ADMIN' or user.role == 'SUPERADMIN' or user.role == 'EMPLOYEE_MANAGER' %}
@@ -1265,6 +1517,7 @@
 </div>
 
 <!-- INLINE EDIT MODALS -->
+{% if is_admin %}
 
 <!-- 1. Personal Info Edit Modal -->
 <div class="modal fade" id="editPersonalModal" tabindex="-1" aria-hidden="true">
@@ -1509,6 +1762,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Shift Configuration Modal -->
 {% if is_admin %}

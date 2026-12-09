@@ -321,6 +321,7 @@
                         <th class="text-center th-summary" title="Attendance Percentage">%</th>
                         <th class="text-center th-summary" style="min-width: 95px;" title="Total Late Logins">Late Logins</th>
                         <th class="text-center th-summary" style="min-width: 95px;" title="Total Early Logouts">Early Logouts</th>
+                        <th class="text-center th-summary" style="min-width: 115px;" title="Total Payable Days">Total Payable Days</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -374,6 +375,7 @@
                                 <span class="badge-none">0</span>
                             {% endif %}
                         </td>
+                        <td class="td-summary fw-bold text-primary">{{ item.payable_days }}</td>
                     </tr>
                     {% endfor %}
 
@@ -394,6 +396,7 @@
                         <td colspan="2" class="text-center" style="background-color: #f1f5f9;">-</td>
                         <td class="text-danger" style="background-color: #f1f5f9;">{{ total_stats.late_count }}</td>
                         <td class="text-warning" style="background-color: #f1f5f9;">{{ total_stats.early_count }}</td>
+                        <td class="text-primary" style="background-color: #f1f5f9;">{{ total_stats.payable_days }}</td>
                     </tr>
                 </tbody>
             </table>

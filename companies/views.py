@@ -256,15 +256,28 @@ def week_off_config(request):
     employees = []
     config = None
 
+    day_defs = [
+        (0, "monday", "Monday"),
+        (1, "tuesday", "Tuesday"),
+        (2, "wednesday", "Wednesday"),
+        (3, "thursday", "Thursday"),
+        (4, "friday", "Friday"),
+        (5, "saturday", "Saturday"),
+        (6, "sunday", "Sunday"),
+    ]
+
     if selected_location_id:
         selected_location = get_object_or_404(Location, id=selected_location_id, company=company)
-        employees = Employee.objects.filter(company=company, location=selected_location)
+        employees = (
+            Employee.objects.filter(company=company, location=selected_location, is_active=True)
+            .select_related("user", "assigned_shift")
+            .order_by("user__first_name", "user__last_name")
+        )
 
         if selected_employee_id:
             selected_employee = get_object_or_404(
                 Employee, id=selected_employee_id, company=company, location=selected_location
             )
-            # Use employee's week-off fields
             config = {
                 "monday": selected_employee.week_off_monday,
                 "tuesday": selected_employee.week_off_tuesday,
@@ -273,67 +286,107 @@ def week_off_config(request):
                 "friday": selected_employee.week_off_friday,
                 "saturday": selected_employee.week_off_saturday,
                 "sunday": selected_employee.week_off_sunday,
+                "week_off_rules": selected_employee.week_off_rules or {},
             }
         else:
-            config, created = LocationWeekOff.objects.get_or_create(
+            loc_cfg, created = LocationWeekOff.objects.get_or_create(
                 location=selected_location, defaults={"company": company}
             )
+            config = {
+                "monday": loc_cfg.monday,
+                "tuesday": loc_cfg.tuesday,
+                "wednesday": loc_cfg.wednesday,
+                "thursday": loc_cfg.thursday,
+                "friday": loc_cfg.friday,
+                "saturday": loc_cfg.saturday,
+                "sunday": loc_cfg.sunday,
+                "week_off_rules": loc_cfg.week_off_rules or {},
+            }
 
         if request.method == "POST":
-            # Update Config
-            monday = "monday" in request.POST
-            tuesday = "tuesday" in request.POST
-            wednesday = "wednesday" in request.POST
-            thursday = "thursday" in request.POST
-            friday = "friday" in request.POST
-            saturday = "saturday" in request.POST
-            sunday = "sunday" in request.POST
+            day_flags = {}
+            week_off_rules = {}
+            for idx, key, _label in day_defs:
+                is_enabled = key in request.POST
+                day_flags[key] = is_enabled
+                if is_enabled:
+                    raw_weeks = request.POST.getlist(f"weeks_{idx}")
+                    selected_weeks = sorted({int(w) for w in raw_weeks if w.isdigit() and 1 <= int(w) <= 5})
+                    # If specific weeks (1..4) are selected (not all 5), store as week-of-month rule
+                    if selected_weeks and len(selected_weeks) < 5:
+                        week_off_rules[str(idx)] = selected_weeks
+
+            apply_scope = request.POST.get("apply_scope", "location")
+            checked_emp_ids = [int(eid) for eid in request.POST.getlist("employee_ids") if eid.isdigit()]
+
+            emp_update_fields = {
+                "week_off_monday": day_flags["monday"],
+                "week_off_tuesday": day_flags["tuesday"],
+                "week_off_wednesday": day_flags["wednesday"],
+                "week_off_thursday": day_flags["thursday"],
+                "week_off_friday": day_flags["friday"],
+                "week_off_saturday": day_flags["saturday"],
+                "week_off_sunday": day_flags["sunday"],
+                "week_off_rules": week_off_rules,
+            }
 
             if selected_employee:
-                selected_employee.week_off_monday = monday
-                selected_employee.week_off_tuesday = tuesday
-                selected_employee.week_off_wednesday = wednesday
-                selected_employee.week_off_thursday = thursday
-                selected_employee.week_off_friday = friday
-                selected_employee.week_off_saturday = saturday
-                selected_employee.week_off_sunday = sunday
-                selected_employee.save()
+                Employee.objects.filter(id=selected_employee.id, company=company).update(**emp_update_fields)
                 messages.success(
                     request,
                     f"Week-off configuration updated specifically for {selected_employee.user.get_full_name()}.",
                 )
-            else:
-                config.monday = monday
-                config.tuesday = tuesday
-                config.wednesday = wednesday
-                config.thursday = thursday
-                config.friday = friday
-                config.saturday = saturday
-                config.sunday = sunday
-                config.save()
-
-                # Apply week-offs directly to employees in this location
-                count = 0
-                for emp in employees:
-                    emp.week_off_monday = config.monday
-                    emp.week_off_tuesday = config.tuesday
-                    emp.week_off_wednesday = config.wednesday
-                    emp.week_off_thursday = config.thursday
-                    emp.week_off_friday = config.friday
-                    emp.week_off_saturday = config.saturday
-                    emp.week_off_sunday = config.sunday
-                    emp.save()
-                    count += 1
-
+            elif apply_scope == "selected_employees" and checked_emp_ids:
+                updated_count = Employee.objects.filter(
+                    id__in=checked_emp_ids, company=company, location=selected_location
+                ).update(**emp_update_fields)
                 messages.success(
                     request,
-                    f"Week-off configuration updated for {selected_location.name} and applied to {count} employees.",
+                    f"Week-off configuration applied to {updated_count} selected employee(s).",
+                )
+            elif apply_scope == "company":
+                for loc in locations:
+                    LocationWeekOff.objects.update_or_create(
+                        location=loc,
+                        defaults={"company": company, "week_off_rules": week_off_rules, **day_flags},
+                    )
+                updated_count = Employee.objects.filter(company=company, is_active=True).update(**emp_update_fields)
+                messages.success(
+                    request,
+                    f"Week-off configuration applied to entire company ({company.name}) across all locations ({updated_count} employees).",
+                )
+            else:
+                LocationWeekOff.objects.update_or_create(
+                    location=selected_location,
+                    defaults={"company": company, "week_off_rules": week_off_rules, **day_flags},
+                )
+                updated_count = Employee.objects.filter(
+                    company=company, location=selected_location, is_active=True
+                ).update(**emp_update_fields)
+                messages.success(
+                    request,
+                    f"Week-off configuration updated for {selected_location.name} and applied to {updated_count} employees.",
                 )
 
             redirect_url = f"{request.path}?location={selected_location.id}"
             if selected_employee:
                 redirect_url += f"&employee={selected_employee.id}"
             return redirect(redirect_url)
+
+    day_configs = []
+    if config is not None:
+        rules_dict = config.get("week_off_rules") or {}
+        for idx, key, label in day_defs:
+            day_configs.append(
+                {
+                    "idx": idx,
+                    "key": key,
+                    "label": label,
+                    "short": label[:3],
+                    "enabled": bool(config.get(key, False)),
+                    "weeks": rules_dict.get(str(idx), []),
+                }
+            )
 
     # Prepare locations list with selection state to avoid template logic issues
     locations_list = []
@@ -350,6 +403,8 @@ def week_off_config(request):
             "selected_employee": selected_employee,
             "employees": employees,
             "config": config,
+            "day_configs": day_configs,
+            "week_numbers": [(1, "1st"), (2, "2nd"), (3, "3rd"), (4, "4th"), (5, "5th")],
         },
     )
 

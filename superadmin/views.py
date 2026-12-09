@@ -203,13 +203,14 @@ def employee_list_view(request, selected_company=None, selected_company_id=None)
     # Search functionality
     search_query = request.GET.get("search", "")
     if search_query:
-        employees = employees.filter(
-            Q(user__first_name__icontains=search_query)
-            | Q(user__last_name__icontains=search_query)
-            | Q(user__email__icontains=search_query)
-            | Q(designation__icontains=search_query)
-            | Q(department__icontains=search_query)
-        )
+        for term in search_query.split():
+            employees = employees.filter(
+                Q(user__first_name__icontains=term)
+                | Q(user__last_name__icontains=term)
+                | Q(user__email__icontains=term)
+                | Q(designation__icontains=term)
+                | Q(department__icontains=term)
+            )
 
     # Pagination
     paginator = Paginator(employees, 50)
@@ -801,6 +802,118 @@ def create_company_view(request):
             messages.error(request, "Name and Domain are required.")
 
     return render(request, "superadmin/company_form.html")
+
+
+@login_required
+@superadmin_required
+def transfer_employees_view(request):
+    """
+    UI view to preview and safely transfer employees (e.g., Softstandard Dhaka -> Aironauts)
+    without losing any attendance, leave, payslip, or document history.
+    """
+    from employees.entity_transfer import (
+        ensure_aironauts_company,
+        execute_entity_transfer,
+        preview_entity_transfer,
+    )
+
+    if request.method == "POST" and request.POST.get("action") == "setup_aironauts":
+        aironauts, created = ensure_aironauts_company()
+        if created:
+            messages.success(request, "Aironauts entity, logo, and email domains created successfully.")
+        else:
+            messages.info(request, "Aironauts entity is already set up and logo/domains were verified.")
+        return redirect("superadmin:transfer_employees")
+
+    companies = list(Company.objects.filter(is_active=True).order_by("name"))
+    aironauts_exists = Company.objects.filter(slug="aironauts").exists()
+
+    default_source = next((c for c in companies if c.slug == "softstandard"), companies[0] if companies else None)
+    default_target = next((c for c in companies if c.slug == "aironauts"), None)
+
+    params = request.POST if request.method == "POST" else request.GET
+    source_id = params.get("source_company")
+    target_id = params.get("target_company")
+    location_filter = params.get("location_filter", "Dhaka" if request.method == "GET" and not params else "")
+    generate_new_ids = params.get("generate_new_ids", "on") in ("on", "true", "1", "yes")
+
+    source_company = Company.objects.filter(id=source_id).first() if source_id else default_source
+    target_company = Company.objects.filter(id=target_id).first() if target_id else default_target
+
+    if request.method == "POST" and request.POST.get("action") == "execute":
+        selected_ids = [int(eid) for eid in request.POST.getlist("employee_ids") if eid.isdigit()]
+        if not source_company or not target_company:
+            messages.error(request, "Please select both a source company and a target company.")
+        elif source_company.id == target_company.id:
+            messages.error(request, "Source and target companies must be different.")
+        elif not selected_ids:
+            messages.warning(request, "Please select at least one employee to transfer.")
+        else:
+            try:
+                moved, _ = execute_entity_transfer(
+                    source_company,
+                    target_company,
+                    location_filter=location_filter,
+                    generate_new_ids=generate_new_ids,
+                    employee_ids=selected_ids,
+                )
+                messages.success(
+                    request,
+                    f"Successfully moved {moved} employee(s) from {source_company.name} to "
+                    f"{target_company.name} with all history preserved.",
+                )
+                return redirect("superadmin:companies")
+            except Exception as e:
+                messages.error(request, f"Error transferring employees: {str(e)}")
+
+    preview_rows = []
+    if source_company and target_company and source_company.id != target_company.id:
+        preview_rows = preview_entity_transfer(
+            source_company,
+            target_company,
+            location_filter=location_filter,
+            generate_new_ids=generate_new_ids,
+        )
+    elif source_company and not target_company:
+        preview_target = Company(name="Aironauts", slug="aironauts")
+        preview_rows = preview_entity_transfer(
+            source_company,
+            preview_target,
+            location_filter=location_filter,
+            generate_new_ids=generate_new_ids,
+        )
+
+    import json
+
+    from companies.models import Location
+
+    locations_by_company = {}
+    for comp in companies:
+        loc_names = list(
+            Location.objects.filter(company=comp, is_active=True)
+            .order_by("name")
+            .values_list("name", flat=True)
+            .distinct()
+        )
+        locations_by_company[str(comp.id)] = loc_names
+
+    source_locations = locations_by_company.get(str(source_company.id), []) if source_company else []
+
+    return render(
+        request,
+        "superadmin/transfer_employees.html",
+        {
+            "companies": companies,
+            "aironauts_exists": aironauts_exists,
+            "source_company": source_company,
+            "target_company": target_company,
+            "location_filter": location_filter,
+            "source_locations": source_locations,
+            "locations_by_company_json": json.dumps(locations_by_company),
+            "generate_new_ids": generate_new_ids,
+            "preview_rows": preview_rows,
+        },
+    )
 
 
 @login_required
