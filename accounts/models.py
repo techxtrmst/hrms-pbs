@@ -37,8 +37,10 @@ class User(AbstractUser):
         if self.role == self.Role.SUPERADMIN:
             return qs.order_by("name")
         company_ids = set(self.managed_companies.filter(is_active=True).values_list("id", flat=True))
-        if self.company_id and self.company and self.company.is_active:
-            company_ids.add(self.company_id)
+        primary_company_id = getattr(self, "_primary_company_id", self.company_id)
+        primary_company = getattr(self, "_primary_company", self.company)
+        if primary_company_id and primary_company and primary_company.is_active:
+            company_ids.add(primary_company_id)
         return qs.filter(id__in=company_ids).order_by("name")
 
 

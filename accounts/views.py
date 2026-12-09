@@ -266,6 +266,7 @@ def switch_account_view(request, user_id):
     current_company_id = request.user.company_id
 
     # Switch session
+    request.session.pop("active_company_id", None)
     auth_login(request, target_user, backend="django.contrib.auth.backends.ModelBackend")
 
     company_name = target_user.company.name if target_user.company else "HRMS Portal"

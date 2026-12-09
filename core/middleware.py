@@ -132,6 +132,8 @@ class CompanyIsolationMiddleware:
                 if has_company_access:
                     switched_company = Company.objects.filter(id=active_company_id, is_active=True).first()
                     if switched_company:
+                        request.user._primary_company = user_company
+                        request.user._primary_company_id = getattr(user_company, "id", None)
                         user_company = switched_company
                         # Update in-memory company on request.user so views reading request.user.company
                         # respect the switched company without mutating the database record.
