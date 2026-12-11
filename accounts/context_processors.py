@@ -1,6 +1,31 @@
 from django.core.cache import cache
+from django.templatetags.static import static
 
 from accounts.models import LinkedAccount, User
+
+
+def _get_company_logo_url(company):
+    """Return the logo URL for a Company, falling back to known static/brand logos."""
+    if not company:
+        return ""
+    if getattr(company, "logo", None):
+        try:
+            return company.logo.url
+        except Exception:
+            pass
+    slug_or_name = f"{getattr(company, 'slug', '')} {getattr(company, 'name', '')}".lower()
+    if "aironauts" in slug_or_name:
+        return static("img/aironauts_logo.png")
+    if "petabytz" in slug_or_name:
+        return static("img/petabytz_logo.jpg")
+    if "softstandard" in slug_or_name:
+        return "https://softstandard.com/wp-content/uploads/2016/05/logo.jpg"
+    if "bluebix" in slug_or_name:
+        return (
+            "https://media.licdn.com/dms/image/v2/C510BAQF_jSPngDmYig/company-logo_200_200/"
+            "company-logo_200_200/0/1630611564837?e=2147483647&v=beta&t=K0Ip6YC5bjvQcpJwIyTAbBV_01rzUJhP4bwlIDO8hPw"
+        )
+    return ""
 
 
 def linked_accounts_context(request):
@@ -16,6 +41,7 @@ def linked_accounts_context(request):
             "accessible_companies": [],
             "has_multiple_companies": False,
             "active_company": getattr(request, "company", None),
+            "active_company_logo_url": _get_company_logo_url(getattr(request, "company", None)),
             "show_company_picker_on_login": False,
         }
 
@@ -45,6 +71,7 @@ def linked_accounts_context(request):
                 "id": comp.id,
                 "name": comp.name,
                 "slug": comp.slug,
+                "logo_url": _get_company_logo_url(comp),
                 "is_current": active_company is not None and comp.id == active_company.id,
                 "theme_text": theme_text,
             }
@@ -72,6 +99,7 @@ def linked_accounts_context(request):
                 "accessible_companies": accessible_companies,
                 "has_multiple_companies": has_multiple_companies,
                 "active_company": active_company,
+                "active_company_logo_url": _get_company_logo_url(active_company),
                 "show_company_picker_on_login": show_company_picker_on_login,
             }
         )
@@ -121,6 +149,7 @@ def linked_accounts_context(request):
             "full_name": u.get_full_name() or u.username,
             "company_name": company_name,
             "company_slug": u.company.slug if u.company else "",
+            "company_logo_url": _get_company_logo_url(u.company),
             "role": u.role,
             "role_display": role_display,
             "designation": designation,
@@ -189,6 +218,7 @@ def linked_accounts_context(request):
             "accessible_companies": accessible_companies,
             "has_multiple_companies": has_multiple_companies,
             "active_company": active_company,
+            "active_company_logo_url": _get_company_logo_url(active_company),
             "show_company_picker_on_login": show_company_picker_on_login,
         }
     )

@@ -1,8 +1,10 @@
 # PDF Utility for Payslip Generation
 import io
 import logging
+import os
 
 import pytz
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.template.loader import get_template, render_to_string
 from xhtml2pdf import pisa
@@ -78,13 +80,31 @@ def render_to_pdf_weasyprint(template_src, context_dict=None):
         return None
 
 
+def _pdf_link_callback(uri, rel):
+    """Resolve local static/media URLs to filesystem paths for xhtml2pdf."""
+    static_url = getattr(settings, "STATIC_URL", "/static/")
+    media_url = getattr(settings, "MEDIA_URL", "/media/")
+    if media_url and uri.startswith(media_url):
+        path = os.path.join(settings.MEDIA_ROOT, uri[len(media_url) :].lstrip("/"))
+        if os.path.isfile(path):
+            return path
+    if static_url and uri.startswith(static_url):
+        rel_path = uri[len(static_url) :].lstrip("/")
+        for base in [getattr(settings, "STATIC_ROOT", None), os.path.join(settings.BASE_DIR, "static")]:
+            if base:
+                candidate = os.path.join(base, rel_path)
+                if os.path.isfile(candidate):
+                    return candidate
+    return uri
+
+
 def render_to_pdf(template_src, context_dict=None):
     if context_dict is None:
         context_dict = {}
     template = get_template(template_src)
     html = template.render(context_dict)
     result = io.BytesIO()
-    pdf = pisa.pisaDocument(io.BytesIO(html.encode("UTF-8")), result)
+    pdf = pisa.pisaDocument(io.BytesIO(html.encode("UTF-8")), result, link_callback=_pdf_link_callback)
     if not pdf.err:
         return result.getvalue()
     return None

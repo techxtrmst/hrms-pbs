@@ -2115,9 +2115,34 @@ def employee_detail(request, pk):
             elif status == "HOLIDAY":
                 holiday += 1
 
-        late_logins = sum(
-            1 for att in attendance_list if att.is_late or (att.late_by_minutes and att.late_by_minutes > 0)
-        )
+        # Strict >= 1 minute late calculation for Attendance Log & Summary
+        from companies.models import ShiftSchedule
+
+        emp_shift = employee.assigned_shift
+        if not emp_shift and employee.shift_schedule:
+            emp_shift = ShiftSchedule.objects.filter(
+                company=employee.company,
+                name__iexact=employee.shift_schedule,
+            ).first()
+        if not emp_shift:
+            emp_shift = ShiftSchedule.objects.filter(company=employee.company).first()
+
+        emp_tz = pytz.timezone(normalize_timezone(employee.location.timezone if employee.location else None))
+        for att in attendance_list:
+            att.is_late_display = False
+            att.late_minutes_display = 0
+            if att.clock_in and emp_shift and not getattr(emp_shift, "is_flexible", False):
+                local_ci = att.clock_in.astimezone(emp_tz)
+                shift_start_dt = emp_tz.localize(timezone.datetime.combine(att.date, emp_shift.start_time))
+                diff_seconds = (local_ci - shift_start_dt).total_seconds()
+                if diff_seconds >= 60:
+                    att.is_late_display = True
+                    att.late_minutes_display = int(diff_seconds // 60)
+            if not att.is_late_display and (att.is_late or (att.late_by_minutes and att.late_by_minutes > 0)):
+                att.is_late_display = True
+                att.late_minutes_display = max(1, att.late_by_minutes or 1)
+
+        late_logins = sum(1 for att in attendance_list if getattr(att, "is_late_display", False))
         early_logouts = sum(
             1
             for att in attendance_list
@@ -5178,7 +5203,7 @@ def employee_id_card(request):
 
     context = {
         "employee": employee,
-        "company": employee.company,
+        "company": getattr(request, "company", None) or employee.company,
     }
     return render(request, "employees/id_card.html", context)
 

@@ -1100,30 +1100,50 @@ def process_bulk_excel_upload(request):
         wb = openpyxl.load_workbook(excel_file)
         ws = wb.active
 
-        # Extract headers mapping from Row 2 or Row 1
-        header_map = {}
-        header_row = list(ws.iter_rows(min_row=2, max_row=2, values_only=True))[0]
-        if not header_row or not any(header_row):
-            header_row = list(ws.iter_rows(min_row=1, max_row=1, values_only=True))[0]
-            start_row = 2
-        else:
-            start_row = 3
+        # Detect whether headers are in Row 1 or Row 2 (Row 1 may be a title banner or the header row)
+        row1 = list(ws.iter_rows(min_row=1, max_row=1, values_only=True))[0]
+        row2 = list(ws.iter_rows(min_row=2, max_row=2, values_only=True))[0]
 
+        def _looks_like_header(r):
+            if not r:
+                return False
+            joined = " ".join(str(v).strip().lower() for v in r if v is not None)
+            return any(t in joined for t in ["employee", "badge", "gross", "payable"])
+
+        if _looks_like_header(row1):
+            header_row = row1
+            start_row = 2
+        elif row2 and any(row2):
+            header_row = row2
+            start_row = 3
+        else:
+            header_row = row1
+            start_row = 2
+
+        header_map = {}
         for idx, value in enumerate(header_row):
             if value:
                 header_map[str(value).strip().lower()] = idx
 
-        # Support flexible / alternative names for matching columns
-        badge_key = None
-        gross_key = None
-        days_key = None
+        # Support flexible / alternative names without overwriting Employee Number with Employee Name
+        badge_key = "employee number" if "employee number" in header_map else None
+        gross_key = "monthly earned gross" if "monthly earned gross" in header_map else None
+        days_key = (
+            "no of payable units (days / hours / units)"
+            if "no of payable units (days / hours / units)" in header_map
+            else None
+        )
 
         for key in header_map:
-            if any(term in key for term in ["employee", "badge", "id", "number", "emp"]):
+            if (
+                not badge_key
+                and "name" not in key
+                and any(term in key for term in ["employee", "badge", "id", "number", "emp"])
+            ):
                 badge_key = key
-            if any(term in key for term in ["gross", "amount", "salary", "ctc", "earned"]):
+            if not gross_key and any(term in key for term in ["gross", "amount", "salary", "ctc", "earned"]):
                 gross_key = key
-            if any(term in key for term in ["day", "hour", "unit", "payable", "worked"]):
+            if not days_key and any(term in key for term in ["day", "hour", "unit", "payable", "worked"]):
                 days_key = key
 
         # Fill standard defaults if not matched
@@ -1146,89 +1166,128 @@ def process_bulk_excel_upload(request):
             )
             return redirect("finance_portal:dashboard")
 
-        success_count = 0
-        error_count = 0
-
-        # Initialize PayrollBatch
-        batch = PayrollBatch.objects.create(
-            month=month,
-            year=year,
-            total_employees=0,
-            processed_employees=0,
-            total_amount=0.0,
-            status="PROCESSING",
-            created_by=request.user,
-        )
-        selected_company = None
-        if company_id != "all":
-            selected_company = Company.objects.get(id=company_id)
-            batch.companies.add(selected_company)
-
+        # Collect valid rows from Excel first so HTTP request returns immediately
+        parsed_rows = []
         for row in ws.iter_rows(min_row=start_row, values_only=True):
             if len(row) <= max(header_map[badge_key], header_map[gross_key]):
                 continue
 
             badge_val = row[header_map[badge_key]]
-            if badge_val is None:
+            gross_val = row[header_map[gross_key]]
+            if badge_val is None or gross_val is None:
                 continue
 
             badge_id = str(badge_val).strip()
-            gross_val = row[header_map[gross_key]]
             days_val = row[header_map[days_key]] if days_key in header_map else None
-
-            if gross_val is None:
+            if not badge_id:
                 continue
 
             try:
-                # Query active employee matching the Badge ID
-                emp_query = Employee.objects.filter(badge_id=badge_id, is_active=True)
-                if company_id != "all":
-                    emp_query = emp_query.filter(company_id=company_id)
-                employee = emp_query.first()
-
-                if not employee:
-                    error_count += 1
-                    continue
-
                 monthly_gross = float(gross_val)
                 worked_days = float(days_val) if days_val is not None else None
+            except (TypeError, ValueError):
+                parsed_rows.append((badge_id, None, None))
+                continue
 
-                # Perform the full payslip generation cycle
-                payslip = generate_payslip_internal(
-                    employee=employee, month=month, year=year, worked_days=worked_days, monthly_gross=monthly_gross
+            parsed_rows.append((badge_id, monthly_gross, worked_days))
+
+        if not parsed_rows:
+            messages.warning(request, "No valid employee rows found in the uploaded Excel file.")
+            return redirect(f"/finance/?view=payroll&company={company_id}&month={month}&year={year}")
+
+        # Initialize PayrollBatch
+        batch = PayrollBatch.objects.create(
+            month=month,
+            year=year,
+            total_employees=len(parsed_rows),
+            processed_employees=0,
+            total_amount=0.0,
+            status="PROCESSING",
+            created_by=request.user,
+        )
+        selected_company_id = None
+        if company_id != "all":
+            selected_company = Company.objects.get(id=company_id)
+            selected_company_id = selected_company.id
+            batch.companies.add(selected_company)
+
+        user_id = request.user.id
+        client_ip = get_client_ip(request)
+
+        def _run_bulk_excel_worker():
+            from django.db import connections
+
+            success_count = 0
+            error_count = 0
+            total_amount = 0.0
+            try:
+                for badge_id, monthly_gross, worked_days in parsed_rows:
+                    if monthly_gross is None:
+                        error_count += 1
+                        continue
+                    try:
+                        emp_query = Employee.objects.filter(badge_id=badge_id, is_active=True)
+                        if company_id != "all":
+                            emp_query = emp_query.filter(company_id=company_id)
+                        employee = emp_query.first()
+
+                        if not employee:
+                            error_count += 1
+                            continue
+
+                        payslip = generate_payslip_internal(
+                            employee=employee,
+                            month=month,
+                            year=year,
+                            worked_days=worked_days,
+                            monthly_gross=monthly_gross,
+                        )
+
+                        if auto_send_email:
+                            send_payslip_email(payslip)
+
+                        success_count += 1
+                        total_amount += float(payslip.net_salary or 0.0)
+                    except Exception:
+                        import traceback
+
+                        traceback.print_exc()
+                        error_count += 1
+
+                batch_obj = PayrollBatch.objects.get(id=batch.id)
+                batch_obj.total_employees = success_count + error_count
+                batch_obj.processed_employees = success_count
+                batch_obj.total_amount = total_amount
+                batch_obj.status = "COMPLETED" if success_count > 0 else "FAILED"
+                batch_obj.save()
+
+                FinanceAuditLog.objects.create(
+                    user_id=user_id,
+                    company_id=selected_company_id,
+                    action="EXCEL_BULK_PAYROLL",
+                    ip_address=client_ip,
+                    details=(
+                        f"Processed Excel bulk upload in background. "
+                        f"Processed: {success_count}, Errors/Mismatches: {error_count}. Batch ID: {batch_obj.batch_id}."
+                    ),
                 )
-
-                # Email automatically with dynamic name and branding
-                if auto_send_email:
-                    send_payslip_email(payslip)
-
-                success_count += 1
-                batch.total_amount += float(payslip.net_salary or 0.0)
-
             except Exception:
                 import traceback
 
                 traceback.print_exc()
-                error_count += 1
+                PayrollBatch.objects.filter(id=batch.id).update(status="FAILED")
+            finally:
+                connections.close_all()
 
-        # Conclude batch state
-        batch.total_employees = success_count + error_count
-        batch.processed_employees = success_count
-        batch.status = "COMPLETED" if success_count > 0 else "FAILED"
-        batch.save()
+        import threading
 
-        # Log to FinanceAuditLog
-        FinanceAuditLog.objects.create(
-            user=request.user,
-            company=selected_company,
-            action="EXCEL_BULK_PAYROLL",
-            ip_address=get_client_ip(request),
-            details=f"Processed Excel bulk upload. Calculated and processed: {success_count}, Errors/Mismatches: {error_count}. Batch ID: {batch.batch_id}.",
-        )
+        worker = threading.Thread(target=_run_bulk_excel_worker, daemon=True)
+        worker.start()
 
         messages.success(
             request,
-            f"Successfully processed {success_count} payslips from Excel. {error_count} records failed or had no matching active employee.",
+            f"Processing {len(parsed_rows)} payslips in the background (Batch {batch.batch_id}). "
+            "Refresh in a few seconds to view the generated payslips.",
         )
 
     except Exception as e:

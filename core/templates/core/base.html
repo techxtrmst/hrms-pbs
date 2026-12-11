@@ -2833,9 +2833,15 @@
                 <button class="btn btn-sm d-flex align-items-center gap-2 px-2.5 py-1.5"
                         type="button" id="accountSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false"
                         style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; color: #111827; font-size: 0.85rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                    {% if active_company_logo_url %}
+                    <span class="ws-switcher-badge" style="width: 24px; height: 24px; border-radius: 6px; background: #ffffff; border: 1px solid #e5e7eb; padding: 2px; overflow: hidden;">
+                        <img src="{{ active_company_logo_url }}" alt="{{ active_company.name|default:'Company' }}" style="width: 100%; height: 100%; object-fit: contain;">
+                    </span>
+                    {% else %}
                     <span class="ws-switcher-badge" style="width: 24px; height: 24px; border-radius: 6px; font-size: 0.72rem; background: {{ current_account_data.theme_bg|default:'#eef2ff' }}; color: {{ current_account_data.theme_text|default:'#4f46e5' }};">
                         {{ active_company.name|default:request.user.company.name|default:"H"|slice:":1"|upper }}
                     </span>
+                    {% endif %}
                     <span class="d-none d-md-inline text-truncate" style="max-width: 150px;">
                         {{ active_company.name|default:request.user.company.name|default:"HRMS Portal" }}
                     </span>
@@ -2847,9 +2853,15 @@
                     <!-- Current Signed-in User / Company -->
                     <div class="d-flex align-items-center justify-content-between px-2.5 py-2">
                         <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                            {% if active_company_logo_url %}
+                            <span class="ws-switcher-badge" style="background: #ffffff; border: 1px solid #e5e7eb; padding: 3px; overflow: hidden;">
+                                <img src="{{ active_company_logo_url }}" alt="{{ active_company.name|default:'Company' }}" style="width: 100%; height: 100%; object-fit: contain;">
+                            </span>
+                            {% else %}
                             <span class="ws-switcher-badge" style="background: {{ current_account_data.theme_bg|default:'#eef2ff' }}; color: {{ current_account_data.theme_text|default:'#4f46e5' }};">
                                 {{ active_company.name|default:request.user.company.name|default:"H"|slice:":1"|upper }}
                             </span>
+                            {% endif %}
                             <div class="overflow-hidden">
                                 <div class="fw-semibold text-truncate" style="font-size: 0.86rem; color: #111827; line-height: 1.25;">
                                     {{ active_company.name|default:request.user.company.name|default:"HRMS Portal" }}
@@ -2876,9 +2888,15 @@
                             <input type="hidden" name="next" value="{{ request.path }}">
                             <button type="submit" class="ws-switcher-item {% if comp.is_current %}is-active{% endif %}">
                                 <span class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                    {% if comp.logo_url %}
+                                    <span class="ws-switcher-badge" style="background: #ffffff; border: 1px solid #e5e7eb; padding: 3px; overflow: hidden;">
+                                        <img src="{{ comp.logo_url }}" alt="{{ comp.name }}" style="width: 100%; height: 100%; object-fit: contain;">
+                                    </span>
+                                    {% else %}
                                     <span class="ws-switcher-badge" style="color: {{ comp.theme_text|default:'#334155' }};">
                                         {{ comp.name|slice:":1"|upper }}
                                     </span>
+                                    {% endif %}
                                     <span class="text-truncate" style="font-size: 0.85rem; font-weight: {% if comp.is_current %}600{% else %}500{% endif %};">
                                         {{ comp.name }}
                                     </span>
@@ -2904,9 +2922,15 @@
                             <input type="hidden" name="next" value="{{ request.path }}">
                             <button type="submit" class="ws-switcher-item">
                                 <span class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                    {% if acc.company_logo_url %}
+                                    <span class="ws-switcher-badge" style="background: #ffffff; border: 1px solid #e5e7eb; padding: 3px; overflow: hidden;">
+                                        <img src="{{ acc.company_logo_url }}" alt="{{ acc.company_name }}" style="width: 100%; height: 100%; object-fit: contain;">
+                                    </span>
+                                    {% else %}
                                     <span class="ws-switcher-badge" style="color: {{ acc.theme_text|default:'#334155' }};">
                                         {{ acc.company_name|slice:":1"|upper }}
                                     </span>
+                                    {% endif %}
                                     <span class="overflow-hidden">
                                         <span class="d-block text-truncate" style="font-size: 0.85rem; font-weight: 500;">{{ acc.company_name }}</span>
                                         <span class="d-block text-truncate" style="font-size: 0.72rem; color: #6b7280;">{{ acc.role_display }}</span>
@@ -4444,9 +4468,15 @@
                         <input type="hidden" name="next" value="{{ request.path }}">
                         <button type="submit" class="ws-switcher-item {% if comp.is_current %}is-active{% endif %}" style="padding: 10px 12px;">
                             <span class="d-flex align-items-center gap-2.5">
+                                {% if comp.logo_url %}
+                                <span class="ws-switcher-badge" style="background: #ffffff; border: 1px solid #e5e7eb; padding: 3px; overflow: hidden;">
+                                    <img src="{{ comp.logo_url }}" alt="{{ comp.name }}" style="width: 100%; height: 100%; object-fit: contain;">
+                                </span>
+                                {% else %}
                                 <span class="ws-switcher-badge" style="color: {{ comp.theme_text|default:'#334155' }};">
                                     {{ comp.name|slice:":1"|upper }}
                                 </span>
+                                {% endif %}
                                 <span style="font-size: 0.9rem; font-weight: {% if comp.is_current %}600{% else %}500{% endif %}; color: #111827;">
                                     {{ comp.name }}
                                 </span>
