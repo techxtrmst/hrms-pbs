@@ -1986,8 +1986,8 @@ def employee_detail(request, pk):
         # Date Filter (Default to All)
         import calendar
 
-        raw_month = request.GET.get("month", "all")
-        raw_year = request.GET.get("year", "all")
+        raw_month = request.GET.get("month", today.month)
+        raw_year = request.GET.get("year", today.year)
 
         month = "all" if str(raw_month).lower() == "all" else int(raw_month)
         year = "all" if str(raw_year).lower() == "all" else int(raw_year)

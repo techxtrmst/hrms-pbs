@@ -25,18 +25,24 @@
         --att-off: #eceef3;
     }
 
-    .who {
+    .emp-hero-who {
         display: flex;
-        gap: 18px;
+        gap: 16px;
         align-items: center;
-        padding: 4px 0 0;
+        padding: 20px 24px;
+        background: linear-gradient(120deg, #fdfaf6 0%, #fef4ea 60%, #fde9d5 100%);
+        border: 1px solid #f2e1cf;
+        border-radius: 16px;
+        color: #171717;
         flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
     }
-    .who .av {
-        width: 60px;
-        height: 60px;
+    .emp-hero-who .av {
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
-        background: var(--att-brand);
+        background: linear-gradient(135deg, #f97316, #ea580c);
         color: #fff;
         display: grid;
         place-items: center;
@@ -44,107 +50,127 @@
         font-size: 20px;
         flex-shrink: 0;
         overflow: hidden;
+        border: 3px solid #ffffff;
+        box-shadow: 0 3px 10px rgba(234, 88, 12, 0.22);
     }
-    .who h1 {
+    .emp-hero-who .who-greet {
+        font-size: 12.5px;
+        color: #8a6d55;
+        font-weight: 500;
+        margin-bottom: 1px;
+    }
+    .emp-hero-who h1 {
         margin: 0;
         font-size: 23px;
         font-weight: 700;
-        letter-spacing: -0.015em;
-        color: var(--att-ink);
+        letter-spacing: -0.02em;
+        color: #171717 !important;
     }
-    .who p {
+    .emp-hero-who p {
         margin: 3px 0 0;
-        color: var(--att-mute);
-        font-size: 13.5px;
+        color: #6b625a !important;
+        font-size: 13px;
     }
-    .who .pill {
-        font-size: 12px;
+    .emp-hero-who .pill {
+        font-size: 11.5px;
         padding: 2px 9px;
         border-radius: 99px;
-        background: var(--att-ok-s);
-        color: var(--att-ok);
+        background: #dcfce7;
+        color: #15803d;
         font-weight: 600;
         vertical-align: middle;
         margin-left: 6px;
     }
-    .who .pill.inactive {
-        background: var(--att-bad-s);
-        color: var(--att-bad);
+    .emp-hero-who .pill.inactive {
+        background: #fee2e2;
+        color: #b91c1c;
     }
-    .who .btns {
+    .emp-hero-who .btns {
         margin-left: auto;
         display: flex;
         gap: 8px;
         align-items: center;
+        z-index: 1;
     }
     .who-btn {
         font: inherit;
-        font-size: 13.5px;
-        font-weight: 500;
-        color: var(--att-ink);
-        background: #fff;
-        border: 1px solid var(--att-line);
-        border-radius: 6px;
-        padding: 7px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #292524;
+        background: #ffffff;
+        border: 1px solid #e7ddd2;
+        border-radius: 10px;
+        padding: 7px 14px;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .who-btn:hover {
-        background: #f8f9fb;
-        color: var(--att-ink);
+        background: #fffaf5;
+        color: #c2410c;
+        border-color: #f3cba8;
     }
 
-    /* Underline Tabs + Inline Period Filter */
+    /* Pill Tabs + Inline Period Filter */
     .att-tabs-bar {
         display: flex;
-        gap: 24px;
-        border-bottom: 1px solid var(--att-line);
-        margin-top: 18px;
-        margin-bottom: 20px;
-        align-items: flex-end;
+        gap: 12px;
+        margin-top: 16px;
+        margin-bottom: 18px;
+        align-items: center;
         flex-wrap: wrap;
     }
     .att-tabs-bar .nav {
         display: flex;
-        gap: 24px;
+        gap: 8px;
         border: 0;
         background: transparent;
         padding: 0;
         margin: 0;
+        flex-wrap: wrap;
     }
     .att-tabs-bar .nav-link {
         background: transparent !important;
-        border: 0 !important;
-        border-bottom: 2px solid transparent !important;
-        border-radius: 0 !important;
-        padding: 10px 0 !important;
-        margin-bottom: -1px;
-        color: var(--att-mute) !important;
+        border: 1px solid transparent !important;
+        border-radius: 99px !important;
+        padding: 7px 14px !important;
+        color: #57534e !important;
         font-weight: 500;
-        font-size: 14px;
+        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .att-tabs-bar .nav-link:hover {
+        background: #f5f5f4 !important;
+        color: #1c1917 !important;
     }
     .att-tabs-bar .nav-link.active {
-        color: var(--att-ink) !important;
-        border-bottom-color: var(--att-brand) !important;
+        background: #fff5ed !important;
+        border-color: #f7d3b5 !important;
+        color: #c2410c !important;
         font-weight: 600;
     }
     .att-tabs-bar .nav-link em {
         font-style: normal;
-        background: var(--att-off);
-        color: var(--att-ink);
+        background: #eceef3;
+        color: #44403c;
         border-radius: 99px;
         font-size: 11px;
         padding: 1px 7px;
-        margin-left: 5px;
+        font-weight: 600;
+    }
+    .att-tabs-bar .nav-link.active em {
+        background: #fde2cb;
+        color: #c2410c;
     }
     .att-tabs-bar .f {
         margin-left: auto;
         display: flex;
         gap: 8px;
-        padding-bottom: 7px;
     }
     .att-tabs-bar select {
         font: inherit;
@@ -301,7 +327,131 @@
     .ev > div { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--att-line); }
     .ev span { color: var(--att-mute); }
 
+    /* 3-Card AttendanceStats Row */
+    .att-summary-row {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr) 230px;
+        gap: 16px;
+        margin-bottom: 18px;
+        align-items: stretch;
+    }
+    .att-summary-card {
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 18px 20px;
+    }
+    .att-summary-card.warm {
+        background: #fffaf5;
+        border-color: #f3e2d0;
+    }
+    .mv-tiles {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 0 18px 18px;
+    }
+    .mv-tile {
+        border-radius: 12px;
+        padding: 11px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .mv-tile-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+    .att-table tbody tr[data-date-label] { cursor: pointer; transition: background-color 0.12s ease; }
+    .att-table tbody tr[data-date-label]:hover { background: #F5F7FF; }
+    .att-table tbody tr.att-row-selected { background: #EDF2FF !important; }
+
+    /* Leaves & Regularizations Clean List + Side Rail Layout */
+    .lv {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 36px;
+        align-items: start;
+        background: #fff;
+        border: 1px solid var(--att-line);
+        border-radius: 10px;
+        padding: 24px 28px;
+    }
+    .lv .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .lv .head h2 { font-size: 18px; font-weight: 700; margin: 0; color: var(--att-ink); }
+    .lv .head span { color: var(--att-mute); font-size: 13px; }
+    .lv .chips { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .lv .chip {
+        border: 1px solid var(--att-line);
+        background: #fff;
+        border-radius: 20px;
+        padding: 5px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--att-mute);
+        cursor: pointer;
+    }
+    .lv .chip b { font-weight: 600; margin-left: 4px; opacity: 0.75; }
+    .lv .chip.on { background: var(--att-ink); color: #fff; border-color: var(--att-ink); }
+    .lv .list { list-style: none; margin: 0; padding: 0; }
+    .lv .rq {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr) 150px;
+        gap: 6px 24px;
+        padding: 18px 12px 18px 16px;
+        border-bottom: 1px solid var(--att-line);
+        position: relative;
+    }
+    .lv .rq:last-child { border-bottom: 0; }
+    .lv .rq::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 18px;
+        bottom: 18px;
+        width: 3px;
+        border-radius: 3px;
+        background: #1f9d6b;
+    }
+    .lv .rq.pending::before { background: #e3a008; }
+    .lv .rq.rejected::before { background: #cf4452; }
+    .lv .rq.pending { background: linear-gradient(90deg, #fcf1d6, transparent 60%); }
+    .lv .when b { display: block; font-size: 15.5px; letter-spacing: -0.01em; color: var(--att-ink); }
+    .lv .when span { color: var(--att-mute); font-size: 12.5px; }
+    .lv .what b { font-size: 13.5px; color: var(--att-ink); }
+    .lv .what small { color: var(--att-mute); margin-left: 8px; font-size: 12.5px; }
+    .lv .what p { margin: 4px 0 0; max-width: 62ch; color: #36415c; font-size: 13.5px; }
+    .lv .st { text-align: right; font-weight: 600; font-size: 13px; }
+    .lv .rq.approved .st { color: #1f9d6b; }
+    .lv .rq.pending .st { color: #946500; }
+    .lv .rq.rejected .st { color: #cf4452; }
+    .lv .side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 28px; }
+    .lv .side h3 { font-size: 12.5px; color: var(--att-mute); font-weight: 600; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .lv .bal { display: flex; gap: 28px; }
+    .lv .bal b { display: block; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--att-ink); }
+    .lv .bal span { color: var(--att-mute); font-size: 12.5px; }
+    .lv .bar { display: flex; gap: 3px; height: 6px; margin: 0 0 10px; background: #eef0f6; border-radius: 6px; overflow: hidden; }
+    .lv .bar i { border-radius: 6px; min-width: 6px; display: block; }
+    .lv .tally { list-style: none; margin: 0; padding: 0; }
+    .lv .tally li { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--att-line); font-size: 13.5px; }
+    .lv .tally li span { display: flex; align-items: center; gap: 7px; color: var(--att-ink); }
+    .lv .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    @media (max-width: 1100px) { .att-summary-row { grid-template-columns: 1fr; } }
     @media (max-width: 1000px) { .att-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+        .lv { grid-template-columns: 1fr; gap: 24px; padding: 18px; }
+        .lv .rq { grid-template-columns: 1fr 1fr; }
+        .lv .rq .what { grid-column: 1 / -1; order: 3; }
+        .lv .side { position: static; flex-direction: row; flex-wrap: wrap; }
+    }
     @media (max-width: 560px) {
         .wk .wk-row { grid-template-columns: 48px repeat(7, 1fr); gap: 3px; }
         .att-tabs-bar .f { margin-left: 0; width: 100%; }
@@ -594,7 +744,18 @@
     }
 
     .section-title i {
-        color: #4f46e5;
+        color: #ea580c;
+    }
+
+    #profile-pane .text-primary,
+    #profile-pane .btn-link.text-primary {
+        color: #ea580c !important;
+    }
+
+    #profile-pane .bg-primary-soft {
+        background: #fff5ed !important;
+        color: #c2410c !important;
+        border: 1px solid #f7d3b5;
     }
 
     /* Custom Nav Pills */
@@ -656,8 +817,8 @@
     }
 
     .timeline-dot.active {
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        border-color: #ea580c;
+        box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14);
     }
 
     .timeline-dot-inner {
@@ -668,7 +829,7 @@
     }
 
     .timeline-dot.active .timeline-dot-inner {
-        background: #4f46e5;
+        background: #ea580c;
     }
 
     .timeline-content {
@@ -878,7 +1039,7 @@
     {% endif %}
 
     <!-- Profile Header -->
-    <div class="who">
+    <div class="emp-hero-who">
         <div class="av">
             {% if employee.profile_picture %}
             <img src="{{ employee.profile_picture.url }}" alt="{{ employee.user.get_full_name }}"
@@ -888,6 +1049,7 @@
             {% endif %}
         </div>
         <div>
+            <div class="who-greet">Employee profile</div>
             <h1>
                 {{ employee.user.get_full_name }}
                 {% if employee.is_active %}
@@ -908,7 +1070,7 @@
         {% if user.role == 'COMPANY_ADMIN' or user.role == 'SUPERADMIN' or user.role == 'EMPLOYEE_MANAGER' %}
         <div class="btns">
             <a href="{% url 'employee_id_proofs' employee.pk %}" class="who-btn">
-                ID proofs
+                <i class="far fa-id-card" style="color: #ea580c;"></i> ID proofs
             </a>
 
             <!-- Exit Actions Menu -->
@@ -970,74 +1132,231 @@
                 <button class="nav-link active" id="attendance-tab" data-bs-toggle="tab"
                     data-bs-target="#attendance-pane" type="button" role="tab" aria-controls="attendance-pane"
                     aria-selected="true">
-                    Attendance
+                    <i class="far fa-calendar-alt"></i> Attendance
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="leaves-tab" data-bs-toggle="tab"
                     data-bs-target="#leaves-pane" type="button" role="tab" aria-controls="leaves-pane"
                     aria-selected="false">
-                    Leaves <em>{{ leave_stats.total }}</em>
+                    <i class="fas fa-leaf"></i> Leaves <em>{{ leave_stats.total }}</em>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="regularization-tab" data-bs-toggle="tab"
                     data-bs-target="#regularization-pane" type="button" role="tab" aria-controls="regularization-pane"
                     aria-selected="false">
-                    Regularizations <em>{{ reg_stats.total }}</em>
+                    <i class="fas fa-sync-alt"></i> Regularizations <em>{{ reg_stats.total }}</em>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="profile-tab" data-bs-toggle="tab"
                     data-bs-target="#profile-pane" type="button" role="tab" aria-controls="profile-pane"
                     aria-selected="false">
-                    Work details
+                    <i class="far fa-address-card"></i> Work details
                 </button>
             </li>
         </ul>
 
-        <!-- Month / Year Filter Form -->
-        <form method="get" class="f">
-            <select name="month" aria-label="Month" onchange="this.form.submit()">
-                <option value="all" {% if current_month_num == 'all' %}selected{% endif %}>All months</option>
-                <option value="1" {% if current_month_num == 1 %}selected{% endif %}>January</option>
-                <option value="2" {% if current_month_num == 2 %}selected{% endif %}>February</option>
-                <option value="3" {% if current_month_num == 3 %}selected{% endif %}>March</option>
-                <option value="4" {% if current_month_num == 4 %}selected{% endif %}>April</option>
-                <option value="5" {% if current_month_num == 5 %}selected{% endif %}>May</option>
-                <option value="6" {% if current_month_num == 6 %}selected{% endif %}>June</option>
-                <option value="7" {% if current_month_num == 7 %}selected{% endif %}>July</option>
-                <option value="8" {% if current_month_num == 8 %}selected{% endif %}>August</option>
-                <option value="9" {% if current_month_num == 9 %}selected{% endif %}>September</option>
-                <option value="10" {% if current_month_num == 10 %}selected{% endif %}>October</option>
-                <option value="11" {% if current_month_num == 11 %}selected{% endif %}>November</option>
-                <option value="12" {% if current_month_num == 12 %}selected{% endif %}>December</option>
-            </select>
-            <select name="year" aria-label="Year" onchange="this.form.submit()">
-                <option value="all" {% if current_year == 'all' %}selected{% endif %}>All years</option>
-                {% for yr in year_options %}
-                <option value="{{ yr }}" {% if current_year == yr %}selected{% endif %}>{{ yr }}</option>
-                {% endfor %}
-            </select>
-        </form>
+        <!-- Period Filter Dropdown (Filter Icon with All years & All months Dropdowns + Ticks) -->
+        <div class="f dropdown" style="align-items: center;">
+            <button type="button" id="periodFilterBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                    title="Filter by month & year ({{ period_label }})"
+                    style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--att-line); border-radius: 8px; background: #fff; color: var(--att-ink); font-size: 13px; font-weight: 500; cursor: pointer;">
+                <i class="fas fa-filter" style="font-size: 12px; color: #ea580c;"></i>
+                <span>{{ period_label }}</span>
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end shadow-sm p-2" aria-labelledby="periodFilterBtn"
+                 style="min-width: 240px; border-radius: 10px; border: 1px solid var(--att-line);">
+                <form method="get" id="periodFilterForm">
+                    <input type="hidden" name="month" id="filterMonthInput" value="{{ current_month_num }}">
+                    <input type="hidden" name="year" id="filterYearInput" value="{{ current_year }}">
+
+                    <button type="button" class="w-100 d-flex align-items-center justify-content-between rounded-2 py-2 px-2.5 border-0 bg-light text-dark fw-semibold"
+                            style="font-size: 13px;" onclick="toggleFilterSubmenu('yearFilterSubmenu', this)">
+                        <span>{% if current_year == 'all' %}All years{% else %}{{ current_year }}{% endif %}</span>
+                        <i class="fas fa-chevron-down" style="font-size: 11px; color: var(--att-mute); transition: transform 0.15s;"></i>
+                    </button>
+                    <div id="yearFilterSubmenu" style="display: none; flex-direction: column; gap: 2px; padding: 4px 0 6px;">
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2"
+                                style="font-size: 13px;" onclick="applyPeriodFilter('{{ current_month_num }}', 'all')">
+                            <span>All years</span>
+                            {% if current_year == 'all' %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}
+                        </button>
+                        {% for yr in year_options %}
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2"
+                                style="font-size: 13px;" onclick="applyPeriodFilter('{{ current_month_num }}', '{{ yr }}')">
+                            <span>{{ yr }}</span>
+                            {% if current_year == yr %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    <div style="height: 6px;"></div>
+
+                    <button type="button" class="w-100 d-flex align-items-center justify-content-between rounded-2 py-2 px-2.5 border-0 bg-light text-dark fw-semibold"
+                            style="font-size: 13px;" onclick="toggleFilterSubmenu('monthFilterSubmenu', this)">
+                        <span>{{ current_month }}</span>
+                        <i class="fas fa-chevron-down" style="font-size: 11px; color: var(--att-mute); transition: transform 0.15s;"></i>
+                    </button>
+                    <div id="monthFilterSubmenu" style="display: none; max-height: 200px; overflow-y: auto; flex-direction: column; gap: 2px; padding-top: 4px;">
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2"
+                                style="font-size: 13px;" onclick="applyPeriodFilter('all', '{{ current_year }}')">
+                            <span>All months</span>
+                            {% if current_month_num == 'all' %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}
+                        </button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('1', '{{ current_year }}')"><span>January</span>{% if current_month_num == 1 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('2', '{{ current_year }}')"><span>February</span>{% if current_month_num == 2 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('3', '{{ current_year }}')"><span>March</span>{% if current_month_num == 3 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('4', '{{ current_year }}')"><span>April</span>{% if current_month_num == 4 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('5', '{{ current_year }}')"><span>May</span>{% if current_month_num == 5 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('6', '{{ current_year }}')"><span>June</span>{% if current_month_num == 6 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('7', '{{ current_year }}')"><span>July</span>{% if current_month_num == 7 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('8', '{{ current_year }}')"><span>August</span>{% if current_month_num == 8 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('9', '{{ current_year }}')"><span>September</span>{% if current_month_num == 9 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('10', '{{ current_year }}')"><span>October</span>{% if current_month_num == 10 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('11', '{{ current_year }}')"><span>November</span>{% if current_month_num == 11 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-1.5 px-2" style="font-size: 13px;" onclick="applyPeriodFilter('12', '{{ current_year }}')"><span>December</span>{% if current_month_num == 12 %}<i class="fas fa-check text-primary" style="font-size: 11.5px;"></i>{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script>
+        function toggleFilterSubmenu(id, btn) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var isOpen = el.style.display === 'flex';
+            el.style.display = isOpen ? 'none' : 'flex';
+            var icon = btn ? btn.querySelector('.fa-chevron-down') : null;
+            if (icon) icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+        }
+        function applyPeriodFilter(m, y) {
+            document.getElementById('filterMonthInput').value = m;
+            document.getElementById('filterYearInput').value = y;
+            document.getElementById('periodFilterForm').submit();
+        }
+        </script>
     </div>
 
     <div class="tab-content" id="detailTabsContent">
         <!-- ATTENDANCE PANE -->
         <div class="tab-pane fade show active" id="attendance-pane" role="tabpanel" aria-labelledby="attendance-tab">
-            <!-- Unified Summary Strip -->
-            <div class="sum">
-                <div class="big"><b>{{ stats.attendance_rate }}%</b><span>Attendance rate</span></div>
-                <div><b>{{ stats.total }}</b><span>Total days</span></div>
-                <div><b style="color:var(--att-ok)">{{ stats.present }}</b><span>Present</span></div>
-                <div><b>{{ stats.wfh }}</b><span>Work from home</span></div>
-                <div><b style="color:var(--att-leave)">{{ stats.leave }}</b><span>On leave</span></div>
-                <div><b style="color:var(--att-bad)">{{ stats.absent }}</b><span>Absent</span></div>
-                <div><b>{{ stats.payable_days }}</b><span>Payable days</span></div>
-                <div><b>{{ stats.half_day }}</b><span>Half days</span></div>
-                <div><b>{{ stats.late_logins }}</b><span>Late logins</span></div>
-                <div><b>{{ stats.early_logouts }}</b><span>Early logouts</span></div>
+            <!-- 3-Card Attendance Summary Row -->
+            <div class="att-summary-row">
+                <section class="att-summary-card warm d-flex align-items-center justify-content-center">
+                    <div style="position: relative; width: 146px; height: 146px; flex-shrink: 0;">
+                        <svg width="146" height="146" viewBox="0 0 180 180" role="img" aria-label="Attendance rate {{ stats.attendance_rate }}%">
+                            <circle cx="90" cy="90" r="76" fill="none" stroke="#FDEAD8" stroke-width="14" />
+                            <circle id="attRateRing" cx="90" cy="90" r="76" fill="none" stroke="#F97316" stroke-width="14" stroke-linecap="round"
+                                    stroke-dasharray="0 478" transform="rotate(-90 90 90)"
+                                    style="transition: stroke-dasharray 600ms ease;" />
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <i class="far fa-calendar-check" style="color: #EA580C; font-size: 14px; margin-bottom: 2px;"></i>
+                            <span style="font-size: 27px; font-weight: 700; letter-spacing: -0.02em; color: #171717; line-height: 1.1;">{{ stats.attendance_rate|floatformat:1 }}%</span>
+                            <span style="font-size: 11px; color: #78716C; margin-top: 2px;">Attendance rate</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="att-summary-card d-flex flex-column justify-content-center gap-3">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+                        <span style="font-size: 15px; font-weight: 600; color: #171717;">
+                            Where the {{ stats.total }} days went
+                        </span>
+                        <span style="font-size: 12.5px; color: #6B7280; font-weight: 500;">{{ stats.payable_days }} payable</span>
+                    </div>
+
+                    <div id="attBreakdownBar" style="display: flex; height: 12px; border-radius: 7px; overflow: hidden; gap: 2px; background: #F1F5F9;"></div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px 26px;">
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <b style="font-size: 20px; font-weight: 700; color: #171717;">{{ stats.present }}</b>
+                            <span style="font-size: 12px; color: #57534E; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A; display: inline-block;"></i>Present
+                            </span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <b style="font-size: 20px; font-weight: 700; color: #171717;">{{ stats.leave }}</b>
+                            <span style="font-size: 12px; color: #57534E; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i style="width: 8px; height: 8px; border-radius: 50%; background: #EAB308; display: inline-block;"></i>On leave
+                            </span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <b style="font-size: 20px; font-weight: 700; color: #171717;">{{ stats.absent }}</b>
+                            <span style="font-size: 12px; color: #57534E; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i style="width: 8px; height: 8px; border-radius: 50%; background: #EA580C; display: inline-block;"></i>Absent
+                            </span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <b style="font-size: 20px; font-weight: 700; color: #171717;">{{ stats.wfh }}</b>
+                            <span style="font-size: 12px; color: #57534E; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i style="width: 8px; height: 8px; border-radius: 50%; background: #2563EB; display: inline-block;"></i>Work from home
+                            </span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <b id="attOtherDaysVal" style="font-size: 20px; font-weight: 700; color: #171717;">{{ stats.weekly_off|add:stats.holiday }}</b>
+                            <span style="font-size: 12px; color: #57534E; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                                <i style="width: 8px; height: 8px; border-radius: 50%; background: #D1D5DB; display: inline-block;"></i>Week off / holidays
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="att-summary-card warm d-flex flex-column justify-content-center">
+                    <div style="display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #171717; margin-bottom: 8px;">
+                        <i class="far fa-clock" style="color: #EA580C;"></i> Punctuality
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed #EAD8C7; font-size: 13px; color: #57534E;">
+                        <span>Late logins</span>
+                        <b style="font-size: 16px; font-weight: 700; color: {% if stats.late_logins > 0 %}#EA580C{% else %}#171717{% endif %};">{{ stats.late_logins }}</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed #EAD8C7; font-size: 13px; color: #57534E;">
+                        <span>Half days</span>
+                        <b style="font-size: 16px; font-weight: 700; color: #171717;">{{ stats.half_day }}</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; font-size: 13px; color: #57534E;">
+                        <span>Early logouts</span>
+                        <b style="font-size: 16px; font-weight: 700; color: #171717;">{{ stats.early_logouts }}</b>
+                    </div>
+                </section>
             </div>
+            <script>
+            (function () {
+                const total = Number("{{ stats.total|default:0 }}") || 0;
+                const present = Number("{{ stats.present|default:0 }}") || 0;
+                const onLeave = Number("{{ stats.leave|default:0 }}") || 0;
+                const absent = Number("{{ stats.absent|default:0 }}") || 0;
+                const wfh = Number("{{ stats.wfh|default:0 }}") || 0;
+                const other = Math.max(0, total - present - onLeave - absent - wfh);
+                const rate = Math.max(0, Math.min(100, Number("{{ stats.attendance_rate|default:0 }}") || 0));
+
+                const otherEl = document.getElementById("attOtherDaysVal");
+                if (otherEl) otherEl.textContent = other;
+
+                const ring = document.getElementById("attRateRing");
+                if (ring) {
+                    const circ = 2 * Math.PI * 76;
+                    ring.setAttribute("stroke-dasharray", ((rate / 100) * circ).toFixed(2) + " " + circ.toFixed(2));
+                }
+
+                const bar = document.getElementById("attBreakdownBar");
+                if (bar && total > 0) {
+                    const segs = [
+                        { label: "Present", value: present, color: "#16A34A" },
+                        { label: "On leave", value: onLeave, color: "#EAB308" },
+                        { label: "Absent", value: absent, color: "#EA580C" },
+                        { label: "Work from home", value: wfh, color: "#2563EB" },
+                        { label: "Week off / holidays", value: other, color: "#E5E7EB" }
+                    ];
+                    bar.innerHTML = segs
+                        .filter(s => s.value > 0)
+                        .map(s => '<div title="' + s.label + ': ' + s.value + '" style="width:' + ((s.value / total) * 100).toFixed(2) + '%;background:' + s.color + ';"></div>')
+                        .join("");
+                }
+            })();
+            </script>
 
             <div class="att-grid">
                 <div style="display:grid;gap:20px">
@@ -1062,7 +1381,13 @@
                                 </thead>
                                 <tbody>
                                     {% for att in attendance_history %}
-                                    <tr class="{% if att.status == 'WEEKLY_OFF' or att.status == 'HOLIDAY' %}off{% endif %}">
+                                    <tr class="{% if att.status == 'WEEKLY_OFF' or att.status == 'HOLIDAY' %}off{% endif %}{% if att.date == map_date %} att-row-selected{% endif %}"
+                                        data-att-id="{{ att.id|default:'' }}"
+                                        data-date-label="{{ att.date|date:'d M, Y' }}"
+                                        data-clock-in="{% if att.local_ci_display %}{{ att.local_ci_display|time:'h:i A' }}{% else %}-{% endif %}"
+                                        data-clock-out="{% if att.local_co_display %}{{ att.local_co_display|time:'h:i A' }}{% elif att.local_ci_display %}Still active{% else %}-{% endif %}"
+                                        data-hours="{{ att.effective_hours_display|default:'-' }}"
+                                        onclick="selectAttendanceRow(this)">
                                         <td>{{ att.date|date:"D, d M" }}</td>
                                         <td>
                                             {% if att.status == 'PRESENT' %}
@@ -1122,187 +1447,224 @@
                 <section class="att-box">
                     <div class="hd">
                         <h2>Movement activity</h2>
-                        <small>{{ map_date|date:"d M, Y" }}</small>
+                        <small id="movementDateLabel">{{ map_date|date:"d M, Y" }}</small>
                     </div>
-                    <div id="activityMap" class="map-container" style="height: 300px; margin: 14px 18px; border-radius: 8px; overflow: hidden; border: 1px solid var(--att-line);"></div>
-                    <div class="ev">
-                        {% if map_attendance %}
-                        <div><span>Clock in</span>{% if map_attendance.local_ci_display %}{{ map_attendance.local_ci_display|time:"h:i A" }}{% else %}-{% endif %}</div>
-                        <div><span>Clock out</span>{% if map_attendance.local_co_display %}{{ map_attendance.local_co_display|time:"h:i A" }}{% elif map_attendance.local_ci_display %}Still active{% else %}-{% endif %}</div>
-                        <div><span>Hours</span>{{ map_attendance.effective_hours_display|default:"-" }}</div>
-                        {% endif %}
+                    <div id="activityMap" class="map-container" style="height: 290px; margin: 14px 18px; border-radius: 12px; overflow: hidden; border: 1px solid #eaecf0;"></div>
+                    <div class="mv-tiles">
+                        <div class="mv-tile" style="background: #F5F3FF;">
+                            <span class="mv-tile-icon" style="background: #EDE9FE; color: #7C3AED;">
+                                <i class="far fa-clock"></i>
+                            </span>
+                            <div class="overflow-hidden">
+                                <div style="font-size: 11px; color: #6B7280;">Clock in</div>
+                                <div id="mvClockIn" class="text-truncate" style="font-size: 13.5px; font-weight: 700; color: #171717;">{% if map_attendance and map_attendance.local_ci_display %}{{ map_attendance.local_ci_display|time:"h:i A" }}{% else %}-{% endif %}</div>
+                            </div>
+                        </div>
+                        <div class="mv-tile" style="background: #FFF7ED;">
+                            <span class="mv-tile-icon" style="background: #FFEDD5; color: #EA580C;">
+                                <i class="fas fa-power-off"></i>
+                            </span>
+                            <div class="overflow-hidden">
+                                <div style="font-size: 11px; color: #6B7280;">Clock out</div>
+                                <div id="mvClockOut" class="text-truncate" style="font-size: 13.5px; font-weight: 700; color: #171717;">{% if map_attendance and map_attendance.local_co_display %}{{ map_attendance.local_co_display|time:"h:i A" }}{% elif map_attendance and map_attendance.local_ci_display %}Still active{% else %}-{% endif %}</div>
+                            </div>
+                        </div>
+                        <div class="mv-tile" style="background: #ECFDF5;">
+                            <span class="mv-tile-icon" style="background: #D1FAE5; color: #15803D;">
+                                <i class="fas fa-chart-bar"></i>
+                            </span>
+                            <div class="overflow-hidden">
+                                <div style="font-size: 11px; color: #6B7280;">Hours</div>
+                                <div id="mvHours" class="text-truncate" style="font-size: 13.5px; font-weight: 700; color: #171717;">{% if map_attendance %}{{ map_attendance.effective_hours_display|default:"-" }}{% else %}-{% endif %}</div>
+                            </div>
+                        </div>
                     </div>
                 </section>
+                <script>
+                function selectAttendanceRow(rowEl) {
+                    if (!rowEl) return;
+                    document.querySelectorAll('.att-table tbody tr.att-row-selected').forEach(r => r.classList.remove('att-row-selected'));
+                    rowEl.classList.add('att-row-selected');
+
+                    const attId = rowEl.getAttribute('data-att-id');
+                    const dateLabel = rowEl.getAttribute('data-date-label') || '';
+                    const ci = rowEl.getAttribute('data-clock-in') || '-';
+                    const co = rowEl.getAttribute('data-clock-out') || '-';
+                    const hrs = rowEl.getAttribute('data-hours') || '-';
+
+                    const dateEl = document.getElementById('movementDateLabel');
+                    const ciEl = document.getElementById('mvClockIn');
+                    const coEl = document.getElementById('mvClockOut');
+                    const hrsEl = document.getElementById('mvHours');
+                    if (dateEl) dateEl.textContent = dateLabel;
+                    if (ciEl) ciEl.textContent = ci;
+                    if (coEl) coEl.textContent = co;
+                    if (hrsEl) hrsEl.textContent = hrs;
+
+                    if (attId && typeof viewMap === 'function') {
+                        viewMap(attId, dateLabel);
+                    } else if (typeof drawMap === 'function') {
+                        drawMap([]);
+                    }
+                }
+                </script>
             </div>
         </div>
 
         <!-- LEAVES PANE -->
         <div class="tab-pane fade" id="leaves-pane" role="tabpanel" aria-labelledby="leaves-tab">
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-primary"><i class="fas fa-list"></i></div>
-                        <div class="stat-title">Requests ({{ period_short_label }})</div>
-                        <div class="stat-value">{{ leave_stats.total }}</div>
+            <div class="lv">
+                <section>
+                    <div class="head">
+                        <h2>Leave requests</h2>
+                        <span>{{ period_label }}</span>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-success"><i class="fas fa-check"></i></div>
-                        <div class="stat-title">Approved</div>
-                        <div class="stat-value">{{ leave_stats.approved }}</div>
+                    <div class="chips" data-filter-list="leavesList" role="group" aria-label="Filter leave requests">
+                        <button type="button" class="chip on" data-filter="all">All <b>{{ leave_stats.total }}</b></button>
+                        {% if leave_stats.approved %}<button type="button" class="chip" data-filter="approved">Approved <b>{{ leave_stats.approved }}</b></button>{% endif %}
+                        {% if leave_stats.pending %}<button type="button" class="chip" data-filter="pending">Pending <b>{{ leave_stats.pending }}</b></button>{% endif %}
+                        {% if leave_stats.rejected %}<button type="button" class="chip" data-filter="rejected">Rejected <b>{{ leave_stats.rejected }}</b></button>{% endif %}
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-warning"><i class="fas fa-hourglass-half"></i></div>
-                        <div class="stat-title">Pending</div>
-                        <div class="stat-value">{{ leave_stats.pending }}</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-info"><i class="fas fa-wallet"></i></div>
-                        <div class="stat-title">CL / SL Balance</div>
-                        <div class="stat-value fs-4">
-                            {% if leave_balance %}
-                            {{ leave_balance.casual_leave_balance|floatformat:1 }} / {{ leave_balance.sick_leave_balance|floatformat:1 }}
-                            {% else %}
-                            -
-                            {% endif %}
+                    <ol class="list" id="leavesList">
+                        {% for lr in month_leaves %}
+                        <li class="rq {{ lr.status|lower }}" data-status="{{ lr.status|lower }}">
+                            <div class="when">
+                                <b>{% if lr.start_date == lr.end_date %}{{ lr.start_date|date:"d M" }}{% else %}{{ lr.start_date|date:"d M" }} &ndash; {{ lr.end_date|date:"d M" }}{% endif %}</b>
+                                <span>{{ lr.start_date|date:"Y" }} &middot; {{ lr.get_duration_display }}</span>
+                            </div>
+                            <div class="what">
+                                <b>{{ lr.get_leave_type_display }}</b>
+                                {% if lr.reason %}<p>{{ lr.reason }}</p>{% endif %}
+                            </div>
+                            <div class="st">
+                                {% if lr.status == 'APPROVED' %}Approved{% elif lr.status == 'PENDING' %}Waiting for approval{% elif lr.status == 'REJECTED' %}Rejected{% else %}{{ lr.get_status_display }}{% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="rq" style="grid-template-columns: 1fr;">
+                            <p class="m-0 text-muted">No leave requests found for {{ period_label }}.</p>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </section>
+
+                <aside class="side">
+                    <div>
+                        <h3>Balance</h3>
+                        <div class="bal">
+                            <div>
+                                <b>{% if leave_balance %}{{ leave_balance.casual_leave_balance|floatformat:1 }}{% else %}-{% endif %}</b>
+                                <span>Casual leave</span>
+                            </div>
+                            <div>
+                                <b>{% if leave_balance %}{{ leave_balance.sick_leave_balance|floatformat:1 }}{% else %}-{% endif %}</b>
+                                <span>Sick leave</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="modern-table">
-                <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-umbrella-beach me-2 text-primary"></i>Leave Requests — {{ period_label }}</h5>
-                </div>
-                <div class="table-responsive">
-                    <table class="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>Leave Type</th>
-                                <th>From</th>
-                                <th>To</th>
-                                <th>Duration</th>
-                                <th>Reason</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for lr in month_leaves %}
-                            <tr>
-                                <td class="fw-semibold">{{ lr.get_leave_type_display }}</td>
-                                <td>{{ lr.start_date|date:"d M, Y" }}</td>
-                                <td>{{ lr.end_date|date:"d M, Y" }}</td>
-                                <td>{{ lr.get_duration_display }}</td>
-                                <td>{{ lr.reason|default:"-" }}</td>
-                                <td>
-                                    {% if lr.status == 'APPROVED' %}
-                                    <span class="status-badge status-present">Approved</span>
-                                    {% elif lr.status == 'PENDING' %}
-                                    <span class="status-badge status-wfh">Pending</span>
-                                    {% elif lr.status == 'REJECTED' %}
-                                    <span class="status-badge status-absent">Rejected</span>
-                                    {% else %}
-                                    <span class="status-badge status-leave">{{ lr.get_status_display }}</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">No leave requests found for {{ period_label }}.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                    <div>
+                        <h3>Requests</h3>
+                        <div class="bar">
+                            {% if leave_stats.approved %}<i style="flex:{{ leave_stats.approved }};background:#1f9d6b;"></i>{% endif %}
+                            {% if leave_stats.pending %}<i style="flex:{{ leave_stats.pending }};background:#e3a008;"></i>{% endif %}
+                            {% if leave_stats.rejected %}<i style="flex:{{ leave_stats.rejected }};background:#cf4452;"></i>{% endif %}
+                        </div>
+                        <ul class="tally">
+                            {% if leave_stats.approved %}<li><span><i class="dot" style="background:#1f9d6b;"></i>Approved</span><b>{{ leave_stats.approved }}</b></li>{% endif %}
+                            {% if leave_stats.pending %}<li><span><i class="dot" style="background:#e3a008;"></i>Pending</span><b>{{ leave_stats.pending }}</b></li>{% endif %}
+                            {% if leave_stats.rejected %}<li><span><i class="dot" style="background:#cf4452;"></i>Rejected</span><b>{{ leave_stats.rejected }}</b></li>{% endif %}
+                            <li><span>Total</span><b>{{ leave_stats.total }}</b></li>
+                        </ul>
+                    </div>
+                </aside>
             </div>
         </div>
 
         <!-- REGULARIZATION REQUESTS PANE -->
         <div class="tab-pane fade" id="regularization-pane" role="tabpanel" aria-labelledby="regularization-tab">
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-primary"><i class="fas fa-clock"></i></div>
-                        <div class="stat-title">Total Requests</div>
-                        <div class="stat-value">{{ reg_stats.total }}</div>
+            <div class="lv">
+                <section>
+                    <div class="head">
+                        <h2>Regularization requests</h2>
+                        <span>{{ period_label }}</span>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-success"><i class="fas fa-check-circle"></i></div>
-                        <div class="stat-title">Approved</div>
-                        <div class="stat-value">{{ reg_stats.approved }}</div>
+                    <div class="chips" data-filter-list="regList" role="group" aria-label="Filter regularization requests">
+                        <button type="button" class="chip on" data-filter="all">All <b>{{ reg_stats.total }}</b></button>
+                        {% if reg_stats.approved %}<button type="button" class="chip" data-filter="approved">Approved <b>{{ reg_stats.approved }}</b></button>{% endif %}
+                        {% if reg_stats.pending %}<button type="button" class="chip" data-filter="pending">Pending <b>{{ reg_stats.pending }}</b></button>{% endif %}
+                        {% if reg_stats.rejected %}<button type="button" class="chip" data-filter="rejected">Rejected <b>{{ reg_stats.rejected }}</b></button>{% endif %}
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-warning"><i class="fas fa-hourglass-half"></i></div>
-                        <div class="stat-title">Pending</div>
-                        <div class="stat-value">{{ reg_stats.pending }}</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-icon bg-soft-danger"><i class="fas fa-times-circle"></i></div>
-                        <div class="stat-title">Rejected</div>
-                        <div class="stat-value">{{ reg_stats.rejected }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modern-table">
-                <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-history me-2 text-primary"></i>Regularization Requests — {{ period_label }}</h5>
-                </div>
-                <div class="table-responsive">
-                    <table class="table mb-0">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Type</th>
-                                <th>Check-In</th>
-                                <th>Check-Out</th>
-                                <th>Reason</th>
-                                <th>Remarks</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for reg in regularization_requests %}
-                            <tr>
-                                <td class="fw-semibold">{{ reg.date|date:"d M, Y" }}</td>
-                                <td>{{ reg.get_change_type_display }}</td>
-                                <td>{{ reg.check_in|time:"h:i A"|default:"-" }}</td>
-                                <td>{{ reg.check_out|time:"h:i A"|default:"-" }}</td>
-                                <td>{{ reg.reason|default:"-" }}</td>
-                                <td>{{ reg.manager_comment|default:"-" }}</td>
-                                <td>
-                                    {% if reg.status == 'APPROVED' %}
-                                    <span class="status-badge status-present">Approved</span>
-                                    {% elif reg.status == 'PENDING' %}
-                                    <span class="status-badge status-wfh">Pending</span>
-                                    {% elif reg.status == 'REJECTED' %}
-                                    <span class="status-badge status-absent">Rejected</span>
+                    <ol class="list" id="regList">
+                        {% for reg in regularization_requests %}
+                        <li class="rq {{ reg.status|lower }}" data-status="{{ reg.status|lower }}">
+                            <div class="when">
+                                <b>{{ reg.date|date:"d M" }}</b>
+                                <span>{{ reg.date|date:"Y" }} &middot; {{ reg.get_change_type_display }}</span>
+                            </div>
+                            <div class="what">
+                                <b>
+                                    {% if reg.check_in and reg.check_out %}
+                                    {{ reg.check_in|time:"h:i A" }} &ndash; {{ reg.check_out|time:"h:i A" }}
+                                    {% elif reg.check_in %}
+                                    Clock in &rarr; {{ reg.check_in|time:"h:i A" }}
+                                    {% elif reg.check_out %}
+                                    Clock out &rarr; {{ reg.check_out|time:"h:i A" }}
                                     {% else %}
-                                    <span class="status-badge status-leave">{{ reg.get_status_display }}</span>
+                                    {{ reg.get_change_type_display }}
                                     {% endif %}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">No regularization requests found for {{ period_label }}.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                                </b>
+                                {% if reg.manager_comment %}<small>Remarks: {{ reg.manager_comment }}</small>{% endif %}
+                                {% if reg.reason %}<p>{{ reg.reason }}</p>{% endif %}
+                            </div>
+                            <div class="st">
+                                {% if reg.status == 'APPROVED' %}Approved{% elif reg.status == 'PENDING' %}Waiting for approval{% elif reg.status == 'REJECTED' %}Rejected{% else %}{{ reg.get_status_display }}{% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="rq" style="grid-template-columns: 1fr;">
+                            <p class="m-0 text-muted">No regularization requests found for {{ period_label }}.</p>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </section>
+
+                <aside class="side">
+                    <div>
+                        <h3>Requests</h3>
+                        <div class="bar">
+                            {% if reg_stats.approved %}<i style="flex:{{ reg_stats.approved }};background:#1f9d6b;"></i>{% endif %}
+                            {% if reg_stats.pending %}<i style="flex:{{ reg_stats.pending }};background:#e3a008;"></i>{% endif %}
+                            {% if reg_stats.rejected %}<i style="flex:{{ reg_stats.rejected }};background:#cf4452;"></i>{% endif %}
+                        </div>
+                        <ul class="tally">
+                            {% if reg_stats.approved %}<li><span><i class="dot" style="background:#1f9d6b;"></i>Approved</span><b>{{ reg_stats.approved }}</b></li>{% endif %}
+                            {% if reg_stats.pending %}<li><span><i class="dot" style="background:#e3a008;"></i>Pending</span><b>{{ reg_stats.pending }}</b></li>{% endif %}
+                            {% if reg_stats.rejected %}<li><span><i class="dot" style="background:#cf4452;"></i>Rejected</span><b>{{ reg_stats.rejected }}</b></li>{% endif %}
+                            <li><span>Total</span><b>{{ reg_stats.total }}</b></li>
+                        </ul>
+                    </div>
+                </aside>
             </div>
         </div>
+        <script>
+        (function () {
+            document.querySelectorAll('.lv .chips[data-filter-list]').forEach(function (group) {
+                var listId = group.getAttribute('data-filter-list');
+                var listEl = document.getElementById(listId);
+                if (!listEl) return;
+                group.addEventListener('click', function (e) {
+                    var btn = e.target.closest('.chip');
+                    if (!btn) return;
+                    group.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c === btn); });
+                    var filter = btn.getAttribute('data-filter');
+                    listEl.querySelectorAll('li[data-status]').forEach(function (item) {
+                        var st = item.getAttribute('data-status');
+                        item.style.display = (filter === 'all' || st === filter) ? '' : 'none';
+                    });
+                });
+            });
+        })();
+        </script>
 
         <!-- PROFILE PANE -->
         <div class="tab-pane fade" id="profile-pane" role="tabpanel" aria-labelledby="profile-tab">
