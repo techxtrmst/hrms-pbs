@@ -294,6 +294,10 @@ def generate_payslip_internal(
     arrears=0.0,
     incentives=0.0,
     reimbursement=0.0,
+    net_pay_override=None,
+    pf_override=None,
+    pt_override=None,
+    use_exact_gross=False,
 ):
     """
     Core payroll generation helper (mirroring core/views.py process_payslip_generation).
@@ -313,16 +317,18 @@ def generate_payslip_internal(
     # If custom monthly gross is supplied (e.g. from Excel upload), use it to calculate annual CTC
     annual_ctc = float(monthly_gross) * 12 if monthly_gross is not None else float(employee.annual_ctc or 0.0)
 
+    pf_enabled_for_calc = (float(pf_override) > 0) if pf_override is not None else employee.pf_enabled
+
     # Calculate breakdown
     breakdown = calculate_payslip_breakdown(
         annual_ctc,
-        worked_days,
+        total_days if use_exact_gross else worked_days,
         total_days,
-        employee.pf_enabled,
+        pf_enabled_for_calc,
         location=employee.location,
         company=employee.company,
-        month=month,
-        year=year,
+        month=None if use_exact_gross else month,
+        year=None if use_exact_gross else year,
         travel_allowance=travel_allowance,
         tds_deduction=tds_deduction,
         arrears=arrears,
@@ -351,12 +357,34 @@ def generate_payslip_internal(
 
     payslip.monthly_gross = breakdown["full_monthly_gross"]
     payslip.gross_salary = breakdown["gross_monthly"]
-    payslip.employee_pf = breakdown["employee_pf"]
-    payslip.employer_pf = breakdown["employer_pf"]
-    payslip.professional_tax = breakdown["professional_tax"]
-    payslip.net_salary = breakdown["net_salary"]
+
+    if pf_override is not None:
+        pf_val = float(pf_override)
+        payslip.employee_pf = pf_val if pf_val > 0 else 0.0
+        payslip.employer_pf = 0.0
+    else:
+        payslip.employee_pf = breakdown["employee_pf"]
+        payslip.employer_pf = breakdown["employer_pf"]
+
+    payslip.professional_tax = float(pt_override) if pt_override is not None else breakdown["professional_tax"]
+
+    if net_pay_override is not None:
+        payslip.net_salary = float(net_pay_override)
+    elif pf_override is not None or pt_override is not None:
+        negative_arrears = arrears if arrears < 0 else 0.0
+        payslip.net_salary = round(
+            float(payslip.gross_salary)
+            - float(payslip.employee_pf)
+            - float(payslip.employer_pf)
+            - float(payslip.professional_tax)
+            - float(payslip.tds_deduction or 0)
+            + negative_arrears
+        )
+    else:
+        payslip.net_salary = breakdown["net_salary"]
+
     payslip.worked_days = worked_days
-    payslip.total_days = breakdown.get("display_days", total_days)
+    payslip.total_days = total_days if use_exact_gross else breakdown.get("display_days", total_days)
     payslip.is_draft = is_draft
     payslip.save()
 
@@ -1166,6 +1194,20 @@ def process_bulk_excel_upload(request):
             )
             return redirect("finance_portal:dashboard")
 
+        def _parse_optional_float(row_data, col_name):
+            idx = header_map.get(col_name)
+            if idx is None or idx >= len(row_data):
+                return None
+            val = row_data[idx]
+            if val is None or str(val).strip() == "":
+                return None
+            try:
+                return float(str(val).replace(",", "").strip())
+            except (TypeError, ValueError):
+                return None
+
+        has_pf_col = "pf employee" in header_map
+
         # Collect valid rows from Excel first so HTTP request returns immediately
         parsed_rows = []
         for row in ws.iter_rows(min_row=start_row, values_only=True):
@@ -1183,13 +1225,30 @@ def process_bulk_excel_upload(request):
                 continue
 
             try:
-                monthly_gross = float(gross_val)
+                monthly_gross = float(str(gross_val).replace(",", "").strip())
                 worked_days = float(days_val) if days_val is not None else None
             except (TypeError, ValueError):
-                parsed_rows.append((badge_id, None, None))
+                parsed_rows.append({"badge_id": badge_id, "monthly_gross": None})
                 continue
 
-            parsed_rows.append((badge_id, monthly_gross, worked_days))
+            pf_val = _parse_optional_float(row, "pf employee")
+            if has_pf_col and pf_val is None:
+                pf_val = 0.0
+
+            parsed_rows.append(
+                {
+                    "badge_id": badge_id,
+                    "monthly_gross": monthly_gross,
+                    "worked_days": worked_days,
+                    "net_pay": _parse_optional_float(row, "net pay"),
+                    "pf_employee": pf_val if has_pf_col else None,
+                    "professional_tax": _parse_optional_float(row, "professional tax"),
+                    "incentives": _parse_optional_float(row, "incentives") or 0.0,
+                    "reimbursement": _parse_optional_float(row, "reimbursement") or 0.0,
+                    "arrears": _parse_optional_float(row, "arrears") or 0.0,
+                    "tds_deduction": _parse_optional_float(row, "incometax") or 0.0,
+                }
+            )
 
         if not parsed_rows:
             messages.warning(request, "No valid employee rows found in the uploaded Excel file.")
@@ -1221,7 +1280,9 @@ def process_bulk_excel_upload(request):
             error_count = 0
             total_amount = 0.0
             try:
-                for badge_id, monthly_gross, worked_days in parsed_rows:
+                for item in parsed_rows:
+                    badge_id = item["badge_id"]
+                    monthly_gross = item["monthly_gross"]
                     if monthly_gross is None:
                         error_count += 1
                         continue
@@ -1235,12 +1296,21 @@ def process_bulk_excel_upload(request):
                             error_count += 1
                             continue
 
+                        use_exact = item["net_pay"] is not None or item["pf_employee"] is not None
                         payslip = generate_payslip_internal(
                             employee=employee,
                             month=month,
                             year=year,
-                            worked_days=worked_days,
+                            worked_days=item["worked_days"],
                             monthly_gross=monthly_gross,
+                            tds_deduction=item["tds_deduction"],
+                            arrears=item["arrears"],
+                            incentives=item["incentives"],
+                            reimbursement=item["reimbursement"],
+                            net_pay_override=item["net_pay"],
+                            pf_override=item["pf_employee"],
+                            pt_override=item["professional_tax"],
+                            use_exact_gross=use_exact,
                         )
 
                         if auto_send_email:

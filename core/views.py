@@ -5037,12 +5037,8 @@ def download_payslip_template(request):
         "Monthly Earned Gross",
         "Net Pay",
         "No Of Payable Units (Days / Hours / Units)",
-        "Basic",
-        "HRA",
         "Medical Allowance",
         "PF Employee",
-        "Conveyance Allowance",
-        "Special Allowance",
         "Professional Allowance",
         "Travel Reimbursement (LTA)",
         "Food Coupons",
@@ -5070,6 +5066,7 @@ def download_payslip_template(request):
         "Commission",
         "LWF Employer",
         "Incentives",
+        "Reimbursement",
         "Joining Bonus",
         "Asset Damage Recovery (ADR)",
         "IncomeTax",
@@ -5182,6 +5179,15 @@ def bulk_upload_payslips(request):
                     messages.error(request, f"Required column missing in template: {col}")
                     return redirect(f"{reverse('payroll_dashboard')}?month={month}&year={year}")
 
+            def _parse_optional_float(row_data, col_name):
+                idx = header_map.get(col_name)
+                if idx is None or idx >= len(row_data):
+                    return None
+                val = row_data[idx]
+                if val is None or str(val).strip() == "":
+                    return None
+                return float(str(val).replace(",", "").strip())
+
             success_count = 0
             error_count = 0
 
@@ -5196,45 +5202,89 @@ def bulk_upload_payslips(request):
 
                 try:
                     employee = Employee.objects.get(badge_id=badge_id, company=request.user.company)
-                    annual_ctc = float(monthly_gross) * 12
+                    monthly_gross_val = float(str(monthly_gross).replace(",", "").strip())
+                    annual_ctc = monthly_gross_val * 12
                     worked_days = float(payable_days)
                     total_days = calendar.monthrange(year, month)[1]
 
-                    # Calculate breakdown
+                    excel_net_pay = _parse_optional_float(row, "net pay")
+                    excel_pf = _parse_optional_float(row, "pf employee")
+                    excel_pt = _parse_optional_float(row, "professional tax")
+                    incentives_val = _parse_optional_float(row, "incentives") or 0.0
+                    reimbursement_val = _parse_optional_float(row, "reimbursement") or 0.0
+                    arrears_val = _parse_optional_float(row, "arrears") or 0.0
+                    excel_tds = _parse_optional_float(row, "incometax")
+
+                    if "pf employee" in header_map:
+                        pf_enabled_for_row = bool(excel_pf and excel_pf > 0)
+                    else:
+                        pf_enabled_for_row = employee.pf_enabled
+
+                    # Calculate earnings breakdown directly from Monthly Earned Gross without re-prorating
                     breakdown = calculate_payslip_breakdown(
                         annual_ctc,
-                        worked_days,
                         total_days,
-                        employee.pf_enabled,
+                        total_days,
+                        pf_enabled_for_row,
                         location=employee.location,
                         company=employee.company,
-                        month=month,
-                        year=year,
+                        incentives=incentives_val,
+                        reimbursement=reimbursement_val,
+                        arrears=arrears_val,
+                        tds_deduction=excel_tds or 0.0,
                     )
 
                     payslip, created = Payslip.objects.get_or_create(employee=employee, month=month_date)
 
-                    # Update fields
+                    # Update earnings breakdown
                     payslip.basic = breakdown["basic"]
                     payslip.hra = breakdown["hra"]
                     payslip.lta = breakdown["lta"]
                     payslip.other_allowance = breakdown["other_allowance"]
-                    # Map allowances
                     payslip.conveyance_allowance = breakdown.get(
                         "conveyance_allowance", breakdown.get("conveyance", breakdown.get("lta", 0.0))
                     )
                     payslip.special_allowance = breakdown.get(
                         "special_allowance", breakdown.get("other_allowance", 0.0)
                     )
+                    payslip.incentives = incentives_val
+                    payslip.reimbursement = reimbursement_val
+                    payslip.arrears = arrears_val
                     payslip.monthly_gross = breakdown["full_monthly_gross"]
                     payslip.gross_salary = breakdown["gross_monthly"]
-                    payslip.employee_pf = breakdown["employee_pf"]
-                    payslip.employer_pf = breakdown["employer_pf"]
-                    payslip.professional_tax = breakdown["professional_tax"]
-                    payslip.net_salary = breakdown["net_salary"]
+
+                    # PF: 0 in Excel -> no PF; non-zero in Excel -> single Provident Fund amount
+                    if "pf employee" in header_map:
+                        if excel_pf is not None and excel_pf > 0:
+                            payslip.employee_pf = excel_pf
+                            payslip.employer_pf = 0.0
+                        else:
+                            payslip.employee_pf = 0.0
+                            payslip.employer_pf = 0.0
+                    else:
+                        payslip.employee_pf = breakdown["employee_pf"]
+                        payslip.employer_pf = breakdown["employer_pf"]
+
+                    payslip.professional_tax = excel_pt if excel_pt is not None else breakdown["professional_tax"]
+                    if excel_tds is not None:
+                        payslip.tds_deduction = excel_tds
+
+                    # Preserve exact Net Pay from Excel when provided
+                    if excel_net_pay is not None:
+                        payslip.net_salary = excel_net_pay
+                    else:
+                        negative_arrears = arrears_val if arrears_val < 0 else 0.0
+                        payslip.net_salary = round(
+                            float(payslip.gross_salary)
+                            - float(payslip.employee_pf)
+                            - float(payslip.employer_pf)
+                            - float(payslip.professional_tax)
+                            - float(payslip.tds_deduction or 0)
+                            + negative_arrears
+                        )
+
                     payslip.worked_days = worked_days
-                    # Store display_days (current month days) for PDF "payable units"
-                    payslip.total_days = breakdown.get("display_days", total_days)
+                    payslip.total_days = total_days
                     payslip.save()
 
                     # Generate PDF
