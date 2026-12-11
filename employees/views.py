@@ -2115,7 +2115,16 @@ def employee_detail(request, pk):
             elif status == "HOLIDAY":
                 holiday += 1
 
-        # Strict >= 1 minute late calculation for Attendance Log & Summary
+        # Prefetch AttendanceSessions in a single query to avoid N+1 queries in template
+        from .models import AttendanceSession
+
+        sessions_by_date = {}
+        for sess in AttendanceSession.objects.filter(employee=employee, date__range=[start_date, end_date]).only(
+            "date", "clock_in", "clock_out"
+        ):
+            sessions_by_date.setdefault(sess.date, []).append(sess)
+
+        # Strict >= 1 minute late calculation + precomputed display fields for Attendance Log
         from companies.models import ShiftSchedule
 
         emp_shift = employee.assigned_shift
@@ -2128,11 +2137,47 @@ def employee_detail(request, pk):
             emp_shift = ShiftSchedule.objects.filter(company=employee.company).first()
 
         emp_tz = pytz.timezone(normalize_timezone(employee.location.timezone if employee.location else None))
+        now_utc = timezone.now()
         for att in attendance_list:
+            att.local_ci_display = att.clock_in.astimezone(emp_tz) if att.clock_in else None
+            att.local_co_display = att.clock_out.astimezone(emp_tz) if att.clock_out else None
+
+            # Compute effective_hours_display in memory (0 extra SQL queries)
+            day_sessions = sessions_by_date.get(att.date, [])
+            total_seconds = 0.0
+            has_active_session = False
+            if day_sessions:
+                for sess in day_sessions:
+                    if sess.clock_in and sess.clock_out:
+                        total_seconds += (sess.clock_out - sess.clock_in).total_seconds()
+                    elif sess.clock_in and not sess.clock_out:
+                        has_active_session = True
+                        if att.date == today:
+                            total_seconds += max(0.0, (now_utc - sess.clock_in).total_seconds())
+            elif att.clock_in and att.clock_out:
+                total_seconds = (att.clock_out - att.clock_in).total_seconds()
+            elif att.clock_in and not att.clock_out:
+                has_active_session = True
+                if att.date == today:
+                    total_seconds = max(0.0, (now_utc - att.clock_in).total_seconds())
+
+            total_hours = total_seconds / 3600.0
+            if total_hours > 0:
+                hrs = int(total_hours)
+                mins = int((total_hours - hrs) * 60)
+                if hrs > 24:
+                    hrs, mins = 24, 0
+                is_active_row = has_active_session or (att.clock_in and not att.clock_out)
+                att.effective_hours_display = f"{hrs}:{mins:02d}{'+' if is_active_row else ''}"
+            elif att.clock_in and not att.clock_out:
+                att.effective_hours_display = "Active"
+            else:
+                att.effective_hours_display = "-"
+
             att.is_late_display = False
             att.late_minutes_display = 0
             if att.clock_in and emp_shift and not getattr(emp_shift, "is_flexible", False):
-                local_ci = att.clock_in.astimezone(emp_tz)
+                local_ci = att.local_ci_display
                 shift_start_dt = emp_tz.localize(timezone.datetime.combine(att.date, emp_shift.start_time))
                 diff_seconds = (local_ci - shift_start_dt).total_seconds()
                 if diff_seconds >= 60:
@@ -2314,6 +2359,7 @@ def employee_detail(request, pk):
             "reg_stats": reg_stats,
             "map_data": json.dumps(map_data),
             "map_date": map_date,
+            "map_attendance": map_attendance,
             "probation_date": probation_date,
             "probation_status": probation_status,
             "available_shifts": available_shifts,

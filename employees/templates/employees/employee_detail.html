@@ -1083,19 +1083,19 @@
                                             <span class="s o">{{ att.status }}</span>
                                             {% endif %}
                                         </td>
-                                        <td class="{% if not att.local_clock_in %}dim{% endif %}">
-                                            {% if att.local_clock_in %}{{ att.local_clock_in|time:"h:i A" }}{% else %}-{% endif %}
+                                        <td class="{% if not att.local_ci_display %}dim{% endif %}">
+                                            {% if att.local_ci_display %}{{ att.local_ci_display|time:"h:i A" }}{% else %}-{% endif %}
                                         </td>
                                         <td class="dim">
-                                            {% if att.local_clock_out %}{{ att.local_clock_out|time:"h:i A" }}{% elif att.local_clock_in %}Active{% else %}-{% endif %}
+                                            {% if att.local_co_display %}{{ att.local_co_display|time:"h:i A" }}{% elif att.local_ci_display %}Active{% else %}-{% endif %}
                                         </td>
-                                        <td class="{% if not att.effective_hours or att.effective_hours == '-' %}dim{% endif %}">
-                                            {{ att.effective_hours|default:"-" }}
+                                        <td class="{% if not att.effective_hours_display or att.effective_hours_display == '-' %}dim{% endif %}">
+                                            {{ att.effective_hours_display|default:"-" }}
                                         </td>
                                         <td>
                                             {% if att.is_late_display %}
                                             <span class="s m">Late ({{ att.late_minutes_display }}m)</span>
-                                            {% elif att.local_clock_in %}
+                                            {% elif att.local_ci_display %}
                                             <span class="dim">On time</span>
                                             {% else %}
                                             <span class="dim">-</span>
@@ -1126,13 +1126,11 @@
                     </div>
                     <div id="activityMap" class="map-container" style="height: 300px; margin: 14px 18px; border-radius: 8px; overflow: hidden; border: 1px solid var(--att-line);"></div>
                     <div class="ev">
-                        {% for att in attendance_history %}
-                            {% if att.date == map_date %}
-                            <div><span>Clock in</span>{% if att.local_clock_in %}{{ att.local_clock_in|time:"h:i A" }}{% else %}-{% endif %}</div>
-                            <div><span>Clock out</span>{% if att.local_clock_out %}{{ att.local_clock_out|time:"h:i A" }}{% elif att.local_clock_in %}Still active{% else %}-{% endif %}</div>
-                            <div><span>Hours</span>{{ att.effective_hours|default:"-" }}</div>
-                            {% endif %}
-                        {% endfor %}
+                        {% if map_attendance %}
+                        <div><span>Clock in</span>{% if map_attendance.local_ci_display %}{{ map_attendance.local_ci_display|time:"h:i A" }}{% else %}-{% endif %}</div>
+                        <div><span>Clock out</span>{% if map_attendance.local_co_display %}{{ map_attendance.local_co_display|time:"h:i A" }}{% elif map_attendance.local_ci_display %}Still active{% else %}-{% endif %}</div>
+                        <div><span>Hours</span>{{ map_attendance.effective_hours_display|default:"-" }}</div>
+                        {% endif %}
                     </div>
                 </section>
             </div>
