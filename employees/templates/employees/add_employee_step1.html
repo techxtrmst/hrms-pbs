@@ -56,6 +56,25 @@
     <form method="post" class="form-card">
         {% csrf_token %}
 
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong><i class="fas fa-exclamation-circle me-2"></i>Please fix the errors below:</strong>
+            {% if form.non_field_errors %}
+            <ul class="mb-0 mt-1">
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% for field in form %}
+                {% if field.errors %}
+                <div class="small mt-1"><strong>{{ field.label }}:</strong> {{ field.errors.0 }}</div>
+                {% endif %}
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
         <h2 class="section-title">
             <i class="fas fa-building me-2 text-primary"></i>Organization Details
         </h2>
@@ -153,7 +172,8 @@
 
                     <!-- Number -->
                     <input type="text" class="form-control" id="id_number_input" placeholder="{{ next_sequence }}"
-                        value="{{ next_sequence }}" maxlength="6">
+                        value="{{ next_sequence }}" maxlength="6"
+                        data-initial-badge="{{ form.badge_id.value|default:'' }}">
                 </div>
 
 
@@ -318,6 +338,17 @@
                     // Event Listeners
                     numInput.addEventListener('input', updateId);
 
+                    // Preserve previously entered/saved badge ID suffix if present
+                    const initialBadge = numInput.dataset.initialBadge || '';
+                    if (initialBadge) {
+                        const prefix = prefixSpan.textContent.trim().replace(/<i.*<\/i>/g, '').trim();
+                        const loc = locSpan.textContent.trim().replace(/<i.*<\/i>/g, '').trim();
+                        const expectedPrefix = prefix + loc;
+                        if (initialBadge.startsWith(expectedPrefix) && initialBadge.length > expectedPrefix.length) {
+                            numInput.value = initialBadge.slice(expectedPrefix.length);
+                        }
+                    }
+
                     // Initial Call
                     updateId();
                     updatePseudoNameVisibility();
@@ -334,23 +365,38 @@
             <div class="col-md-6">
                 <label class="form-label">Personal Email</label>
                 {% render_field form.personal_email class="form-control" placeholder="e.g. john.doe@gmail.com" %}
+                {% if form.personal_email.errors %}
+                <div class="text-danger">{{ form.personal_email.errors.0 }}</div>
+                {% endif %}
             </div>
             <div class="col-md-4">
                 <label class="form-label">Mobile Number</label>
                 {% render_field form.mobile_number class="form-control" placeholder="+91 9876543210" %}
+                {% if form.mobile_number.errors %}
+                <div class="text-danger">{{ form.mobile_number.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">Gender</label>
                 {% render_field form.gender class="form-select" %}
+                {% if form.gender.errors %}
+                <div class="text-danger">{{ form.gender.errors.0 }}</div>
+                {% endif %}
             </div>
             <div class="col-md-4">
                 <label class="form-label">Marital Status</label>
                 {% render_field form.marital_status class="form-select" %}
+                {% if form.marital_status.errors %}
+                <div class="text-danger">{{ form.marital_status.errors.0 }}</div>
+                {% endif %}
             </div>
             <div class="col-md-4">
                 <label class="form-label">Date of Birth</label>
                 {% render_field form.dob class="form-control" %}
+                {% if form.dob.errors %}
+                <div class="text-danger">{{ form.dob.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <!-- Hidden location field - already selected in step 0 -->
@@ -359,6 +405,9 @@
             <div class="col-md-12">
                 <label class="form-label">Permanent Address</label>
                 {% render_field form.permanent_address class="form-control" rows="2" %}
+                {% if form.permanent_address.errors %}
+                <div class="text-danger">{{ form.permanent_address.errors.0 }}</div>
+                {% endif %}
             </div>
         </div>
 

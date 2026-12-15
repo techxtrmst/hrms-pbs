@@ -297,6 +297,25 @@
         {% csrf_token %}
         <input type="hidden" name="ctc_change_reason" id="ctc_change_reason">
 
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong><i class="fas fa-exclamation-circle me-2"></i>Please fix the errors below:</strong>
+            {% if form.non_field_errors %}
+            <ul class="mb-0 mt-1">
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% for field in form %}
+                {% if field.errors %}
+                <div class="small mt-1"><strong>{{ field.label }}:</strong> {{ field.errors.0 }}</div>
+                {% endif %}
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
         <h2 class="section-title">
             <i class="fas fa-wallet"></i>Financial Details
         </h2>

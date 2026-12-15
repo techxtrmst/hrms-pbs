@@ -87,8 +87,13 @@ def add_employee_step1(request):
     location_id = company_location_data.get("location_id")
 
     # Get company and location objects early
-    company = Company.objects.get(id=company_id)
-    location = Location.objects.get(id=location_id)
+    try:
+        company = Company.objects.get(id=company_id)
+        location = Location.objects.get(id=location_id, company=company)
+    except (Company.DoesNotExist, Location.DoesNotExist):
+        request.session.pop("employee_company_location", None)
+        messages.warning(request, "Selected company or location is no longer valid. Please select again.")
+        return redirect("add_employee_step0")
 
     if request.method == "POST":
         form = PersonalInfoForm(request.POST, user=request.user, company_id=company_id, location_id=location_id)
@@ -123,6 +128,14 @@ def add_employee_step1(request):
 
                 contact_index += 1
 
+            selected_location = form.cleaned_data.get("location")
+            effective_location_id = selected_location.id if selected_location else location_id
+            if effective_location_id != location_id:
+                request.session["employee_company_location"] = {
+                    "company_id": company_id,
+                    "location_id": effective_location_id,
+                }
+
             # Save personal info to session
             request.session["employee_personal_data"] = {
                 "first_name": form.cleaned_data["first_name"],
@@ -138,12 +151,13 @@ def add_employee_step1(request):
                 "badge_id": form.cleaned_data["badge_id"],
                 "role": form.cleaned_data["role"],
                 "company_id": company_id,
-                "location_id": location_id,
+                "location_id": effective_location_id,
                 "pseudo_name": form.cleaned_data.get("pseudo_name", ""),
             }
 
             # Save emergency contacts to session
             request.session["employee_emergency_contacts"] = emergency_contacts
+            request.session.modified = True
 
             messages.success(request, "Personal information saved! Now add job details.")
             return redirect("add_employee_step2")
@@ -263,6 +277,7 @@ def add_employee_step2(request):
                 if form.cleaned_data.get("date_of_joining")
                 else "",
             }
+            request.session.modified = True
             messages.success(request, "Job details saved! Now add financial information.")
             return redirect("add_employee_step3")
     else:
@@ -440,10 +455,15 @@ def add_employee_step3(request):
             email_sent = send_activation_email(user, request)
 
             # Clear session
-            del request.session["employee_personal_data"]
-            del request.session["employee_job_data"]
-            if "employee_emergency_contacts" in request.session:
-                del request.session["employee_emergency_contacts"]
+            for session_key in (
+                "employee_company_location",
+                "employee_personal_data",
+                "employee_job_data",
+                "employee_finance_data",
+                "employee_emergency_contacts",
+            ):
+                request.session.pop(session_key, None)
+            request.session.modified = True
 
             # Prepare success message with email status
             msg = f"✓ Employee {employee.user.get_full_name()} created successfully!"

@@ -823,3 +823,128 @@ class LeaveSixtyDayAutoApprovalTestCase(TestCase):
             Attendance.objects.filter(employee=self.employee, status="LEAVE").count(),
             2,
         )
+
+
+class MultiStepEmployeeCreationTestCase(TestCase):
+    """Verify Step 0 -> Step 1 -> Step 2 -> Step 3 employee creation flow."""
+
+    def setUp(self):
+        from companies.models import Department, Designation
+
+        self.company = Company.objects.create(
+            name="Test Company",
+            hr_email="hr@testcompany.com",
+            email_domain="testcompany.com",
+        )
+        self.location1 = Location.objects.create(
+            company=self.company,
+            name="Hyderabad Office",
+            city="Hyderabad",
+            timezone="Asia/Kolkata",
+            is_active=True,
+        )
+        self.location2 = Location.objects.create(
+            company=self.company,
+            name="Bangalore Office",
+            city="Bangalore",
+            timezone="Asia/Kolkata",
+            is_active=True,
+        )
+        self.department = Department.objects.create(company=self.company, name="Engineering")
+        self.designation = Designation.objects.create(company=self.company, name="Software Engineer")
+
+        self.admin_user = User.objects.create_user(
+            username="admin@testcompany.com",
+            email="admin@testcompany.com",
+            password="password",
+            role=User.Role.COMPANY_ADMIN,
+            company=self.company,
+            must_change_password=False,
+        )
+        self.client = Client()
+        self.client.login(username="admin@testcompany.com", password="password")
+
+    def test_step1_to_step3_completion_never_loops_back_to_step1(self):
+        from unittest.mock import patch
+
+        from django.urls import reverse
+
+        # Step 0: Select company and location1
+        resp0 = self.client.post(
+            reverse("add_employee_step0"),
+            {"company_id": self.company.id, "location_id": self.location1.id},
+        )
+        self.assertRedirects(resp0, reverse("add_employee_step1"))
+
+        # Step 1: Submit personal info while changing location to location2
+        resp1 = self.client.post(
+            reverse("add_employee_step1"),
+            {
+                "first_name": "Jane",
+                "last_name": "Doe",
+                "email": "jane.doe@testcompany.com",
+                "badge_id": "TESBAN001",
+                "role": "EMPLOYEE",
+                "location": self.location2.id,
+            },
+        )
+        self.assertRedirects(resp1, reverse("add_employee_step2"))
+        self.assertEqual(self.client.session["employee_personal_data"]["location_id"], self.location2.id)
+
+        # Step 2: Submit job details
+        resp2 = self.client.post(
+            reverse("add_employee_step2"),
+            {
+                "designation": self.designation.id,
+                "department": self.department.id,
+                "work_type": "FT",
+            },
+        )
+        self.assertRedirects(resp2, reverse("add_employee_step3"))
+
+        # Step 3: Submit finance details -> creates employee and redirects to employee_list
+        with patch("employees.utils.send_activation_email", return_value=True):
+            resp3 = self.client.post(
+                reverse("add_employee_step3"),
+                {
+                    "annual_ctc": "600000",
+                    "pf_enabled": False,
+                },
+            )
+        self.assertRedirects(resp3, reverse("employee_list"))
+
+        # Employee created with updated location2 and session onboarding keys cleared
+        emp = Employee.objects.get(badge_id="TESBAN001")
+        self.assertEqual(emp.location_id, self.location2.id)
+        for key in (
+            "employee_company_location",
+            "employee_personal_data",
+            "employee_job_data",
+            "employee_finance_data",
+            "employee_emergency_contacts",
+        ):
+            self.assertNotIn(key, self.client.session)
+
+    def test_step1_invalid_submission_renders_visible_error_summary(self):
+        from django.urls import reverse
+
+        self.client.post(
+            reverse("add_employee_step0"),
+            {"company_id": self.company.id, "location_id": self.location1.id},
+        )
+        # Invalid personal_email should show error summary on Step 1 instead of failing silently
+        resp = self.client.post(
+            reverse("add_employee_step1"),
+            {
+                "first_name": "Jane",
+                "last_name": "Doe",
+                "email": "jane.doe@testcompany.com",
+                "personal_email": "not-an-email",
+                "badge_id": "TESHYD001",
+                "role": "EMPLOYEE",
+                "location": self.location1.id,
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Please fix the errors below:")
+        self.assertContains(resp, "Enter a valid email address.")

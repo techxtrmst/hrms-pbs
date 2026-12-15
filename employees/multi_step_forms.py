@@ -69,12 +69,13 @@ class PersonalInfoForm(forms.ModelForm):
             self.company = Company.objects.get(id=self.company_id)
             location = Location.objects.get(id=self.location_id)
 
-            # Set company and location
+            # Set company and location (allow any active location in the selected company
+            # so changing location via the Step 1 modal remains valid)
             self.fields["company_selection"].queryset = Company.objects.filter(pk=self.company.id)
             self.fields["company_selection"].initial = self.company
             self.fields["company_selection"].widget = forms.HiddenInput()
 
-            self.fields["location"].queryset = Location.objects.filter(pk=location.id)
+            self.fields["location"].queryset = Location.objects.filter(company=self.company, is_active=True)
             self.fields["location"].initial = location
             self.fields["location"].widget = forms.HiddenInput()
 
