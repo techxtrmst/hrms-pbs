@@ -908,27 +908,52 @@
             </div>
         </div>
 
-        <!-- Search Bar -->
-        <div class="px-4 py-3 border-bottom" style="background: rgba(0,0,0,0.15); border-color: rgba(16, 185, 129, 0.2) !important;">
-            <div class="d-flex align-items-center gap-3">
-                <div class="position-relative flex-grow-1" style="max-width: 420px;">
-                    <i class="fa-solid fa-magnifying-glass position-absolute text-muted"
-                       style="left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; pointer-events: none;"></i>
-                    <input type="text"
-                           id="rosterSearchInput"
-                           class="form-control bg-white text-dark border-light"
-                           placeholder="Search by name, ID, location, entity…"
-                           oninput="filterRosterTable(this.value)"
-                           autocomplete="off"
-                           style="padding-left: 38px; border-radius: 10px; font-size: 0.875rem;">
+        <!-- Search & Status Filter Bar -->
+        <div class="px-4 py-3 border-bottom" style="background: rgba(0,0,0,0.03); border-color: rgba(16, 185, 129, 0.2) !important;">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 260px;">
+                    <div class="position-relative flex-grow-1" style="max-width: 380px;">
+                        <i class="fa-solid fa-magnifying-glass position-absolute text-muted"
+                           style="left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; pointer-events: none;"></i>
+                        <input type="text"
+                               id="rosterSearchInput"
+                               class="form-control bg-white text-dark border-light"
+                               placeholder="Search by name, ID, location, entity…"
+                               oninput="filterRosterTable(this.value)"
+                               autocomplete="off"
+                               style="padding-left: 38px; border-radius: 10px; font-size: 0.875rem;">
+                    </div>
+                    <button class="btn btn-sm" onclick="clearRosterSearch()"
+                            style="border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(0,0,0,0.05);
+                                   color: #475569; font-size: 0.82rem; padding: 7px 14px; display: none;"
+                            id="clearSearchBtn">
+                        <i class="fa-solid fa-xmark me-1"></i> Clear
+                    </button>
+                    <span id="rosterSearchCount" class="text-muted small fw-semibold" style="display:none;"></span>
                 </div>
-                <button class="btn btn-sm" onclick="clearRosterSearch()"
-                        style="border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(0,0,0,0.2);
-                               color: #9ca3af; font-size: 0.82rem; padding: 7px 14px; display: none;"
-                        id="clearSearchBtn">
-                    <i class="fa-solid fa-xmark me-1"></i> Clear
-                </button>
-                <span id="rosterSearchCount" class="text-muted small fw-semibold" style="display:none;"></span>
+
+                <!-- Payroll Status Filter -->
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="rosterStatusFilterGroup" role="group" aria-label="Filter by upload status">
+                    <span class="text-muted small fw-semibold me-1">
+                        <i class="fa-solid fa-filter me-1"></i> Status:
+                    </span>
+                    <button type="button" class="btn btn-sm roster-status-btn active" data-status="all" onclick="setRosterStatusFilter('all')"
+                            style="border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border: 1px solid #10b981; background: #10b981; color: #fff;">
+                        All <span class="badge bg-white text-dark ms-1" id="count-status-all">0</span>
+                    </button>
+                    <button type="button" class="btn btn-sm roster-status-btn" data-status="done" onclick="setRosterStatusFilter('done')"
+                            style="border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border: 1px solid rgba(16, 185, 129, 0.35); background: #fff; color: #059669;">
+                        <i class="fa-solid fa-circle-check me-1"></i> Done <span class="badge bg-success-subtle text-success ms-1" id="count-status-done">0</span>
+                    </button>
+                    <button type="button" class="btn btn-sm roster-status-btn" data-status="not_done" onclick="setRosterStatusFilter('not_done')"
+                            style="border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border: 1px solid rgba(239, 68, 68, 0.35); background: #fff; color: #dc2626;">
+                        <i class="fa-solid fa-circle-minus me-1"></i> Not Done <span class="badge bg-danger-subtle text-danger ms-1" id="count-status-not_done">0</span>
+                    </button>
+                    <button type="button" class="btn btn-sm roster-status-btn" data-status="draft" onclick="setRosterStatusFilter('draft')"
+                            style="border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border: 1px solid rgba(245, 158, 11, 0.35); background: #fff; color: #d97706;">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Draft <span class="badge bg-warning-subtle text-warning ms-1" id="count-status-draft">0</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -951,7 +976,7 @@
                         </thead>
                         <tbody>
                             {% for item in active_employee_data %}
-                            <tr>
+                            <tr data-payroll-status="{% if item.payslip %}{% if item.payslip.is_draft %}draft{% elif item.payslip.pdf_file %}done{% else %}not_done{% endif %}{% else %}not_done{% endif %}">
                                 <td>
                                     <div class="emp-info">
                                         <div class="emp-avatar">
@@ -1289,7 +1314,7 @@
                         </thead>
                         <tbody>
                             {% for item in ex_employee_data %}
-                            <tr>
+                            <tr data-payroll-status="{% if item.payslip %}{% if item.payslip.is_draft %}draft{% elif item.payslip.pdf_file %}done{% else %}not_done{% endif %}{% else %}not_done{% endif %}">
                                 <td>
                                     <div class="emp-info">
                                         <div class="emp-avatar">
@@ -1747,6 +1772,8 @@
             this.classList.add('text-slate-800');
             exTab.classList.remove('text-slate-800');
             exTab.classList.add('text-muted');
+            updateRosterStatusCounts();
+            filterRosterTable(document.getElementById('rosterSearchInput')?.value || '');
         });
         exTab.addEventListener('shown.bs.tab', function (e) {
             document.getElementById('calculated-badge').innerText = "Calculated: {{ ex_calculated_count }}";
@@ -1754,6 +1781,8 @@
             this.classList.add('text-slate-800');
             activeTab.classList.remove('text-slate-800');
             activeTab.classList.add('text-muted');
+            updateRosterStatusCounts();
+            filterRosterTable(document.getElementById('rosterSearchInput')?.value || '');
         });
     }
 
@@ -2190,19 +2219,75 @@
         document.getElementById('excelUploadForm').submit();
     }
 
+    let activeRosterStatusFilter = 'all';
+
+    function updateRosterStatusCounts() {
+        const isExTab = document.getElementById('ex-tab')?.classList.contains('active');
+        const tableId = isExTab ? 'ex-roster-table' : 'active-roster-table';
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        const counts = { all: 0, done: 0, not_done: 0, draft: 0 };
+        const rows = table.querySelectorAll('tbody > tr[data-payroll-status]');
+        rows.forEach((row) => {
+            const st = row.getAttribute('data-payroll-status');
+            counts.all += 1;
+            if (counts[st] !== undefined) {
+                counts[st] += 1;
+            }
+        });
+
+        Object.keys(counts).forEach((key) => {
+            const el = document.getElementById(`count-status-${key}`);
+            if (el) el.innerText = counts[key];
+        });
+    }
+
+    function setRosterStatusFilter(status) {
+        activeRosterStatusFilter = status;
+        const styleMap = {
+            all: { activeBg: '#10b981', border: '#10b981', text: '#059669' },
+            done: { activeBg: '#059669', border: 'rgba(16, 185, 129, 0.35)', text: '#059669' },
+            not_done: { activeBg: '#dc2626', border: 'rgba(239, 68, 68, 0.35)', text: '#dc2626' },
+            draft: { activeBg: '#d97706', border: 'rgba(245, 158, 11, 0.35)', text: '#d97706' }
+        };
+
+        document.querySelectorAll('.roster-status-btn').forEach((btn) => {
+            const st = btn.getAttribute('data-status');
+            const cfg = styleMap[st] || styleMap.all;
+            if (st === status) {
+                btn.classList.add('active');
+                btn.style.background = cfg.activeBg;
+                btn.style.color = '#fff';
+                btn.style.borderColor = cfg.activeBg;
+            } else {
+                btn.classList.remove('active');
+                btn.style.background = '#fff';
+                btn.style.color = cfg.text;
+                btn.style.borderColor = cfg.border;
+            }
+        });
+
+        const searchInput = document.getElementById('rosterSearchInput');
+        filterRosterTable(searchInput ? searchInput.value : '');
+    }
+
     function filterRosterTable(query) {
-        const lowerQuery = query.toLowerCase().trim();
+        const lowerQuery = (query || '').toLowerCase().trim();
         const clearBtn = document.getElementById('clearSearchBtn');
         const countSpan = document.getElementById('rosterSearchCount');
+        const hasFilter = lowerQuery.length > 0 || activeRosterStatusFilter !== 'all';
 
-        if (lowerQuery.length > 0) {
+        if (hasFilter) {
             clearBtn.style.display = 'inline-block';
         } else {
             clearBtn.style.display = 'none';
             countSpan.style.display = 'none';
         }
 
-        let totalMatches = 0;
+        let activeTabMatches = 0;
+        const isExTab = document.getElementById('ex-tab')?.classList.contains('active');
+        const currentTabTableId = isExTab ? 'ex-roster-table' : 'active-roster-table';
 
         function filterTable(tableId) {
             const table = document.getElementById(tableId);
@@ -2217,17 +2302,23 @@
                 if (row.id && row.id.startsWith('edit-row-')) {
                     continue;
                 }
+                if (!row.hasAttribute('data-payroll-status')) {
+                    continue;
+                }
 
                 const text = row.textContent.toLowerCase();
-                const isMatch = text.includes(lowerQuery);
+                const rowStatus = row.getAttribute('data-payroll-status');
+                const matchesQuery = lowerQuery === '' || text.includes(lowerQuery);
+                const matchesStatus = activeRosterStatusFilter === 'all' || rowStatus === activeRosterStatusFilter;
+                const isMatch = matchesQuery && matchesStatus;
 
                 const nextRow = rows[i + 1];
                 const hasEditRow = nextRow && nextRow.id && nextRow.id.startsWith('edit-row-');
 
-                if (isMatch || lowerQuery === "") {
+                if (isMatch) {
                     row.classList.remove('d-none');
-                    if (isMatch && lowerQuery !== "") {
-                        totalMatches++;
+                    if (tableId === currentTabTableId) {
+                        activeTabMatches++;
                     }
                 } else {
                     row.classList.add('d-none');
@@ -2245,17 +2336,19 @@
         filterTable('active-roster-table');
         filterTable('ex-roster-table');
 
-        if (lowerQuery !== "") {
-            countSpan.innerText = `${totalMatches} match${totalMatches !== 1 ? 'es' : ''} found`;
+        if (hasFilter) {
+            countSpan.innerText = `${activeTabMatches} employee${activeTabMatches !== 1 ? 's' : ''} shown`;
             countSpan.style.display = 'inline-block';
         }
     }
 
     function clearRosterSearch() {
         const input = document.getElementById('rosterSearchInput');
-        input.value = "";
-        filterRosterTable("");
+        if (input) input.value = "";
+        setRosterStatusFilter('all');
     }
+
+    document.addEventListener('DOMContentLoaded', updateRosterStatusCounts);
 
     // Autocomplete employee search for Calculator Card
     document.addEventListener('DOMContentLoaded', function () {

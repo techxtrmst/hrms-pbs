@@ -1142,7 +1142,7 @@ def send_regularization_approval_notification(reg_request):
         return False
 
 
-def send_payslip_email(payslip):
+def send_payslip_email(payslip, connection=None):
     """
     Send generated payslip PDF to employee as an email attachment.
     """
@@ -1159,8 +1159,9 @@ def send_payslip_email(payslip):
             logger.warning(f"Payslip for {user.get_full_name()} ({payslip.month}) has no PDF generated. Cannot send.")
             return False
 
-        # Get connection
-        connection = get_company_email_connection(company)
+        # Get connection (reuse provided batch connection if available)
+        if connection is None:
+            connection = get_company_email_connection(company)
 
         # Determine from email
         if company.hr_email and company.hr_email_name:
@@ -1169,7 +1170,8 @@ def send_payslip_email(payslip):
             from_email = f"{company.name} HR <{company.hr_email}>"
         else:
             # Safe fallback if no company settings configured
-            connection = get_hr_email_connection()
+            if connection is None:
+                connection = get_hr_email_connection()
             from_email = "Petabytz HR <hrms@petabytz.com>"
 
         # Prepare context for email template

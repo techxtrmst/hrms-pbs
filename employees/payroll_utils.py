@@ -12,6 +12,7 @@ def calculate_payslip_breakdown(
     arrears=0.0,
     incentives=0.0,
     reimbursement=0.0,
+    payroll_config=None,
 ):
     """
     Calculates the payslip breakdown based on the user's provided logic.
@@ -98,15 +99,15 @@ def calculate_payslip_breakdown(
         else:
             currency_symbol = location.currency + " "
 
-    # Fetch company configuration
+    # Fetch company configuration (use pre-fetched config if provided)
     from companies.models import PayrollConfiguration
 
-    config = None
+    config = payroll_config
     target_company = company
     if not target_company and location and hasattr(location, "company"):
         target_company = location.company
 
-    if target_company:
+    if config is None and target_company:
         config = PayrollConfiguration.objects.filter(company=target_company).first()
 
     def get_breakdown_logic(ctc_to_use, is_pf_enabled, country="IN"):

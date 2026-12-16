@@ -1,9 +1,12 @@
 import calendar
+import contextlib
 import json
 from datetime import date
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
+from django.core.files.base import ContentFile
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import Lower, TruncMonth
 from django.http import JsonResponse
@@ -11,9 +14,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
-from companies.models import Company
-from core.email_utils import send_payslip_email
-from core.utils import save_pdf_to_model
+from companies.models import Company, PayrollConfiguration
+from core.email_utils import get_company_email_connection, get_hr_email_connection, send_payslip_email
+from core.utils import render_to_pdf, save_pdf_to_model
 from employees.models import Employee, Payslip
 from employees.payroll_utils import calculate_payslip_breakdown, num2words_flexible
 
@@ -298,6 +301,8 @@ def generate_payslip_internal(
     pf_override=None,
     pt_override=None,
     use_exact_gross=False,
+    existing_payslip=None,
+    payroll_config=None,
 ):
     """
     Core payroll generation helper (mirroring core/views.py process_payslip_generation).
@@ -334,9 +339,13 @@ def generate_payslip_internal(
         arrears=arrears,
         incentives=incentives,
         reimbursement=reimbursement,
+        payroll_config=payroll_config,
     )
 
-    payslip, created = Payslip.objects.get_or_create(employee=employee, month=month_date)
+    if existing_payslip is not None:
+        payslip = existing_payslip
+    else:
+        payslip, _ = Payslip.objects.get_or_create(employee=employee, month=month_date)
 
     # Set payslip fields
     payslip.basic = breakdown["basic"]
@@ -386,7 +395,6 @@ def generate_payslip_internal(
     payslip.worked_days = worked_days
     payslip.total_days = total_days if use_exact_gross else breakdown.get("display_days", total_days)
     payslip.is_draft = is_draft
-    payslip.save()
 
     if not is_draft:
         # Generate branding and currency details for PDF context
@@ -454,7 +462,10 @@ def generate_payslip_internal(
         }
 
         filename = f"payslip_{employee.badge_id}_{month_date.strftime('%b_%Y')}.pdf"
-        save_pdf_to_model(payslip, "employees/payslip_pdf.html", context, filename)
+        pdf_content = render_to_pdf("employees/payslip_pdf.html", context)
+        if pdf_content:
+            payslip.pdf_file.save(filename, ContentFile(pdf_content), save=False)
+        payslip.save()
     else:
         # Clear existing PDF files when generating draft
         payslip.pdf_file = None
@@ -1124,8 +1135,9 @@ def process_bulk_excel_upload(request):
     year = int(request.POST.get("year", date.today().year))
     auto_send_email = request.POST.get("auto_send_email") == "on"
 
+    wb = None
     try:
-        wb = openpyxl.load_workbook(excel_file)
+        wb = openpyxl.load_workbook(excel_file, read_only=True, data_only=True)
         ws = wb.active
 
         # Detect whether headers are in Row 1 or Row 2 (Row 1 may be a title banner or the header row)
@@ -1274,27 +1286,53 @@ def process_bulk_excel_upload(request):
         client_ip = get_client_ip(request)
 
         def _run_bulk_excel_worker():
+            from concurrent.futures import ThreadPoolExecutor, as_completed
+
             from django.db import connections
 
             success_count = 0
             error_count = 0
             total_amount = 0.0
-            try:
-                for item in parsed_rows:
-                    badge_id = item["badge_id"]
-                    monthly_gross = item["monthly_gross"]
-                    if monthly_gross is None:
-                        error_count += 1
-                        continue
-                    try:
-                        emp_query = Employee.objects.filter(badge_id=badge_id, is_active=True)
-                        if company_id != "all":
-                            emp_query = emp_query.filter(company_id=company_id)
-                        employee = emp_query.first()
+            generated_payslips = []
 
+            try:
+                # 1. Bulk pre-fetch employees, payroll configs, and existing payslips in 3 queries
+                valid_badge_ids = {item["badge_id"] for item in parsed_rows if item["monthly_gross"] is not None}
+                emp_qs = Employee.objects.filter(badge_id__in=valid_badge_ids, is_active=True).select_related(
+                    "user", "company", "location"
+                )
+                if company_id != "all":
+                    emp_qs = emp_qs.filter(company_id=company_id)
+
+                employee_map = {}
+                for emp in emp_qs:
+                    if emp.badge_id not in employee_map:
+                        employee_map[emp.badge_id] = emp
+
+                company_ids = {emp.company_id for emp in employee_map.values() if emp.company_id}
+                config_map = {
+                    cfg.company_id: cfg for cfg in PayrollConfiguration.objects.filter(company_id__in=company_ids)
+                }
+
+                month_date = date(year, month, 1)
+                existing_payslip_map = {
+                    p.employee_id: p
+                    for p in Payslip.objects.filter(
+                        employee_id__in=[emp.id for emp in employee_map.values()],
+                        month=month_date,
+                    )
+                }
+
+                def _process_single_row(item):
+                    try:
+                        badge_id = item["badge_id"]
+                        monthly_gross = item["monthly_gross"]
+                        if monthly_gross is None:
+                            return None
+
+                        employee = employee_map.get(badge_id)
                         if not employee:
-                            error_count += 1
-                            continue
+                            return None
 
                         use_exact = item["net_pay"] is not None or item["pf_employee"] is not None
                         payslip = generate_payslip_internal(
@@ -1311,18 +1349,53 @@ def process_bulk_excel_upload(request):
                             pf_override=item["pf_employee"],
                             pt_override=item["professional_tax"],
                             use_exact_gross=use_exact,
+                            existing_payslip=existing_payslip_map.get(employee.id),
+                            payroll_config=config_map.get(employee.company_id),
                         )
-
-                        if auto_send_email:
-                            send_payslip_email(payslip)
-
-                        success_count += 1
-                        total_amount += float(payslip.net_salary or 0.0)
+                        return payslip
                     except Exception:
                         import traceback
 
                         traceback.print_exc()
-                        error_count += 1
+                        return None
+                    finally:
+                        connections.close_all()
+
+                # SQLite does not handle concurrent writes well; PostgreSQL/MySQL scales with a thread pool
+                db_engine = settings.DATABASES.get("default", {}).get("ENGINE", "")
+                max_workers = 1 if "sqlite" in db_engine else 6
+
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    futures = [executor.submit(_process_single_row, item) for item in parsed_rows]
+                    for future in as_completed(futures):
+                        payslip = future.result()
+                        if payslip is not None:
+                            success_count += 1
+                            total_amount += float(payslip.net_salary or 0.0)
+                            generated_payslips.append(payslip)
+                        else:
+                            error_count += 1
+
+                # 2. Batch email sending using 1 shared SMTP connection per company
+                if auto_send_email and generated_payslips:
+                    slips_by_company = {}
+                    for slip in generated_payslips:
+                        slips_by_company.setdefault(slip.employee.company_id, []).append(slip)
+
+                    for comp_slips in slips_by_company.values():
+                        company = comp_slips[0].employee.company
+                        conn = get_company_email_connection(company) if company.hr_email else get_hr_email_connection()
+                        try:
+                            conn.open()
+                            for slip in comp_slips:
+                                send_payslip_email(slip, connection=conn)
+                        except Exception:
+                            import traceback
+
+                            traceback.print_exc()
+                        finally:
+                            with contextlib.suppress(Exception):
+                                conn.close()
 
                 batch_obj = PayrollBatch.objects.get(id=batch.id)
                 batch_obj.total_employees = success_count + error_count
@@ -1365,6 +1438,10 @@ def process_bulk_excel_upload(request):
 
         traceback.print_exc()
         messages.error(request, f"Failed to read or parse Excel file: {str(e)}")
+    finally:
+        if wb is not None:
+            with contextlib.suppress(Exception):
+                wb.close()
 
     return redirect(f"/finance/?view=payroll&company={company_id}&month={month}&year={year}")
 
