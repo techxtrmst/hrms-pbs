@@ -36,7 +36,7 @@ def generate_employee_letter(request, pk=None):
 
     employees_qs = (
         Employee.objects.select_related("user", "company")
-        .only("id", "badge_id", "user__first_name", "user__last_name", "user__username", "company__name")
+        .only("id", "badge_id", "is_active", "user__first_name", "user__last_name", "user__username", "company__name")
         .order_by("user__first_name", "user__last_name")
     )
     active_company = None
@@ -52,6 +52,14 @@ def generate_employee_letter(request, pk=None):
         employees_qs = employees_qs.filter(company=active_company)
     elif not request.user.is_superuser and request.user.role != User.Role.SUPERADMIN:
         employees_qs = employees_qs.filter(company=request.user.company)
+
+    status_filter = (request.GET.get("status") or "all").lower()
+    if status_filter == "active":
+        employees_qs = employees_qs.filter(is_active=True)
+    elif status_filter == "inactive":
+        employees_qs = employees_qs.filter(is_active=False)
+    else:
+        status_filter = "all"
 
     selected_id = pk or request.GET.get("employee_id") or request.POST.get("employee_pk")
     employee = None
@@ -139,6 +147,7 @@ def generate_employee_letter(request, pk=None):
             "employees": employees_qs,
             "employee": employee,
             "active_company": active_company,
+            "status_filter": status_filter,
             "doc_type": doc_type,
             "defaults": defaults,
             "existing_letters": existing_letters,

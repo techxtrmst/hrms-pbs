@@ -821,43 +821,29 @@ def clock_in(request):
                     status=500,
                 )
 
-            # Check for late clock-ins in the last 7 days
+            # Check for late clock-ins in the current month (show popup only if > 5 late logins)
             late_warning = None
             if session_number == 1 and (attendance.is_late or attendance.is_grace_used):
-                from datetime import timedelta
-
-                seven_days_ago = today - timedelta(days=7)
-
-                # Count late clock-ins in the last 7 days (excluding today)
                 late_count = (
                     Attendance.objects.filter(
                         employee=employee,
-                        date__gte=seven_days_ago,
-                        date__lt=today,  # Exclude today
+                        date__month=today.month,
+                        date__year=today.year,
                     )
+                    .exclude(pk=attendance.pk)
                     .filter(Q(is_late=True) | Q(is_grace_used=True))
                     .count()
                 )
 
-                # Include today's late arrival in the count
                 total_late_count = late_count + 1
 
-                # Prepare warning message
-                if total_late_count >= 5:
+                if total_late_count > 5:
                     late_warning = {
                         "show_warning": True,
                         "late_count": total_late_count,
-                        "message": f"You have been late {total_late_count} times in the last 7 days.",
-                        "action": "LOP will be applied. Please ensure timely attendance.",
+                        "message": f"You have crossed the 5 allowed late grace logins for this month ({total_late_count} late logins recorded).",
+                        "action": "Please ensure timely attendance. If you are facing any issue, please contact your HR.",
                         "severity": "critical",
-                    }
-                else:
-                    late_warning = {
-                        "show_warning": True,
-                        "late_count": total_late_count,
-                        "message": f"You have been late {total_late_count} times in the last 7 days.",
-                        "action": "Please ensure timely attendance to avoid LOP.",
-                        "severity": "warning",
                     }
 
             response_data = {
@@ -2177,16 +2163,20 @@ def employee_detail(request, pk):
 
             att.is_late_display = False
             att.late_minutes_display = 0
+            att.late_duration_display = ""
             if att.clock_in and emp_shift and not getattr(emp_shift, "is_flexible", False):
                 local_ci = att.local_ci_display
                 shift_start_dt = emp_tz.localize(timezone.datetime.combine(att.date, emp_shift.start_time))
-                diff_seconds = (local_ci - shift_start_dt).total_seconds()
-                if diff_seconds >= 60:
+                if local_ci.replace(second=0, microsecond=0) > shift_start_dt.replace(second=0, microsecond=0):
+                    late_mins = max(1, int((local_ci - shift_start_dt).total_seconds() // 60))
                     att.is_late_display = True
-                    att.late_minutes_display = int(diff_seconds // 60)
+                    att.late_minutes_display = late_mins
             if not att.is_late_display and (att.is_late or (att.late_by_minutes and att.late_by_minutes > 0)):
                 att.is_late_display = True
                 att.late_minutes_display = max(1, att.late_by_minutes or 1)
+            if att.is_late_display:
+                mins = att.late_minutes_display
+                att.late_duration_display = f"{mins // 60}h {mins % 60}m" if mins >= 60 else f"{mins}m"
 
         late_logins = sum(1 for att in attendance_list if getattr(att, "is_late_display", False))
         early_logouts = sum(

@@ -636,10 +636,10 @@ class Attendance(models.Model):
         self.is_half_day_late = False
         self.late_by_minutes = 0
 
-        # Check Late Logic: any clock-in after shift start time is marked Late
-        if clock_in_dt > shift_start_dt:
+        # Check Late Logic: allow the full shift start minute (e.g. 7:30:00-7:30:59 is on time; 7:31:00+ is late)
+        if clock_in_dt.replace(second=0, microsecond=0) > shift_start_dt.replace(second=0, microsecond=0):
             self.is_late = True
-            self.late_by_minutes = int((clock_in_dt - shift_start_dt).total_seconds() / 60)
+            self.late_by_minutes = max(1, int((clock_in_dt - shift_start_dt).total_seconds() / 60))
             self.is_grace_used = True
 
             # Check how many late logins were already recorded this month
@@ -654,24 +654,17 @@ class Attendance(models.Model):
                 .count()
             )
 
-            if grace_count >= shift.allowed_late_logins:
-                # Limit Exceeded -> Apply Penalty while keeping is_late=True
-                if shift.grace_exceeded_action == "HALF_DAY":
-                    self.is_half_day_late = True
-                    if self.status not in ["ON_DUTY", "WFH", "LEAVE"]:
-                        self.status = "HALF_DAY"
-                elif shift.grace_exceeded_action == "LOP":
-                    # Send email notification for LOP alert (without changing status)
-                    try:
-                        from .utils import send_lop_notification_email
+            if grace_count >= shift.allowed_late_logins and shift.grace_exceeded_action == "LOP":
+                # Send email notification for LOP alert (without marking Half Day)
+                try:
+                    from .utils import send_lop_notification_email
 
-                        # grace_count is excluding today, so current count is grace_count + 1
-                        send_lop_notification_email(self.employee, grace_count + 1)
-                    except Exception as e:
-                        import logging
+                    send_lop_notification_email(self.employee, grace_count + 1)
+                except Exception as e:
+                    import logging
 
-                        logger = logging.getLogger(__name__)
-                        logger.error(f"Failed to trigger LOP email: {e}")
+                    logger = logging.getLogger(__name__)
+                    logger.error(f"Failed to trigger LOP email: {e}")
 
     def calculate_early_departure(self):
         """Calculate if employee left early based on location timezone"""

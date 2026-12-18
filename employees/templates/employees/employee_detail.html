@@ -1425,7 +1425,7 @@
                                         </td>
                                         <td>
                                             {% if att.is_late_display %}
-                                            <span class="s m">Late ({{ att.late_minutes_display }}m)</span>
+                                            <span class="s m">Late ({{ att.late_duration_display|default:att.late_minutes_display }})</span>
                                             {% elif att.local_ci_display %}
                                             <span class="dim">On time</span>
                                             {% else %}

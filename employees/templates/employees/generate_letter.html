@@ -206,18 +206,26 @@
     <div class="lg-card">
         <div class="lg-card-body py-3">
             <form method="get" action="{% url 'generate_employee_letter_hub' %}" class="row g-3 align-items-end">
-                <div class="col-lg-6 col-md-6">
+                <div class="col-lg-2 col-md-3">
+                    <label class="lg-label">Employee Status</label>
+                    <select name="status" class="form-select lg-input" onchange="this.form.submit()">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Employees</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                    </select>
+                </div>
+                <div class="col-lg-5 col-md-5">
                     <label class="lg-label">Select Employee</label>
                     <select name="employee_id" class="form-select lg-input" onchange="this.form.submit()">
                         <option value="">-- Choose an employee to extract details --</option>
                         {% for emp in employees %}
                         <option value="{{ emp.pk }}" {% if employee and employee.pk == emp.pk %}selected{% endif %}>
-                            {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.badge_id|default:"No ID" }} &bull; {{ emp.company.name }})
+                            {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.badge_id|default:"No ID" }} &bull; {{ emp.company.name }}){% if not emp.is_active %} [Inactive]{% endif %}
                         </option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-lg-4 col-md-4">
+                <div class="col-lg-3 col-md-2">
                     <label class="lg-label">Letter Type</label>
                     <select name="doc_type" class="form-select lg-input" onchange="this.form.submit()">
                         <option value="offer" {% if doc_type == 'offer' %}selected{% endif %}>Offer Letter</option>
@@ -476,6 +484,11 @@
                                         <td><input type="text" id="gross_annual" name="gross_annual" class="form-control num-input fw-bold" value="{{ defaults.gross_annual }}"></td>
                                     </tr>
                                     <tr>
+                                        <td>Employer PF</td>
+                                        <td><input type="text" id="employer_pf_monthly" name="employer_pf_monthly" class="form-control num-input" value="{{ defaults.employer_pf_monthly }}"></td>
+                                        <td><input type="text" id="employer_pf_annual" name="employer_pf_annual" class="form-control num-input" value="{{ defaults.employer_pf_annual }}"></td>
+                                    </tr>
+                                    <tr>
                                         <td>Employee PF</td>
                                         <td><input type="text" id="employee_pf_monthly" name="employee_pf_monthly" class="form-control num-input" value="{{ defaults.employee_pf_monthly }}"></td>
                                         <td><input type="text" id="employee_pf_annual" name="employee_pf_annual" class="form-control num-input" value="{{ defaults.employee_pf_annual }}"></td>
@@ -497,8 +510,6 @@
                         <input type="hidden" id="lta_annual" name="lta_annual" value="{{ defaults.lta_annual }}">
                         <input type="hidden" id="other_allowance_monthly" name="other_allowance_monthly" value="{{ defaults.other_allowance_monthly }}">
                         <input type="hidden" id="other_allowance_annual" name="other_allowance_annual" value="{{ defaults.other_allowance_annual }}">
-                        <input type="hidden" id="employer_pf_monthly" name="employer_pf_monthly" value="{{ defaults.employer_pf_monthly }}">
-                        <input type="hidden" id="employer_pf_annual" name="employer_pf_annual" value="{{ defaults.employer_pf_annual }}">
                         <input type="hidden" id="total_a_monthly" name="total_a_monthly" value="{{ defaults.total_a_monthly }}">
                         <input type="hidden" id="total_a_annual" name="total_a_annual" value="{{ defaults.total_a_annual }}">
                         <input type="hidden" id="ctc_monthly" name="ctc_monthly" value="{{ defaults.ctc_monthly }}">
@@ -737,7 +748,7 @@
         recalculateFromCTC();
     });
 
-    ['basic_monthly', 'hra_monthly', 'conveyance_monthly', 'special_allowance_monthly', 'employee_pf_monthly', 'professional_tax_monthly'].forEach(function (id) {
+    ['basic_monthly', 'hra_monthly', 'conveyance_monthly', 'special_allowance_monthly', 'employer_pf_monthly', 'employee_pf_monthly', 'professional_tax_monthly'].forEach(function (id) {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('input', function () { syncTotals(true); });
