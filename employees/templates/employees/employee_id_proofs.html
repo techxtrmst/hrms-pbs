@@ -599,6 +599,67 @@
         </div>
     </div>
 
+    <!-- Generated Offer & Relieving Letters Section -->
+    <div style="margin-top: 2.5rem; background: #fff; border-radius: 14px; padding: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+            <div>
+                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #1e293b;">
+                    <i class="fas fa-file-signature" style="color: #4f46e5; margin-right: 0.5rem;"></i>Offer &amp; Relieving Letters
+                </h3>
+                <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: #64748b;">
+                    Official offer and relieving letters generated for {{ employee.user.get_full_name }}.
+                </p>
+            </div>
+            {% if is_admin %}
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{% url 'generate_employee_letter' employee.pk %}?doc_type=offer" class="btn-view" style="text-decoration: none;">
+                    <i class="fas fa-plus"></i> Create Offer Letter
+                </a>
+                <a href="{% url 'generate_employee_letter' employee.pk %}?doc_type=relieving" class="btn-view" style="background: #059669; text-decoration: none;">
+                    <i class="fas fa-plus"></i> Create Relieving Letter
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if letters %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+            {% for letter in letters %}
+            <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                        <span style="font-weight: 700; color: #1e293b; font-size: 0.95rem;">
+                            <i class="fas fa-file-pdf" style="color: #dc2626; margin-right: 0.35rem;"></i>{{ letter.get_letter_type_display }}
+                        </span>
+                        <span class="status-badge status-uploaded">{{ letter.get_company_template_display }}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #64748b;">
+                        Generated: {{ letter.created_at|date:"d M, Y h:i A" }}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="{{ letter.pdf_file.url }}" target="_blank" class="btn-view" style="text-decoration: none; flex: 1; text-align: center;">
+                        <i class="fas fa-eye"></i> View / Download
+                    </a>
+                    {% if is_admin %}
+                    <form method="post" action="{% url 'delete_employee_letter' letter.pk %}" style="display: inline;" onsubmit="return confirm('Delete this letter?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 1.5rem; color: #64748b; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;">
+            No Offer or Relieving letters generated yet.
+        </div>
+        {% endif %}
+    </div>
+
     <!-- Last Updated Info -->
     {% if id_proofs.updated_at %}
     <div style="text-align: center; color: #64748b; font-size: 0.875rem; margin-top: 2rem;">

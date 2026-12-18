@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Offer Letter - {{ candidate_name }}</title>
+{% if preview_mode %}
+<base href="/">
+{% endif %}
+<link rel="stylesheet" href="static/css/softstandard_offer.css">
+<style>
+{% if preview_mode %}
+body {
+    background-color: #1e293b;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+.page {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background-color: #ffffff;
+    border-radius: 4px;
+}
+{% else %}
+body {
+    background-color: #ffffff;
+}
+{% endif %}
+</style>
+</head>
+<body>
+
+{% macro render_header() %}
+<div class="header-container">
+    <div class="header-left">
+        <img src="static/images/softstandard/logo.jpg" class="header-logo" />
+    </div>
+    <div class="header-right">
+        <div class="company-name-teal">{{ company_name }}</div>
+        <div class="company-address-header">
+            Plot No. 201 &amp; 202, Kavuri Hills Road, Guttala Begumpet,<br/>
+            Kavuri Hills, Hyderabad, Telangana, India
+        </div>
+    </div>
+</div>
+<div class="header-divider-teal"></div>
+{% endmacro %}
+
+{% macro render_footer() %}
+<div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-text bold">{{ company_name }} I Plot no 201 &amp; 202, Kavuri Hills Rd, Guttala_Begumpet, Kavuri Hills, Hyderabad, 500033.</div>
+</div>
+{% endmacro %}
+
+<!-- PAGE 1: EXACT MATCH TO SCREENSHOT -->
+<div class="page" id="page-1">
+   {{ render_header() }}
+   <div class="content">
+       <div class="doc-title-centered">EMPLOYMENT OFFER LETTER</div>
+
+       <div class="recipient-date-container">
+           <div class="recipient-block">
+               <div class="bold">To,</div>
+               <div class="bold">{{ candidate_name }}</div>
+               {% if candidate_address %}
+               <div class="recipient-address">{{ candidate_address | replace('\n', '<br>') | safe }}</div>
+               {% endif %}
+               {% if mobile_number %}
+               <div class="recipient-mobile">{{ mobile_number }}</div>
+               {% endif %}
+           </div>
+           <div class="date-row-right">
+               <span class="bold">Date:</span> {{ offer_date }}
+           </div>
+       </div>
+
+       <p style="margin-bottom: 6pt;">Dear <span class="bold">{{ candidate_name }}</span>,</p>
+
+       <p style="margin-bottom: 5pt;">We are pleased to offer you employment with <span class="bold">{{ company_name }}</span> for the position of <span class="bold">{{ job_title }}</span>, subject to the terms and conditions set out in this letter.</p>
+
+       <p style="margin-bottom: 8pt;">Your employment will be governed by this letter, the applicable compensation annexure, relevant Company policies and applicable laws.</p>
+
+       <h3 class="section-title-teal">1. Employment Details</h3>
+       <table class="details-bordered-table">
+           <tr>
+               <td class="col-label">Designation</td>
+               <td class="col-value">{{ job_title }}</td>
+           </tr>
+           <tr>
+               <td class="col-label">Department</td>
+               <td class="col-value">{{ department }}</td>
+           </tr>
+           <tr>
+               <td class="col-label">Reporting To</td>
+               <td class="col-value">{{ reporting_manager }}</td>
+           </tr>
+           <tr>
+               <td class="col-label">Work Location</td>
+               <td class="col-value">{{ work_location }}</td>
+           </tr>
+           <tr>
+               <td class="col-label">Date of Joining</td>
+               <td class="col-value">{{ joining_date }}</td>
+           </tr>
+           <tr>
+               <td class="col-label">Shift Timing</td>
+               <td class="col-value">{{ work_shift }}</td>
+           </tr>
+       </table>
+
+       <p style="margin-top: 6pt; margin-bottom: 8pt;">You shall perform the responsibilities assigned to you and any other reasonable duties related to your role, as directed by the Company. Your reporting structure, responsibilities and work allocation may be adjusted in accordance with business requirements, subject to applicable law.</p>
+
+       <h3 class="section-title-teal">2. Probation</h3>
+       <p>Your employment will be subject to a probation period of <span class="bold">{% if 'month' in probation_period|lower %}{{ probation_period }}{% else %}{{ probation_period }} months{% endif %}</span> from your date of joining. During this period, the Company will assess your performance, productivity, conduct, attendance, punctuality, reliability and suitability for the role.</p>
+       <p>The Company may extend the probation period based on performance or business requirements, subject to applicable law. Any extension will be communicated in writing. Confirmation of employment will be communicated in writing by an authorised Company representative.</p>
+       <p style="margin-bottom: 0;">During probation, the Company may take appropriate action, including termination of employment, in cases of unsatisfactory performance, misconduct, unauthorised absence or violation of Company policies, subject to applicable law.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page-2">
+   {{ render_header() }}
+   <div class="content">
+       <h3 class="section-title-teal" style="margin-top: 0;">3. Work and Attendance</h3>
+       <p class="bold sub-heading">Working Hours and Shifts</p>
+       <p>You must comply with the working hours, shift timings, weekly offs and attendance requirements communicated by the Company. Changes may be made to working schedules or shifts based on operational requirements, subject to applicable law.</p>
+
+       <p class="bold sub-heading">Punctuality and Attendance</p>
+       <p>You are required to report to work on time and follow the Company's login, logout, attendance recording and regularisation procedures. Repeated lateness, unauthorised absence, inaccurate attendance reporting or failure to follow attendance procedures may result in appropriate disciplinary action, subject to applicable law and Company policy.</p>
+
+       <p class="bold sub-heading">Remote Work</p>
+       <p>Work-from-home or other remote-working arrangements are permitted only when authorised by the Company. Employees working remotely must remain available during assigned working hours, attend scheduled meetings, complete assigned tasks, meet communicated targets and submit accurate attendance and productivity reports where required.</p>
+       <p>Logging in alone does not constitute satisfactory work or productivity. Remote-working arrangements may be reviewed, modified or withdrawn based on business requirements, performance or policy compliance, subject to applicable law.</p>
+       <p>Any salary deduction relating to absence or time not worked shall be made only as permitted by applicable law.</p>
+
+       <p class="bold sub-heading">Leave</p>
+       <p>All leave entitlements, eligibility, application and approval procedures, leave balances, carry-forward rules and other leave-related matters shall be governed by the Company's leave policy in force from time to time, subject to applicable law.</p>
+
+       <p class="bold sub-heading">Holidays</p>
+       <p style="margin-bottom: 0;">The holidays applicable to you shall be as per the Company's holiday calendar and holiday policy in force from time to time, subject to applicable law.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page-3">
+   {{ render_header() }}
+   <div class="content">
+       <h3 class="section-title-teal" style="margin-top: 0;">4. Conduct and Performance</h3>
+       <p>You are expected to maintain professional conduct, integrity, discipline and respectful behaviour when dealing with colleagues, clients, vendors, business partners and other stakeholders.</p>
+       <p>The Company may establish and communicate role-specific performance standards, targets, key performance indicators (KPIs) and reporting requirements based on business needs. Performance may be assessed periodically, and you may be required to participate in performance reviews, training or performance improvement measures.</p>
+       <p>Failure to meet reasonable performance expectations may result in appropriate action in accordance with Company policy and applicable law.</p>
+       <p>You must follow lawful instructions, protect the Company's business interests and promptly disclose any actual or potential conflict of interest involving your duties, Company clients, suppliers, business opportunities or confidential information.</p>
+       <p>Business opportunities encountered through your employment must not be diverted for personal benefit or for the benefit of another person without prior written authorisation.</p>
+
+       <p class="bold sub-heading">Dual Employment and Outside Engagements</p>
+       <p>You must not undertake dual employment or any outside engagement that conflicts with your duties, interferes with your work responsibilities or creates a conflict of interest with the Company's legitimate business interests. Any such potential conflict must be disclosed promptly and requires prior written approval from the Company where applicable.</p>
+
+       <h3 class="section-title-teal">5. Confidentiality</h3>
+       <p>During and after your employment, you must protect confidential and non-public information relating to the Company, its group entities, clients, employees, vendors, business partners and operations.</p>
+       <p style="margin-bottom: 2pt;">Confidential information includes, but is not limited to:</p>
+       <ul class="bullets">
+           <li>Client details, candidate databases, contracts, pricing, proposals and commercial terms.</li>
+           <li>Business plans, strategies, financial information, sales pipelines and internal reports.</li>
+           <li>Employee, candidate, payroll and other personnel information.</li>
+           <li>Source code, software, product information, technical documents, processes and intellectual property.</li>
+           <li>Login credentials, access details, databases, internal communications and security procedures.</li>
+           <li>Business leads, client relationships, recruitment strategies and proprietary records.</li>
+           <li>Any other information identified as confidential or which reasonably should be understood to be confidential.</li>
+       </ul>
+       <p>You must use confidential information solely for authorised Company purposes. You must not copy, disclose, transfer, publish, misuse or share such information without authorisation, except as required for your duties or as permitted or required by law.</p>
+       <p>You must not use Company information, client relationships, candidate information or business opportunities for personal gain or for the unauthorised benefit of another person or organisation.</p>
+       <p>These obligations do not apply to information that becomes lawfully public through no breach by you, or to disclosures protected or required by applicable law.</p>
+       <p style="margin-bottom: 0;">Upon request or separation from employment, you must return or securely delete confidential information in your possession, subject to applicable legal retention requirements.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page-4">
+   {{ render_header() }}
+   <div class="content">
+       <h3 class="section-title-teal" style="margin-top: 0;">6. Protection of Business Interests</h3>
+       <p>During your employment, you must not engage in unauthorised competing activities, accept conflicting assignments, divert Company business opportunities or misuse the Company's confidential information for personal benefit or for the benefit of another person or organisation.</p>
+       <p>You must not improperly solicit or divert the Company's clients, prospective clients, employees, consultants or business partners through misuse of confidential information or breach of your duties to the Company.</p>
+       <p>After your employment ends, you remain obligated to protect the Company's confidential information, trade secrets, intellectual property and proprietary business records.</p>
+       <p>Nothing in this clause is intended to prevent lawful employment or business activities after separation. Any restriction must be consistent with applicable law.</p>
+
+       <h3 class="section-title-teal">7. Intellectual Property</h3>
+       <p>To the extent permitted by applicable law, work product, materials, documents, designs, software, inventions, processes, reports, content and other deliverables created by you in the course of your employment or specifically as part of your assigned duties shall belong to the Company, subject to applicable third-party rights and any written agreement governing ownership.</p>
+       <p>You agree to cooperate reasonably with the Company in documenting, protecting or establishing its rights in such work product where required.</p>
+       <p>You must not use, reproduce, disclose, distribute or commercially exploit the Company's intellectual property outside your authorised duties without prior written approval.</p>
+       <p>Any pre-existing intellectual property owned by you or a third party shall remain subject to the applicable ownership rights and any written agreement governing its use.</p>
+
+       <h3 class="section-title-teal">8. Company Property and Security</h3>
+       <p>You must safeguard all Company property, equipment, documents, records, systems, access cards, credentials and data provided to you or made available through your employment.</p>
+       <p>You must not transfer Company information to personal email accounts, personal storage devices, unapproved cloud platforms or unauthorised AI tools without written approval from the Company.</p>
+       <p>You must comply with the Company's information security, data protection, acceptable-use and device-management policies.</p>
+       <p>Subject to applicable law and communicated Company policies, the Company may monitor and audit activity on Company-owned devices, accounts, networks, applications and systems for legitimate business, security, compliance and productivity purposes. Employees must cooperate with reasonable audits and investigations and must not tamper with, disable or circumvent authorised security controls.</p>
+       <p>Any suspected loss, unauthorised access, data breach or security incident must be reported promptly to the appropriate Company representative.</p>
+       <p style="margin-bottom: 0;">Upon request or separation from employment, you must return all Company property and records, cease using Company systems and credentials when instructed, and securely delete unauthorised copies of Company information under your control, subject to applicable legal retention requirements.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="page-5">
+   {{ render_header() }}
+   <div class="content">
+       <h3 class="section-title-teal" style="margin-top: 0;">9. Termination</h3>
+       <p>The Company may take appropriate action, including termination of employment, in cases of unsatisfactory performance, misconduct, breach of Company policies, unauthorised absence, breach of confidentiality, fraud, falsification of records or other legitimate business or organisational reasons, subject to applicable law and employment requirements.</p>
+       <p>Termination-related procedures and entitlements shall be governed by the applicable employment terms and applicable law.</p>
+
+       <h3 class="section-title-teal">10. Notice Period</h3>
+       <p>In the event of resignation, you are required to provide one month's written notice, subject to applicable law.</p>
+       <p>During the notice period, you must continue to perform your assigned duties, cooperate with the handover process and complete the required exit formalities, unless the Company agrees otherwise in writing.</p>
+       <p>The Company may waive all or part of the notice period or accept payment in lieu of notice where permitted by the applicable employment terms and law.</p>
+
+       <h3 class="section-title-teal">11. Exit and Final Settlement</h3>
+       <p style="margin-bottom: 2pt;">Upon resignation or termination, you must:</p>
+       <ul class="bullets">
+           <li>Complete the handover of responsibilities, pending assignments, records and work-related information.</li>
+           <li>Return all Company property, equipment, documents, access cards and credentials.</li>
+           <li>Cooperate reasonably to ensure an orderly transition of responsibilities.</li>
+           <li>Cease unauthorised access to Company systems and return or delete Company information as required.</li>
+           <li>Complete applicable exit formalities and provide any required declarations or records.</li>
+       </ul>
+       <p>The Company may request written confirmation that Company property has been returned and unauthorised copies of Company information have been deleted.</p>
+       <p>Final settlement will be processed in accordance with applicable law and the applicable payroll process. Any deductions or recoveries will be made only where legally permitted and properly authorised. Statutory payments will be processed within the time limits prescribed by applicable law.</p>
+
+       <h3 class="section-title-teal">12. Employee Records</h3>
+       <p>Your employment is subject to the submission and verification of accurate information and documents, including identity, educational qualifications, employment history, address and other records reasonably required by the Company.</p>
+       <p>You must promptly notify the Company of changes to your personal or contact details relevant to employment and maintain accurate employee records.</p>
+       <p>Any material misrepresentation, forged document, suppression of relevant information or failure to provide required documentation may result in appropriate action, subject to applicable law.</p>
+       <p style="margin-bottom: 0;">The Company will process employee information for legitimate employment, payroll, compliance, security and administrative purposes in accordance with applicable data protection requirements.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 6 -->
+<div class="page" id="page-6">
+   {{ render_header() }}
+   <div class="content">
+       <h3 class="section-title-teal" style="margin-top: 0;">13. Salary Review</h3>
+       <p>You may be considered for a salary review after completing one year of continuous service with the Company.</p>
+       <p>Eligibility for consideration does not guarantee a salary increase or revision. Any review or revision will depend on factors including your performance, conduct, productivity, contribution, achievement of targets, business requirements and the Company's overall performance.</p>
+       <p>Any salary revision will take effect only after it has been confirmed in writing by an authorised Company representative. No salary increase shall be considered approved solely because you have completed one year of service or participated in a salary discussion.</p>
+
+       <h3 class="section-title-teal">14. Policy Compliance</h3>
+       <p>You are required to read, understand and comply with applicable Company policies, procedures, codes of conduct, security requirements and lawful instructions issued by the Company from time to time.</p>
+       <p>The Company may introduce or revise policies based on business or legal requirements, subject to applicable law. You are responsible for staying informed of the policies relevant to your role and completing mandatory training or compliance activities assigned to you.</p>
+       <p>Suspected misconduct, unauthorised disclosure, falsification of records, misuse of Company property or breach of Company policies may be investigated in accordance with applicable law and Company procedures.</p>
+       <p>Depending on the findings, the Company may take appropriate disciplinary or legal action, including seeking recovery of proven losses or other remedies available under applicable law.</p>
+       <p>Nothing in this letter authorises a penalty, salary deduction or recovery that is prohibited by applicable law.</p>
+
+       <h3 class="section-title-teal">15. Governing Law</h3>
+       <p>This offer letter and your employment shall be governed by the laws of India. Any dispute arising from your employment shall be dealt with by the competent authorities or courts having jurisdiction under applicable law.</p>
+       <p>Nothing in this letter is intended to exclude or reduce any mandatory right or protection available to you under applicable employment laws.</p>
+
+       <h3 class="section-title-teal">16. Acceptance and Joining</h3>
+       <p>Please sign and return a copy of this letter as confirmation that you have read, understood and accepted the terms of employment stated above.</p>
+       <p>This letter, its compensation annexure and any applicable written employment agreements shall be read together. Any amendment to the terms of this offer must be documented in writing by an authorised Company representative and accepted by you where required by law.</p>
+       <p>Your employment will commence on the agreed date of joining, subject to completion of the Company's joining formalities and submission of required documents.</p>
+       <p>We welcome you to <span class="bold">{{ company_name }}</span> and look forward to your contribution to the Company's growth and success.</p>
+   </div>
+   {{ render_footer() }}
+</div>
+
+<!-- PAGE 7: COMPENSATION ANNEXURE -->
+<div class="page" id="page-7">
+    {{ render_header() }}
+    <div class="content">
+        <div class="annexure-title bold center">ANNEXURE</div>
+
+        <table class="annexure-table">
+            <tr>
+                <td class="bold label-cell">Employee Name</td>
+                <td class="val-cell center" colspan="2">{{ candidate_name }}</td>
+            </tr>
+            <tr>
+                <td class="bold label-cell">Employee Id</td>
+                <td class="val-cell center" colspan="2">{{ employee_id }}</td>
+            </tr>
+            <tr>
+                <td class="bold label-cell">Designation</td>
+                <td class="val-cell center" colspan="2">{{ job_title }}</td>
+            </tr>
+            <tr>
+                <td class="bold label-cell">Department</td>
+                <td class="val-cell center" colspan="2">{{ department }}</td>
+            </tr>
+            <tr class="annexure-subhead-row">
+                <td class="bold center" colspan="3">Annexure I</td>
+            </tr>
+            <tr class="salary-header-green">
+                <td class="bold center">Salary Components</td>
+                <td class="bold center" style="width: 105pt;">Per Month</td>
+                <td class="bold center" style="width: 105pt;">Per Annum</td>
+            </tr>
+            <tr>
+                <td>Basic</td>
+                <td class="right-align">{{ basic_monthly }}</td>
+                <td class="right-align">{{ basic_annual }}</td>
+            </tr>
+            <tr>
+                <td>HRA</td>
+                <td class="right-align">{{ hra_monthly }}</td>
+                <td class="right-align">{{ hra_annual }}</td>
+            </tr>
+            <tr>
+                <td>Conveyance Allowance</td>
+                <td class="right-align">{{ conveyance_monthly }}</td>
+                <td class="right-align">{{ conveyance_annual }}</td>
+            </tr>
+            <tr>
+                <td>Special Allowance</td>
+                <td class="right-align">{{ special_allowance_monthly }}</td>
+                <td class="right-align">{{ special_allowance_annual }}</td>
+            </tr>
+            <tr class="bold highlight-blue">
+                <td>CTC (Cost to company)</td>
+                <td class="right-align">{{ ctc_monthly }}</td>
+                <td class="right-align">{{ ctc_annual }}</td>
+            </tr>
+            <tr class="bold">
+                <td>Employer Contributions</td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td>Employer PF</td>
+                <td class="right-align">{{ employer_pf_monthly }}</td>
+                <td class="right-align">{{ employer_pf_annual }}</td>
+            </tr>
+            <tr class="bold">
+                <td>Total (A)</td>
+                <td class="right-align">{{ total_a_monthly }}</td>
+                <td class="right-align">{{ total_a_annual }}</td>
+            </tr>
+            <tr class="bold highlight-blue">
+                <td>Gross</td>
+                <td class="right-align">{{ gross_monthly }}</td>
+                <td class="right-align">{{ gross_annual }}</td>
+            </tr>
+            <tr>
+                <td>Employee PF</td>
+                <td class="right-align">{{ employee_pf_monthly }}</td>
+                <td class="right-align">{{ employee_pf_annual }}</td>
+            </tr>
+            <tr>
+                <td>Professional tax</td>
+                <td class="right-align">{{ professional_tax_monthly }}</td>
+                <td class="right-align">{{ professional_tax_annual }}</td>
+            </tr>
+            <tr class="bold">
+                <td>Total(B)</td>
+                <td class="right-align">{{ total_b_monthly }}</td>
+                <td class="right-align">{{ total_b_annual }}</td>
+            </tr>
+            <tr class="bold">
+                <td>Total Deductions(A+B)</td>
+                <td class="right-align">{{ total_deductions_monthly }}</td>
+                <td class="right-align">{{ total_deductions_annual }}</td>
+            </tr>
+            <tr class="bold highlight-blue">
+                <td>Net Amount</td>
+                <td class="right-align">{{ net_salary_monthly }}</td>
+                <td class="right-align">{{ net_salary_annual }}</td>
+            </tr>
+        </table>
+
+        <p class="bold words-text">
+            ({{ annual_ctc_words }})
+        </p>
+
+        <p class="note-text">
+            <span class="bold">Note:</span> Payment of perquisites, allowances and reimbursements shall be subject to provisions of Income Tax and as per company policies as applicable or amended from time to time.
+        </p>
+
+        <!-- Annexure Signatures Specified by User -->
+        <div class="annexure-sig-container">
+            <div class="sig-block">
+                <p style="margin-bottom: 2pt;">Sincerely,</p>
+                <p class="bold" style="margin-bottom: 18pt;">For {{ company_name }}</p>
+                <div class="sig-line">
+                    {% if sig_ceo_path %}
+                    <img src="{{ sig_ceo_path }}" class="sig-img" />
+                    {% endif %}
+                </div>
+                <p style="margin-bottom: 2pt;"><span class="bold">Authorised Signatory</span></p>
+                <p style="margin-bottom: 2pt;"><span class="bold">Name:</span> {{ signatory_name }}</p>
+                <p style="margin-bottom: 0;"><span class="bold">Date:</span> {{ offer_date }}</p>
+            </div>
+            <div class="sig-block">
+                <p class="bold" style="margin-bottom: 2pt;">Employee Acknowledgement</p>
+                <p style="font-size: 8.5pt; margin-bottom: 5pt; text-align: justify; line-height: 1.18;">
+                    I acknowledge receipt of this compensation annexure and understand the compensation components stated above.
+                </p>
+                <div class="sig-line" style="margin-top: 8pt;"></div>
+                <p style="margin-bottom: 2pt;"><span class="bold">Employee Signature</span></p>
+                <p style="margin-bottom: 2pt;"><span class="bold">Employee Name:</span> {{ candidate_name }}</p>
+                <p style="margin-bottom: 0;"><span class="bold">Date:</span> {{ offer_date }}</p>
+            </div>
+        </div>
+    </div>
+    {{ render_footer() }}
+</div>
+
+</body>
+</html>

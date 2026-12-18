@@ -1,0 +1,748 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Offer &amp; Relieving Letter Generator{% endblock %}
+
+{% block content %}
+<style>
+    .lg-wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 3rem;
+    }
+    .lg-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #312e81 100%);
+        color: #fff;
+        border-radius: 16px;
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+    .lg-hero-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        color: #a5b4fc;
+        flex-shrink: 0;
+    }
+    .lg-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+    .lg-card-head {
+        padding: 0.95rem 1.35rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .lg-card-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0;
+    }
+    .lg-card-title i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+    .lg-card-body {
+        padding: 1.35rem;
+    }
+    .lg-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #475569;
+        margin-bottom: 0.35rem;
+    }
+    .lg-input {
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.88rem;
+        padding: 0.5rem 0.75rem;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .lg-input:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .lg-ctc-banner {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.15rem;
+    }
+    .lg-table {
+        margin-bottom: 0;
+        font-size: 0.87rem;
+    }
+    .lg-table thead th {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1px solid #cbd5e1;
+    }
+    .lg-table td {
+        padding: 0.45rem 0.75rem;
+        vertical-align: middle;
+        border-color: #e2e8f0;
+    }
+    .lg-table .num-input {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.86rem;
+    }
+    .lg-table .row-highlight {
+        background: #f8fafc;
+        font-weight: 700;
+    }
+    .lg-table .row-net {
+        background: #eef2ff;
+        font-weight: 700;
+        color: #312e81;
+    }
+    .lg-sticky-panel {
+        position: sticky;
+        top: 1.25rem;
+    }
+    .lg-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px dashed #e2e8f0;
+        font-size: 0.85rem;
+    }
+    .lg-summary-row:last-child {
+        border-bottom: none;
+    }
+    .lg-btn-primary {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 0.65rem 1.15rem;
+    }
+    .lg-btn-primary:hover {
+        background: #4338ca;
+        border-color: #4338ca;
+        color: #fff;
+    }
+    .lg-btn-outline {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 0.65rem 1.15rem;
+    }
+</style>
+
+<div class="lg-wrap">
+    <!-- Hero Header -->
+    <div class="lg-hero">
+        <div class="d-flex align-items-center gap-3">
+            <div class="lg-hero-icon">
+                <i class="fas fa-file-signature"></i>
+            </div>
+            <div>
+                <h3 class="mb-1 fw-bold" style="font-size: 1.35rem; color: #ffffff !important;">
+                    Offer &amp; Relieving Letter Generator
+                    {% if active_company %}
+                    <span class="badge rounded-pill ms-2" style="background: rgba(255,255,255,0.16); color: #e0e7ff; font-size: 0.75rem; vertical-align: middle;">{{ active_company.name }}</span>
+                    {% endif %}
+                </h3>
+                <p class="mb-0" style="color: #cbd5e1; font-size: 0.86rem;">
+                    Auto-extracts employee details from HRMS, calculates CTC breakdown, and saves the PDF directly to their Profile &amp; ID Proofs.
+                </p>
+            </div>
+        </div>
+        {% if employee %}
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'employee_id_proofs' employee.pk %}" class="btn btn-sm btn-light fw-semibold rounded-pill px-3">
+                <i class="far fa-id-card me-1 text-warning"></i> ID Proofs &amp; Letters
+            </a>
+            <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-sm btn-outline-light fw-semibold rounded-pill px-3">
+                <i class="fas fa-user me-1"></i> Employee Profile
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Employee & Letter Type Selector -->
+    <div class="lg-card">
+        <div class="lg-card-body py-3">
+            <form method="get" action="{% url 'generate_employee_letter_hub' %}" class="row g-3 align-items-end">
+                <div class="col-lg-6 col-md-6">
+                    <label class="lg-label">Select Employee</label>
+                    <select name="employee_id" class="form-select lg-input" onchange="this.form.submit()">
+                        <option value="">-- Choose an employee to extract details --</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if employee and employee.pk == emp.pk %}selected{% endif %}>
+                            {{ emp.user.get_full_name|default:emp.user.username }} ({{ emp.badge_id|default:"No ID" }} &bull; {{ emp.company.name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <label class="lg-label">Letter Type</label>
+                    <select name="doc_type" class="form-select lg-input" onchange="this.form.submit()">
+                        <option value="offer" {% if doc_type == 'offer' %}selected{% endif %}>Offer Letter</option>
+                        <option value="relieving" {% if doc_type == 'relieving' %}selected{% endif %}>Relieving Letter</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-2">
+                    <button type="submit" class="btn btn-dark w-100 lg-btn-outline">
+                        <i class="fas fa-sync-alt me-1"></i> Load
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if employee %}
+    <form method="post" action="{% url 'generate_employee_letter' employee.pk %}" id="letterForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="employee_pk" value="{{ employee.pk }}">
+        <input type="hidden" name="doc_type" value="{{ doc_type }}">
+
+        <div class="row g-4">
+            <!-- Left Main Form Column -->
+            <div class="col-lg-8">
+                <!-- Card 1: Candidate & Job Details -->
+                <div class="lg-card">
+                    <div class="lg-card-head">
+                        <h5 class="lg-card-title">
+                            <i class="fas fa-user-tie" style="background: #eef2ff; color: #4f46e5;"></i>
+                            Candidate &amp; Role Information
+                        </h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted small fw-semibold">Template:</span>
+                            <select name="company_template" class="form-select form-select-sm lg-input" style="width: auto; padding-top: 0.25rem; padding-bottom: 0.25rem;">
+                                <option value="bluebix" {% if defaults.company_template == 'bluebix' %}selected{% endif %}>Bluebix</option>
+                                <option value="petabytz" {% if defaults.company_template == 'petabytz' %}selected{% endif %}>PetaBytz</option>
+                                <option value="softstandard" {% if defaults.company_template == 'softstandard' %}selected{% endif %}>SoftStandard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="lg-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-2 col-4">
+                                <label class="lg-label">Prefix</label>
+                                <input type="text" name="candidate_prefix" class="form-control lg-input" value="{{ defaults.candidate_prefix }}">
+                            </div>
+                            <div class="col-md-5 col-8">
+                                <label class="lg-label">Candidate Name</label>
+                                <input type="text" name="candidate_name" class="form-control lg-input" value="{{ defaults.candidate_name }}" required>
+                            </div>
+                            <div class="col-md-2 col-6">
+                                <label class="lg-label">Employee ID</label>
+                                <input type="text" name="employee_id" class="form-control lg-input" value="{{ defaults.employee_id }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Mobile Number</label>
+                                <input type="text" name="mobile_number" class="form-control lg-input" value="{{ defaults.mobile_number }}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="lg-label">Company Name</label>
+                                <input type="text" name="company_name" class="form-control lg-input" value="{{ defaults.company_name }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="lg-label">Designation / Title</label>
+                                <input type="text" name="job_title" class="form-control lg-input" value="{{ defaults.job_title }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="lg-label">Department</label>
+                                <input type="text" name="department" class="form-control lg-input" value="{{ defaults.department }}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="lg-label">Work Location</label>
+                                <input type="text" name="work_location" class="form-control lg-input" value="{{ defaults.work_location }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="lg-label">Candidate Location</label>
+                                <input type="text" name="candidate_location" class="form-control lg-input" value="{{ defaults.candidate_location }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="lg-label">Reporting Manager</label>
+                                <input type="text" name="reporting_manager" class="form-control lg-input" value="{{ defaults.reporting_manager }}">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="lg-label">Candidate Address</label>
+                                <input type="text" name="candidate_address" class="form-control lg-input" value="{{ defaults.candidate_address }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if doc_type == 'relieving' %}
+                <!-- Card 2 (Relieving): Dates & Signatory -->
+                <div class="lg-card">
+                    <div class="lg-card-head">
+                        <h5 class="lg-card-title">
+                            <i class="fas fa-calendar-check" style="background: #ecfdf5; color: #059669;"></i>
+                            Relieving &amp; Exit Details
+                        </h5>
+                    </div>
+                    <div class="lg-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Letter Date</label>
+                                <input type="text" name="letter_date" class="form-control lg-input" value="{{ defaults.letter_date }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Joining Date</label>
+                                <input type="text" name="rel_joining_date" class="form-control lg-input" value="{{ defaults.rel_joining_date }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Resignation Date</label>
+                                <input type="text" name="resignation_date" class="form-control lg-input" value="{{ defaults.resignation_date }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Last Working Date</label>
+                                <input type="text" name="relieving_date" class="form-control lg-input" value="{{ defaults.relieving_date }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="lg-label">Signatory Name</label>
+                                <input type="text" name="signatory_name" class="form-control lg-input" value="{{ defaults.hr_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="lg-label">Signatory Title</label>
+                                <input type="text" name="signatory_title" class="form-control lg-input" value="HR Manager">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="lg-label">Upload HR Signature (Optional)</label>
+                                <input type="file" name="sig_hr_upload" class="form-control lg-input" accept="image/*">
+                                <small class="text-muted">Leave empty to use the default company signature.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Card 2 (Offer): Joining, Terms & Signatories -->
+                <div class="lg-card">
+                    <div class="lg-card-head">
+                        <h5 class="lg-card-title">
+                            <i class="fas fa-briefcase" style="background: #fff7ed; color: #ea580c;"></i>
+                            Offer Terms &amp; Signatories
+                        </h5>
+                    </div>
+                    <div class="lg-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Offer Date</label>
+                                <input type="text" name="offer_date" class="form-control lg-input" value="{{ defaults.offer_date }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Joining Date</label>
+                                <input type="text" name="joining_date" class="form-control lg-input" value="{{ defaults.joining_date }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Reporting Time</label>
+                                <input type="text" name="reporting_time" class="form-control lg-input" value="{{ defaults.reporting_time }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Work Shift</label>
+                                <input type="text" name="work_shift" class="form-control lg-input" value="{{ defaults.work_shift }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Probation Period</label>
+                                <input type="text" name="probation_period" class="form-control lg-input" value="{{ defaults.probation_period }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">Notice Period</label>
+                                <input type="text" name="notice_period" class="form-control lg-input" value="{{ defaults.notice_period }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">CEO / Signatory</label>
+                                <input type="text" name="ceo_name" class="form-control lg-input" value="{{ defaults.ceo_name }}">
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label class="lg-label">HR Name</label>
+                                <input type="text" name="hr_name" class="form-control lg-input" value="{{ defaults.hr_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="lg-label">Upload CEO / Signatory Signature (Optional)</label>
+                                <input type="file" name="sig_ceo_upload" class="form-control lg-input" accept="image/*">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="lg-label">Upload HR Signature (Optional)</label>
+                                <input type="file" name="sig_hr_upload" class="form-control lg-input" accept="image/*">
+                            </div>
+                            <input type="hidden" name="signatory_name" value="{{ defaults.signatory_name }}">
+                            <input type="hidden" name="signatory_designation" value="{{ defaults.signatory_designation }}">
+                            <input type="hidden" name="probation_notice_period" value="{{ defaults.probation_notice_period }}">
+                            <input type="hidden" name="sig_ceo_path" value="{{ defaults.sig_ceo_path }}">
+                            <input type="hidden" name="sig_hr_path" value="{{ defaults.sig_hr_path }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 (Offer): Salary & CTC Breakdown -->
+                <div class="lg-card">
+                    <div class="lg-card-head">
+                        <h5 class="lg-card-title">
+                            <i class="fas fa-rupee-sign" style="background: #ecfdf5; color: #059669;"></i>
+                            Salary &amp; CTC Breakdown
+                        </h5>
+                        <label class="form-check form-switch mb-0 d-flex align-items-center gap-2" style="font-size: 0.82rem; cursor: pointer;">
+                            <input class="form-check-input" type="checkbox" id="auto_calc" checked>
+                            <span class="fw-semibold text-secondary">Auto Calculate</span>
+                        </label>
+                    </div>
+                    <div class="lg-card-body">
+                        <div class="lg-ctc-banner">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="lg-label">Annual CTC (INR)</label>
+                                    <input type="text" id="annual_ctc" name="annual_ctc" class="form-control lg-input fw-bold" value="{{ defaults.annual_ctc }}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="lg-label">Annual CTC (in Words)</label>
+                                    <input type="text" id="annual_ctc_words" name="annual_ctc_words" class="form-control lg-input" value="{{ defaults.annual_ctc_words }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive rounded-3 border">
+                            <table class="table lg-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 44%;">Salary Component</th>
+                                        <th class="text-end" style="width: 28%;">Monthly (INR)</th>
+                                        <th class="text-end" style="width: 28%;">Annual (INR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Basic</td>
+                                        <td><input type="text" id="basic_monthly" name="basic_monthly" class="form-control num-input" value="{{ defaults.basic_monthly }}"></td>
+                                        <td><input type="text" id="basic_annual" name="basic_annual" class="form-control num-input" value="{{ defaults.basic_annual }}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>HRA</td>
+                                        <td><input type="text" id="hra_monthly" name="hra_monthly" class="form-control num-input" value="{{ defaults.hra_monthly }}"></td>
+                                        <td><input type="text" id="hra_annual" name="hra_annual" class="form-control num-input" value="{{ defaults.hra_annual }}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Conveyance / LTA</td>
+                                        <td><input type="text" id="conveyance_monthly" name="conveyance_monthly" class="form-control num-input" value="{{ defaults.conveyance_monthly }}"></td>
+                                        <td><input type="text" id="conveyance_annual" name="conveyance_annual" class="form-control num-input" value="{{ defaults.conveyance_annual }}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Special / Other Allowance</td>
+                                        <td><input type="text" id="special_allowance_monthly" name="special_allowance_monthly" class="form-control num-input" value="{{ defaults.special_allowance_monthly }}"></td>
+                                        <td><input type="text" id="special_allowance_annual" name="special_allowance_annual" class="form-control num-input" value="{{ defaults.special_allowance_annual }}"></td>
+                                    </tr>
+                                    <tr class="row-highlight">
+                                        <td>Gross Salary</td>
+                                        <td><input type="text" id="gross_monthly" name="gross_monthly" class="form-control num-input fw-bold" value="{{ defaults.gross_monthly }}"></td>
+                                        <td><input type="text" id="gross_annual" name="gross_annual" class="form-control num-input fw-bold" value="{{ defaults.gross_annual }}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Employee PF</td>
+                                        <td><input type="text" id="employee_pf_monthly" name="employee_pf_monthly" class="form-control num-input" value="{{ defaults.employee_pf_monthly }}"></td>
+                                        <td><input type="text" id="employee_pf_annual" name="employee_pf_annual" class="form-control num-input" value="{{ defaults.employee_pf_annual }}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Professional Tax</td>
+                                        <td><input type="text" id="professional_tax_monthly" name="professional_tax_monthly" class="form-control num-input" value="{{ defaults.professional_tax_monthly }}"></td>
+                                        <td><input type="text" id="professional_tax_annual" name="professional_tax_annual" class="form-control num-input" value="{{ defaults.professional_tax_annual }}"></td>
+                                    </tr>
+                                    <tr class="row-net">
+                                        <td>Net Take-Home</td>
+                                        <td><input type="text" id="net_salary_monthly" name="net_salary_monthly" class="form-control num-input fw-bold" value="{{ defaults.net_salary_monthly }}"></td>
+                                        <td><input type="text" id="net_salary_annual" name="net_salary_annual" class="form-control num-input fw-bold" value="{{ defaults.net_salary_annual }}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <input type="hidden" id="lta_monthly" name="lta_monthly" value="{{ defaults.lta_monthly }}">
+                        <input type="hidden" id="lta_annual" name="lta_annual" value="{{ defaults.lta_annual }}">
+                        <input type="hidden" id="other_allowance_monthly" name="other_allowance_monthly" value="{{ defaults.other_allowance_monthly }}">
+                        <input type="hidden" id="other_allowance_annual" name="other_allowance_annual" value="{{ defaults.other_allowance_annual }}">
+                        <input type="hidden" id="employer_pf_monthly" name="employer_pf_monthly" value="{{ defaults.employer_pf_monthly }}">
+                        <input type="hidden" id="employer_pf_annual" name="employer_pf_annual" value="{{ defaults.employer_pf_annual }}">
+                        <input type="hidden" id="total_a_monthly" name="total_a_monthly" value="{{ defaults.total_a_monthly }}">
+                        <input type="hidden" id="total_a_annual" name="total_a_annual" value="{{ defaults.total_a_annual }}">
+                        <input type="hidden" id="ctc_monthly" name="ctc_monthly" value="{{ defaults.ctc_monthly }}">
+                        <input type="hidden" id="ctc_annual" name="ctc_annual" value="{{ defaults.ctc_annual }}">
+                        <input type="hidden" id="total_b_monthly" name="total_b_monthly" value="{{ defaults.total_b_monthly }}">
+                        <input type="hidden" id="total_b_annual" name="total_b_annual" value="{{ defaults.total_b_annual }}">
+                        <input type="hidden" id="total_deductions_monthly" name="total_deductions_monthly" value="{{ defaults.total_deductions_monthly }}">
+                        <input type="hidden" id="total_deductions_annual" name="total_deductions_annual" value="{{ defaults.total_deductions_annual }}">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Sticky Summary & Actions Column -->
+            <div class="col-lg-4">
+                <div class="lg-sticky-panel">
+                    <div class="lg-card">
+                        <div class="lg-card-head">
+                            <h5 class="lg-card-title">
+                                <i class="fas fa-paper-plane" style="background: #eef2ff; color: #4f46e5;"></i>
+                                Summary &amp; Actions
+                            </h5>
+                            <span class="badge rounded-pill {% if doc_type == 'relieving' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %} px-3 py-1">
+                                {% if doc_type == 'relieving' %}Relieving Letter{% else %}Offer Letter{% endif %}
+                            </span>
+                        </div>
+                        <div class="lg-card-body">
+                            <div class="mb-3">
+                                <div class="lg-summary-row">
+                                    <span class="text-muted">Employee</span>
+                                    <strong class="text-dark">{{ employee.user.get_full_name }}</strong>
+                                </div>
+                                <div class="lg-summary-row">
+                                    <span class="text-muted">Employee ID</span>
+                                    <span class="fw-semibold">{{ employee.badge_id|default:"-" }}</span>
+                                </div>
+                                <div class="lg-summary-row">
+                                    <span class="text-muted">Company</span>
+                                    <span class="fw-semibold">{{ employee.company.name }}</span>
+                                </div>
+                                <div class="lg-summary-row">
+                                    <span class="text-muted">Designation</span>
+                                    <span class="fw-semibold">{{ employee.designation|default:"-" }}</span>
+                                </div>
+                                {% if doc_type != 'relieving' %}
+                                <div class="lg-summary-row">
+                                    <span class="text-muted">Annual CTC</span>
+                                    <strong class="text-primary" id="summary_ctc">INR {{ defaults.annual_ctc }}</strong>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="action" value="generate" class="btn lg-btn-primary">
+                                    <i class="fas fa-file-pdf me-2"></i>Generate &amp; Save to Profile
+                                </button>
+                                <button type="submit" name="action" value="preview" formtarget="_blank" class="btn btn-outline-secondary lg-btn-outline">
+                                    <i class="fas fa-eye me-2"></i>Preview Letter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if existing_letters %}
+                    <div class="lg-card">
+                        <div class="lg-card-head">
+                            <h5 class="lg-card-title">
+                                <i class="fas fa-folder-open" style="background: #fef3c7; color: #d97706;"></i>
+                                Saved Letters ({{ existing_letters|length }})
+                            </h5>
+                        </div>
+                        <div class="lg-card-body p-3">
+                            <div class="d-flex flex-column gap-2">
+                                {% for letter in existing_letters %}
+                                <div class="p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center gap-2">
+                                    <div style="min-width: 0;">
+                                        <div class="fw-semibold text-truncate" style="font-size: 0.84rem; color: #0f172a;">
+                                            <i class="fas fa-file-pdf text-danger me-1"></i>{{ letter.get_letter_type_display }}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.74rem;">
+                                            {{ letter.get_company_template_display }} &bull; {{ letter.created_at|date:"d M, Y" }}
+                                        </div>
+                                    </div>
+                                    <a href="{{ letter.pdf_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1" style="font-size: 0.75rem;">
+                                        View
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </form>
+    {% else %}
+    <div class="lg-card">
+        <div class="lg-card-body text-center py-5">
+            <div class="mb-3" style="font-size: 2.5rem; color: #cbd5e1;">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Select an Employee to Get Started</h5>
+            <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                Choose an employee above to automatically extract their details and generate an Offer or Relieving letter.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+(function () {
+    const annualCtcEl = document.getElementById('annual_ctc');
+    if (!annualCtcEl) return;
+
+    function cleanNum(val) {
+        const n = parseFloat(String(val || '').replace(/,/g, '').trim());
+        return isNaN(n) ? 0 : n;
+    }
+
+    function formatIndian(num) {
+        const rounded = Math.round(num);
+        const s = String(rounded);
+        if (s.length <= 3) return s;
+        const last3 = s.slice(-3);
+        let rest = s.slice(0, -3);
+        const parts = [];
+        while (rest.length > 2) {
+            parts.unshift(rest.slice(-2));
+            rest = rest.slice(0, -2);
+        }
+        if (rest) parts.unshift(rest);
+        return parts.join(',') + ',' + last3;
+    }
+
+    function numberToIndianWords(amount) {
+        let num = Math.round(amount);
+        if (num <= 0) return 'Zero Indian Rupees';
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+            'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        function two(n) {
+            return n < 20 ? ones[n] : (tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '')).trim();
+        }
+        function three(n) {
+            return n < 100 ? two(n) : (ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' + two(n % 100) : '')).trim();
+        }
+        const parts = [];
+        const crore = Math.floor(num / 10000000); num %= 10000000;
+        const lakh = Math.floor(num / 100000); num %= 100000;
+        const thousand = Math.floor(num / 1000); num %= 1000;
+        if (crore) parts.push(two(crore) + (crore === 1 ? ' Crore' : ' Crores'));
+        if (lakh) parts.push(two(lakh) + (lakh === 1 ? ' Lakh' : ' Lakhs'));
+        if (thousand) parts.push(two(thousand) + ' Thousand');
+        if (num) parts.push(three(num));
+        return parts.join(' ') + ' Indian Rupees';
+    }
+
+    function setVal(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    }
+
+    function syncTotals(updateCtcInput) {
+        const basicM = cleanNum(document.getElementById('basic_monthly').value);
+        const hraM = cleanNum(document.getElementById('hra_monthly').value);
+        const convM = cleanNum(document.getElementById('conveyance_monthly').value);
+        const specM = cleanNum(document.getElementById('special_allowance_monthly').value);
+        const erPfM = cleanNum(document.getElementById('employer_pf_monthly').value);
+        const empPfM = cleanNum(document.getElementById('employee_pf_monthly').value);
+        const ptM = cleanNum(document.getElementById('professional_tax_monthly').value);
+
+        const ctcM = basicM + hraM + convM + specM;
+        const grossM = ctcM - erPfM;
+        const totalBM = empPfM + ptM;
+        const totalDedM = erPfM + totalBM;
+        const netM = grossM - totalBM;
+
+        setVal('gross_monthly', formatIndian(grossM));
+        setVal('ctc_monthly', formatIndian(ctcM));
+        setVal('total_a_monthly', formatIndian(erPfM));
+        setVal('total_b_monthly', formatIndian(totalBM));
+        setVal('total_deductions_monthly', formatIndian(totalDedM));
+        setVal('net_salary_monthly', formatIndian(netM));
+        setVal('lta_monthly', formatIndian(convM));
+        setVal('other_allowance_monthly', formatIndian(specM));
+
+        setVal('basic_annual', formatIndian(basicM * 12));
+        setVal('hra_annual', formatIndian(hraM * 12));
+        setVal('conveyance_annual', formatIndian(convM * 12));
+        setVal('lta_annual', formatIndian(convM * 12));
+        setVal('special_allowance_annual', formatIndian(specM * 12));
+        setVal('other_allowance_annual', formatIndian(specM * 12));
+        setVal('gross_annual', formatIndian(grossM * 12));
+        setVal('employer_pf_annual', formatIndian(erPfM * 12));
+        setVal('total_a_annual', formatIndian(erPfM * 12));
+        setVal('ctc_annual', formatIndian(ctcM * 12));
+        setVal('employee_pf_annual', formatIndian(empPfM * 12));
+        setVal('professional_tax_annual', formatIndian(ptM * 12));
+        setVal('total_b_annual', formatIndian(totalBM * 12));
+        setVal('total_deductions_annual', formatIndian(totalDedM * 12));
+        setVal('net_salary_annual', formatIndian(netM * 12));
+
+        const annualCTC = updateCtcInput ? (ctcM * 12) : cleanNum(annualCtcEl.value);
+        if (updateCtcInput) {
+            setVal('annual_ctc', formatIndian(annualCTC));
+        }
+        setVal('annual_ctc_words', numberToIndianWords(annualCTC));
+        const summaryCtc = document.getElementById('summary_ctc');
+        if (summaryCtc) summaryCtc.textContent = 'INR ' + formatIndian(annualCTC);
+    }
+
+    function recalculateFromCTC() {
+        const autoCalc = document.getElementById('auto_calc');
+        const annualCTC = cleanNum(annualCtcEl.value);
+        if (autoCalc && autoCalc.checked) {
+            const monthlyGross = Math.round(annualCTC / 12);
+            const basicM = Math.round(monthlyGross * 0.50);
+            const hraM = Math.round(monthlyGross * 0.20);
+            const convM = Math.round(monthlyGross * 0.20);
+            const specM = Math.max(0, monthlyGross - basicM - hraM - convM);
+
+            setVal('basic_monthly', formatIndian(basicM));
+            setVal('hra_monthly', formatIndian(hraM));
+            setVal('conveyance_monthly', formatIndian(convM));
+            setVal('special_allowance_monthly', formatIndian(specM));
+        }
+        syncTotals(false);
+    }
+
+    annualCtcEl.addEventListener('input', recalculateFromCTC);
+    annualCtcEl.addEventListener('change', function () {
+        const val = cleanNum(annualCtcEl.value);
+        if (val > 0) annualCtcEl.value = formatIndian(val);
+        recalculateFromCTC();
+    });
+
+    ['basic_monthly', 'hra_monthly', 'conveyance_monthly', 'special_allowance_monthly', 'employee_pf_monthly', 'professional_tax_monthly'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', function () { syncTotals(true); });
+        }
+    });
+})();
+</script>
+{% endblock %}

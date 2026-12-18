@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import inline_views, location_tracking_views, support_views, views
+from . import inline_views, letter_views, location_tracking_views, support_views, views
 from .multi_step_views import add_employee_step0, add_employee_step1, add_employee_step2, add_employee_step3
 
 urlpatterns = [
@@ -78,6 +78,10 @@ urlpatterns = [
     ),
     # ID Proof Management
     path("<int:pk>/id-proofs/", views.employee_id_proofs, name="employee_id_proofs"),
+    # Offer & Relieving Letter Generation
+    path("letters/", letter_views.generate_employee_letter, name="generate_employee_letter_hub"),
+    path("<int:pk>/letters/generate/", letter_views.generate_employee_letter, name="generate_employee_letter"),
+    path("letters/<int:pk>/delete/", letter_views.delete_employee_letter, name="delete_employee_letter"),
     # Leave Configuration
     path("leave/configuration/", views.leave_configuration, name="leave_configuration"),
     path("leave/configuration/bulk-upload/", views.bulk_leave_upload, name="bulk_leave_upload"),

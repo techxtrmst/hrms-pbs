@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+@page {
+    size: 596pt 843pt;
+    margin: 0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-family: 'Arimo', 'Liberation Sans', Arial, Helvetica, sans-serif;
+    background-color: #333639;
+    color: #000000;
+    margin: 0;
+    padding: 20px 0;
+}
+
+.page {
+    width: 596pt;
+    height: 843pt;
+    position: relative;
+    page-break-after: always;
+    padding-top: 129.84pt;
+    padding-left: 54.03pt;
+    padding-right: 88.2pt;
+    padding-bottom: 50pt;
+    background-color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    margin: 0 auto 20px auto;
+    font-size: 10pt;
+    line-height: 1.25;
+    overflow: hidden;
+}
+
+@media print {
+    body {
+        background-color: transparent;
+        padding: 0;
+    }
+    .page {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+    }
+    .page:last-of-type {
+        page-break-after: avoid;
+    }
+}
+
+.page:last-of-type {
+    page-break-after: avoid;
+}
+
+#page-2 {
+    padding-bottom: 72pt;
+}
+
+.page > div:not(.bg-layer), .page > p, .page > table {
+    position: relative;
+    z-index: 2;
+}
+
+/* Background Layer */
+.bg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 596pt;
+    height: 843pt;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Headings */
+.pc-head {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13pt;
+    font-weight: bold;
+    color: #365f91;
+    margin-bottom: 22pt;
+    text-align: left;
+    line-height: 1;
+}
+.pc-head span {
+    color: #1f467a;
+}
+
+.sec-heading-p1 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 12pt;
+    color: #1f467a;
+    text-align: center;
+    margin-bottom: 8pt;
+    line-height: 1.15;
+}
+
+.sec-heading-p23 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 12pt;
+    color: #4f81ba;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.annexure-title {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 10.5pt;
+    color: #1f467a;
+    text-align: center;
+    margin-bottom: 27pt;
+    line-height: 1.15;
+}
+
+.annexure-sub {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 10.5pt;
+    color: #000000;
+    text-align: center;
+    margin-top: 1.5pt;
+    margin-bottom: 1.5pt;
+    line-height: 1.15;
+}
+
+/* Page 1 paragraphs */
+.page-1-meta {
+    margin-bottom: 15pt;
+    line-height: 1.35;
+}
+
+/* Tables */
+table.info-tbl {
+    width: 443.3pt;
+    margin-left: -4.4pt;
+    border-collapse: collapse;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    margin-bottom: 1.5pt;
+}
+table.info-tbl tr {
+    height: 15.4pt;
+}
+table.info-tbl td {
+    border: 0.4pt solid #000000;
+    padding: 0 6pt;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+table.sal-tbl {
+    width: 443.3pt;
+    margin-left: -4.4pt;
+    border-collapse: collapse;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    margin-top: 1.1pt;
+}
+table.sal-tbl tr {
+    height: 17.0pt;
+}
+table.sal-tbl tr.sec-part {
+    height: 15.5pt;
+}
+table.sal-tbl td {
+    border: 0.4pt solid #000000;
+    padding: 0 6pt;
+    vertical-align: middle;
+    line-height: 1;
+}
+table.sal-tbl td.val-col2 {
+    text-align: right;
+    padding-right: 14pt;
+}
+table.sal-tbl td.val-col3 {
+    text-align: right;
+    padding-right: 2pt;
+}
+table.sal-tbl tr.hdr td {
+    font-weight: bold;
+    background-color: #a9d08e;
+    text-align: left;
+}
+table.sal-tbl tr.hdr td.r-hdr {
+    text-align: center;
+    padding-right: 6pt;
+}
+table.sal-tbl tr.bld td {
+    font-weight: bold;
+}
+table.sal-tbl tr.hl td {
+    font-weight: bold;
+    background-color: #b4c6e7;
+}
+
+p {
+    margin: 0;
+    text-align: justify;
+    letter-spacing: -0.15px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+}

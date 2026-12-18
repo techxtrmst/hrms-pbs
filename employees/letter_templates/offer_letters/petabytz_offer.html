@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Offer Letter – PetaBytz Technology Services Pvt. Ltd.</title>
+<link rel="stylesheet" href="static/css/petabytz_offer.css">
+<style>
+{% if preview_mode %}
+body {
+    background-color: #1e293b;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+.page {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+}
+{% endif %}
+</style>
+</head>
+<body>
+
+{% macro bg_layer(is_page_4=false) %}
+  <div class="bg-layer">
+    <!-- Top banner image (img_6.png) -->
+    <img src="static/images/petabytz/img_6.png" style="position: absolute; top: 0; left: 0; width: 595.5pt; height: 10.57pt; display: block;">
+
+    <!-- Slanted top-left vector drawings -->
+    <svg style="position: absolute; top: 0; left: 0; width: 596pt; height: 121pt;" viewBox="0 0 596 121" xmlns="http://www.w3.org/2000/svg">
+      <!-- Drawing 0 (dark blue shape) -->
+      <polygon points="153.11,0 0,0 0,31.49 107.85,31.49 120.14,31.37" fill="#002c45" />
+      <!-- Drawing 1 (gold shape) -->
+      <polygon points="120.56,0 0,0 0,25.78 81.31,25.78 93.60,25.66" fill="#ffb303" />
+      <!-- Drawing 2 (horizontal line under logo) -->
+      <line x1="36.75" y1="120.5" x2="558.45" y2="120.5" stroke="#282f6c" stroke-width="1.5006" />
+    </svg>
+
+    <!-- Logo (img_7.png) -->
+    <img src="static/images/petabytz/img_7.png" style="position: absolute; top: 40pt; left: 59.75pt; height: 74pt; width: auto; display: block;">
+
+    <!-- Watermark (only pages 1, 2, 3) -->
+    {% if not is_page_4 %}
+    <img src="static/images/petabytz/img_27.png" style="position: absolute; top: 334.72pt; left: 105.0pt; width: 384.75pt; height: 194.25pt; display: block;">
+    {% endif %}
+
+    <!-- Bottom footer left background (img_10.png) -->
+    <img src="static/images/petabytz/img_10.png" style="position: absolute; top: 804.66pt; left: 0; width: 537.53pt; height: 37.84pt; display: block;">
+
+    <!-- Bottom footer right vector drawings -->
+    <svg style="position: absolute; top: 780pt; left: 0; width: 596pt; height: 63pt;" viewBox="0 0 596 63" xmlns="http://www.w3.org/2000/svg">
+      <!-- Drawing 4 (gold shape) -->
+      <polygon points="595.46,794.06 378.24,794.06 365.95,794.19 315.17,842.5 595.46,842.5" fill="#ffb303" transform="translate(0, -780)" />
+      <!-- Drawing 3 (dark blue shape) -->
+      <polygon points="595.46,783.75 404.29,783.75 392.0,783.875 330.39,842.5 595.46,842.5" fill="#002c45" transform="translate(0, -780)" />
+    </svg>
+
+    <!-- Footer icons -->
+    <svg style="position: absolute; top: 813.93pt; left: 41.44pt; width: 18.09pt; height: 18.08pt;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#ffffff" />
+      <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.57a1 1 0 0 0-1.01.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1C8.75 6.36 8.55 5.17 8.55 3.97c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.63 17 17 17 .55 0 1-.45 1-1v-3.59c0-.55-.45-1-1-1z" fill="#000000" transform="scale(0.65) translate(6.5, 6.5)" />
+    </svg>
+    <svg style="position: absolute; top: 813.49pt; left: 194.03pt; width: 18.6pt; height: 19.23pt;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#ffffff" />
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="#000000" transform="scale(0.65) translate(6.5, 6.5)" />
+    </svg>
+    <div style="position: absolute; top: 817.46pt; left: 220.17pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #ffffff; line-height: 1;">
+      www.petabytz.com
+    </div>
+    <svg style="position: absolute; top: 809.95pt; left: 365.02pt; width: 18.09pt; height: 18.08pt;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="11" fill="#ffffff" />
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#000000" transform="scale(0.6) translate(8, 8)" />
+    </svg>
+
+    <!-- Footer text -->
+    <div style="position: absolute; top: 817.46pt; left: 64.82pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #ffffff; line-height: 1;">
+      +91-89779 15322(Ind)
+    </div>
+    <div style="position: absolute; top: 807.46pt; left: 396.73pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #ffffff; line-height: 1.32;">
+      1st Floor I DMR Corporate I Kavuri<br>
+      Hills I Madhapur I HYD – 500033
+    </div>
+  </div>
+{% endmacro %}
+
+<!-- ════════════════════════════════════════════════ PAGE 1 ════ -->
+<div class="page" id="page-1">
+  {{ bg_layer(is_page_4=false) }}
+
+  <div class="pc-head">PRIVATE AND <span>CONFIDENTIAL</span></div>
+
+  <div style="margin-bottom: 14pt;">
+    Date: <strong>{{ offer_date }}</strong>
+  </div>
+
+  <div class="page-1-meta">
+    Name: <strong>{{ candidate_name }}</strong><br>
+    Location: {{ candidate_location }}<br>
+    Contact: (M) &ndash; {{ mobile_number }}
+  </div>
+
+  <div style="margin-bottom: 12pt;">
+    Subject: Employment Appointment Letter
+  </div>
+
+  <div style="margin-bottom: 12pt;">
+    Dear {{ candidate_name }},
+  </div>
+
+  <p style="margin-bottom: 18pt; text-align: justify;">
+    We are pleased to extend an offer of employment to you for the position of {{ job_title }} at <strong>PetaBytz Technology Services Private Limited</strong>. This letter outlines the key terms of your employment.
+  </p>
+
+  <p style="margin-bottom: 14pt;">
+    <strong>Joining Date: {{ joining_date }}</strong>
+  </p>
+
+  <p style="margin-bottom: 14pt;">
+    <strong>Annual CTC: ₹ {{ annual_ctc }} ({{ annual_ctc_words }} )</strong>
+  </p>
+
+  <p style="margin-bottom: 18pt; text-align: justify;">
+    The general terms and conditions governing your employment, compensation, and other benefits<br>are detailed in the enclosed document. We look forward to having you as part of our team and<br>are confident that you will have a successful and rewarding career with our company.
+  </p>
+
+  <div class="sec-heading-p1">
+    General Terms and Conditions of Employment
+  </div>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    {{ text_base_location | safe }}
+  </p>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    {{ text_working_hours | safe }}
+  </p>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    {{ text_probation | safe }}
+  </p>
+
+  <p style="margin-bottom: 0; text-align: justify;">
+    {{ text_notice_termination | safe }}
+  </p>
+</div>
+
+<!-- ════════════════════════════════════════════════ PAGE 2 ════ -->
+<div class="page" id="page-2">
+  {{ bg_layer(is_page_4=false) }}
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    {{ text_termination_details | safe }}
+  </p>
+
+  <p style="margin-bottom: 16pt; text-align: justify;">
+    {{ text_confidentiality_policy | safe }}
+  </p>
+
+  <div class="sec-heading-p23" style="margin-bottom: 6pt;">
+    Performance Appraisal
+  </div>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    Your performance will be continuously monitored throughout your tenure with PetaBytz<br>Technology Services Private Limited. A formal performance appraisal will be conducted during<br>the standard appraisal cycle, which typically occurs annually.
+  </p>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    The performance appraisal process involves evaluating your job performance against predefined<br>    goals and objectives. This evaluation will consider various factors, such as your job knowledge,<br>    quality of work, productivity, teamwork, communication skills, and adherence to company<br>    policies and procedures.
+  </p>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    During the appraisal process, you will have an opportunity to discuss your achievements, challenges, and career aspirations with your manager. Constructive feedback will be provided to help you improve your performance and achieve your professional goals.
+  </p>
+
+  <p style="margin-bottom: 16pt; text-align: justify;">
+    Based on the results of the performance appraisal, decisions regarding salary adjustments, promotions, bonuses, and other rewards will be made. It is important to actively participate in the appraisal process and work towards continuous improvement.
+  </p>
+
+  <div class="sec-heading-p23" style="margin-bottom: 6pt;">
+    Confidentiality and Data Protection
+  </div>
+
+  <p style="margin-bottom: 12pt; text-align: justify;">
+    {{ text_confidentiality_1 | safe }}
+  </p>
+
+  <p style="margin-bottom: 0; text-align: justify;">
+    {{ text_confidentiality_2 | safe }}
+  </p>
+</div>
+
+<!-- ════════════════════════════════════════════════ PAGE 3 ════ -->
+<div class="page" id="page-3">
+  {{ bg_layer(is_page_4=false) }}
+
+  <p style="margin-bottom: 16pt; text-align: justify;">
+    {{ text_data_protection | safe }}
+  </p>
+
+  <div class="sec-heading-p23" style="margin-bottom: 6pt;">
+    Declaration
+  </div>
+
+  <p style="margin-bottom: 0; text-align: justify;">
+    {{ text_declaration | safe }}
+  </p>
+
+  <!-- Page 3 Signatures -->
+  <div style="margin-top: 30pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.25;">
+    Best Regards,<br><br><br><br>
+    <strong>{{ candidate_name }}</strong><br>
+    {{ job_title.replace('Executive-', 'Executive - ') }}<br>
+    {{ candidate_location.split(',')[0] }}
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════ PAGE 4 ════ -->
+<div class="page" id="page-4">
+  {{ bg_layer(is_page_4=true) }}
+
+  <div class="annexure-title">Annexure</div>
+
+  <!-- Employee info table -->
+  <table class="info-tbl">
+    <colgroup>
+      <col style="width: 228.9pt;">
+      <col style="width: 214.4pt;">
+    </colgroup>
+    <tr>
+      <td style="font-weight: bold;">Employee Name</td>
+      <td>{{ candidate_name }}</td>
+    </tr>
+    <tr>
+      <td style="font-weight: bold;">Employee Id</td>
+      <td>{{ employee_id }}</td>
+    </tr>
+    <tr>
+      <td style="font-weight: bold;">Designation</td>
+      <td style="white-space: nowrap;">{{ job_title }}</td>
+    </tr>
+    <tr>
+      <td style="font-weight: bold;">Department</td>
+      <td>{{ department }}</td>
+    </tr>
+  </table>
+
+  <div class="annexure-sub">Annexure I</div>
+
+  <!-- Salary table -->
+  <table class="sal-tbl">
+    <colgroup>
+      <col style="width: 228.9pt;">
+      <col style="width: 99pt;">
+      <col style="width: 115.4pt;">
+    </colgroup>
+    <tr class="hdr">
+      <td>Salary Components</td>
+      <td class="r-hdr">Per Month</td>
+      <td class="r-hdr">Per Annum</td>
+    </tr>
+    <tr>
+      <td>Basic</td>
+      <td class="val-col2">{{ basic_monthly }}</td>
+      <td class="val-col3">{{ basic_annual }}</td>
+    </tr>
+    <tr>
+      <td>HRA</td>
+      <td class="val-col2">{{ hra_monthly }}</td>
+      <td class="val-col3">{{ hra_annual }}</td>
+    </tr>
+    <tr>
+      <td>LTA</td>
+      <td class="val-col2">{{ lta_monthly }}</td>
+      <td class="val-col3">{{ lta_annual }}</td>
+    </tr>
+    <tr>
+      <td>Other Allowance</td>
+      <td class="val-col2">{{ other_allowance_monthly }}</td>
+      <td class="val-col3">{{ other_allowance_annual }}</td>
+    </tr>
+    <tr class="hl">
+      <td>CTC (Cost to company)</td>
+      <td class="val-col2">{{ ctc_monthly }}</td>
+      <td class="val-col3">{{ ctc_annual }}</td>
+    </tr>
+    <tr class="bld">
+      <td>Employer Contributions</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Employer PF</td>
+      <td class="val-col2">{{ employer_pf_monthly }}</td>
+      <td class="val-col3">{{ employer_pf_annual }}</td>
+    </tr>
+    <tr class="blank-row">
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr class="bld">
+      <td>Total (A)</td>
+      <td class="val-col2">{{ total_a_monthly }}</td>
+      <td class="val-col3">{{ total_a_annual }}</td>
+    </tr>
+    <tr class="hl">
+      <td>Gross</td>
+      <td class="val-col2">{{ gross_monthly }}</td>
+      <td class="val-col3">{{ gross_annual }}</td>
+    </tr>
+    <tr class="sec-part">
+      <td>Employee PF</td>
+      <td class="val-col2">{{ employee_pf_monthly }}</td>
+      <td class="val-col3">{{ employee_pf_annual }}</td>
+    </tr>
+    <tr class="sec-part">
+      <td>Professional tax</td>
+      <td class="val-col2">{{ professional_tax_monthly }}</td>
+      <td class="val-col3">{{ professional_tax_annual }}</td>
+    </tr>
+    <tr class="sec-part blank-row">
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr class="sec-part bld">
+      <td>Total(B)</td>
+      <td class="val-col2">{{ total_b_monthly }}</td>
+      <td class="val-col3">{{ total_b_annual }}</td>
+    </tr>
+    <tr class="sec-part blank-row">
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr class="sec-part bld">
+      <td>Total Deductions(A+B)</td>
+      <td class="val-col2">{{ total_deductions_monthly }}</td>
+      <td class="val-col3">{{ total_deductions_annual.replace(',', '') if total_deductions_annual == '1,800' else total_deductions_annual }}</td>
+    </tr>
+    <tr class="sec-part hl">
+      <td>Net Amount</td>
+      <td class="val-col2">{{ net_salary_monthly }}</td>
+      <td class="val-col3">{{ net_salary_annual }}</td>
+    </tr>
+  </table>
+
+  <!-- CTC In Words -->
+  <p style="position: absolute; top: 591.01pt; left: 54.03pt; width: 446pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; font-weight: bold; line-height: 1.15; margin: 0;">
+    ({{ annual_ctc_words }})
+  </p>
+
+  <!-- Note -->
+  <p style="position: absolute; top: 604.81pt; left: 54.03pt; width: 446pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.28; margin: 0; text-align: justify;">
+    <strong>Note:</strong> Payment of perquisites, allowances, and reimbursements is subject to Income Tax provisions and company policies.
+  </p>
+
+  <!-- Signatures -->
+  <div style="position: absolute; top: 668.9pt; left: 58.2pt; width: 62.87pt; height: 23.65pt;">
+    {% if sig_ceo_path %}
+    <img src="{{ sig_ceo_path }}" style="width: 100%; height: 100%; display: block;" alt="CEO Signature">
+    {% endif %}
+  </div>
+
+  <div style="position: absolute; top: 693.03pt; left: 54.03pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.2;">
+    <strong>{{ ceo_name }}</strong><br>
+    CEO<br>
+    Email: Sanjay.kumar@petabytz.com
+  </div>
+
+  <div style="position: absolute; top: 693.03pt; left: 414.32pt; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; font-weight: bold;">
+    Employee Signature:
+  </div>
+</div>
+
+</body>
+</html>

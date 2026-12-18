@@ -1072,6 +1072,12 @@
             <a href="{% url 'employee_id_proofs' employee.pk %}" class="who-btn">
                 <i class="far fa-id-card" style="color: #ea580c;"></i> ID proofs
             </a>
+            <a href="{% url 'generate_employee_letter' employee.pk %}?doc_type=offer" class="who-btn">
+                <i class="fas fa-file-signature" style="color: #2563eb;"></i> Create Offer Letter
+            </a>
+            <a href="{% url 'generate_employee_letter' employee.pk %}?doc_type=relieving" class="who-btn">
+                <i class="fas fa-file-alt" style="color: #059669;"></i> Relieving Letter
+            </a>
 
             <!-- Exit Actions Menu -->
             <div class="dropdown d-inline-block">

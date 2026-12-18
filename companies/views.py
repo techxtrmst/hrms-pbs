@@ -484,7 +484,7 @@ def role_configuration(request):
                 Designation.objects.filter(id=desig_id, company=company).update(name=name, department=dept)
                 messages.success(request, f"Designation updated to '{name}'.")
 
-        return redirect("role_configuration")
+        return redirect("companies:role_configuration")
 
     departments = Department.objects.filter(company=company)
     designations = Designation.objects.filter(company=company).select_related("department")

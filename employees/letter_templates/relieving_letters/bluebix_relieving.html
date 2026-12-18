@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Relieving Letter - {{ candidate_name }}</title>
+{% if preview_mode %}
+<base href="/">
+{% endif %}
+<link rel="stylesheet" href="static/css/bluebix_relieving.css">
+<style>
+{% if preview_mode %}
+body {
+    background-color: #1e293b;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+.page {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background-color: #ffffff;
+    border-radius: 4px;
+}
+{% else %}
+body {
+    background-color: #ffffff;
+}
+{% endif %}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="header-logo-wrap">
+      <img src="{{ logo_path | default('static/images/logo.png') }}" alt="Company Logo">
+    </div>
+    <hr class="header-divider">
+
+    <div class="date-row">Date: {{ letter_date }}</div>
+
+    <div class="recipient-block">
+      <div class="recipient-name">{{ candidate_prefix }} {{ candidate_name }},</div>
+      <div class="recipient-designation">{{ designation }},</div>
+      <div class="recipient-location">{{ location }},</div>
+    </div>
+
+    <div class="subject-line">Sub: {{ subject }}</div>
+
+    <div class="salutation">Dear {{ candidate_name | upper }},</div>
+
+    <p class="body-para">{{ text_para1 | safe }}</p>
+
+    <p class="body-para">{{ text_para2 | safe }}</p>
+
+    <div class="closing-line">Thank you.</div>
+
+    <div class="signature-block">
+      <img src="{{ sig_hr_path }}" alt="Authorized Signature">
+      <div class="signatory-name">{{ signatory_name }}</div>
+      <div class="signatory-title">{{ signatory_title }}</div>
+    </div>
+
+    <div class="footer-wrap">
+      <hr class="footer-divider">
+      <div class="footer-address">{{ footer_address }}</div>
+    </div>
+  </div>
+</body>
+</html>

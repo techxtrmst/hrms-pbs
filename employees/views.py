@@ -1493,6 +1493,7 @@ def employee_profile(request):
         {
             "employee": employee,
             "id_proofs": id_proofs,
+            "letters": list(employee.letters.only("id", "letter_type", "company_template", "pdf_file", "created_at")),
             "is_admin": request.user.role == User.Role.COMPANY_ADMIN,
             "locations": locations,
             "emergency_contacts": emergency_contacts,
@@ -5117,6 +5118,7 @@ def employee_id_proofs(request, pk):
         context = {
             "employee": employee,
             "id_proofs": id_proofs,
+            "letters": list(employee.letters.only("id", "letter_type", "company_template", "pdf_file", "created_at")),
             "is_admin": is_admin,
             "is_self": is_self,
         }

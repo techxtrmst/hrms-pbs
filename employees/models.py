@@ -417,6 +417,40 @@ class EmployeeIDProof(models.Model):
         return f"ID Proofs - {self.employee.user.get_full_name()}"
 
 
+class EmployeeLetter(models.Model):
+    """Stores generated Offer Letters and Relieving Letters for an employee."""
+
+    LETTER_TYPE_CHOICES = [
+        ("OFFER", "Offer Letter"),
+        ("RELIEVING", "Relieving Letter"),
+    ]
+    COMPANY_TEMPLATE_CHOICES = [
+        ("bluebix", "Bluebix"),
+        ("petabytz", "PetaBytz"),
+        ("softstandard", "SoftStandard"),
+    ]
+
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="letters")
+    letter_type = models.CharField(max_length=20, choices=LETTER_TYPE_CHOICES)
+    company_template = models.CharField(max_length=30, choices=COMPANY_TEMPLATE_CHOICES, default="bluebix")
+    pdf_file = models.FileField(upload_to="employee_letters/")
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="generated_letters",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_letter_type_display()} - {self.employee.user.get_full_name()}"
+
+
 class Attendance(models.Model):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="attendances")
     date = models.DateField()
