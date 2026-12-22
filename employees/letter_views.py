@@ -116,6 +116,11 @@ def generate_employee_letter(request, pk=None):
             prefix = "Relieving_Letter" if doc_type == "relieving" else "Offer_Letter"
             filename = f"{company_template.title()}_{prefix}_{safe_name}.pdf"
 
+            if action == "download":
+                response = HttpResponse(pdf_bytes, content_type="application/pdf")
+                response["Content-Disposition"] = f'attachment; filename="{filename}"'
+                return response
+
             letter = EmployeeLetter.objects.create(
                 employee=employee,
                 letter_type="RELIEVING" if doc_type == "relieving" else "OFFER",
