@@ -1,8 +1,10 @@
+import html
 import os
+import re
 import shutil
 import subprocess
 import tempfile
-from datetime import date
+from datetime import date, datetime
 
 import jinja2
 from django.conf import settings
@@ -133,29 +135,72 @@ def detect_company_template(employee):
     return "bluebix"
 
 
+def _ordinal_suffix(day):
+    if 11 <= (day % 100) <= 13:
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+
+
+def _parse_date_like(value):
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    text = str(value or "").strip()
+    if not text:
+        return None
+    cleaned = re.sub(r"(\d+)(st|nd|rd|th)\b", r"\1", text, flags=re.IGNORECASE)
+    for fmt in ("%d %B %Y", "%d %b %Y", "%d-%b-%Y", "%d-%m-%Y", "%Y-%m-%d", "%d/%m/%Y", "%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.strptime(cleaned, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _format_ordinal_date_text(value, zero_pad=False):
+    parsed = _parse_date_like(value)
+    if parsed:
+        day_str = f"{parsed.day:02d}" if zero_pad else str(parsed.day)
+        return f"{day_str}{_ordinal_suffix(parsed.day)} {parsed.strftime('%B %Y')}"
+    return str(value or "").strip()
+
+
+def _format_ordinal_date_html(value, zero_pad=False):
+    parsed = _parse_date_like(value)
+    if parsed:
+        day_str = f"{parsed.day:02d}" if zero_pad else str(parsed.day)
+        return f"{day_str}<sup>{_ordinal_suffix(parsed.day)}</sup> {parsed.strftime('%B %Y')}"
+    escaped = html.escape(str(value or "").strip())
+    return re.sub(r"(\d+)(st|nd|rd|th)\b", r"\1<sup>\2</sup>", escaped, flags=re.IGNORECASE)
+
+
 RELIEVING_COMPANY_CONFIG = {
     "bluebix": {
         "template": "relieving_letters/bluebix_relieving.html",
         "logo_path": "static/images/logo.png",
         "default_footer": "Plot no 201 & 202, 1st Floor, DMR Corporate, Kavuri Hills Rd,Hyderabad, Telangana 500081.",
-        "default_sig": "static/images/sig_hr.png",
-        "default_signatory_name": "David Raj",
+        "default_sig": "static/images/petabytz/sig_sanjay_k.png",
+        "default_signatory_name": "Sanjay Kumar",
+        "default_signatory_title": "CEO & Founder",
         "pdf_prefix": "Bluebix_Relieving_Letter",
     },
     "petabytz": {
         "template": "relieving_letters/petabytz_relieving.html",
         "logo_path": "static/images/petabytz/img_7.png",
         "default_footer": "1st Floor, DMR Corporate, Kavuri Hills, Madhapur, Hyderabad - 500033",
-        "default_sig": "static/images/sig_hr.png",
-        "default_signatory_name": "Rajashekhar Reddy",
+        "default_sig": "static/images/petabytz/sig_sanjay_k.png",
+        "default_signatory_name": "Sanjay Kumar",
+        "default_signatory_title": "CEO & Founder",
         "pdf_prefix": "PetaBytz_Relieving_Letter",
     },
     "softstandard": {
-        "template": "relieving_letters/bluebix_relieving.html",
+        "template": "relieving_letters/softstandard_relieving.html",
         "logo_path": "static/images/softstandard/logo.jpg",
-        "default_footer": "Plot no 201 & 202, Kavuri Hills Rd, Guttala_Begumpet, Kavuri Hills, Hyderabad, 500033.",
-        "default_sig": "static/images/softstandard/sig_hr.png",
-        "default_signatory_name": "Rajashekhar Reddy",
+        "default_footer": "1st Floor I DMR Corporate I Kavuri Hills I Madhapur I HYD – 500033",
+        "default_sig": "static/images/petabytz/sig_sanjay_k.png",
+        "default_signatory_name": "Sanjay Kumar",
+        "default_signatory_title": "CEO",
         "pdf_prefix": "SoftStandard_Relieving_Letter",
     },
 }
@@ -234,6 +279,7 @@ def extract_employee_letter_defaults(employee, company_template=None):
         "candidate_location": loc_name,
         "candidate_address": address,
         "mobile_number": employee.mobile_number or "",
+        "email": employee.personal_email or employee.user.email or "",
         "company_name": company_display,
         "job_title": employee.designation or "Employee",
         "department": employee.department or "",
@@ -288,7 +334,7 @@ def extract_employee_letter_defaults(employee, company_template=None):
         "sig_ceo_path": (
             "static/images/softstandard/sig_ceo.png"
             if company_template == "softstandard"
-            else "static/images/petabytz/img_44.png"
+            else "static/images/petabytz/sig_sanjay_k.png"
         ),
         "sig_hr_path": (
             "static/images/softstandard/sig_hr.png"
@@ -296,10 +342,30 @@ def extract_employee_letter_defaults(employee, company_template=None):
             else "static/images/sig_hr.png"
         ),
         # Relieving fields
-        "letter_date": date.today().strftime("%d-%b-%Y"),
-        "resignation_date": relieving_str,
-        "rel_joining_date": joining_words_str,
-        "relieving_date": relieving_str,
+        "letter_date": (
+            _format_ordinal_date_text(date.today(), zero_pad=(company_template == "softstandard"))
+            if company_template in ("petabytz", "softstandard")
+            else date.today().strftime("%d-%b-%Y")
+        ),
+        "resignation_date": (
+            _format_ordinal_date_text(employee.exit_date or date.today(), zero_pad=(company_template == "softstandard"))
+            if company_template in ("petabytz", "softstandard")
+            else relieving_str
+        ),
+        "rel_joining_date": (
+            _format_ordinal_date_text(
+                employee.date_of_joining or date.today(), zero_pad=(company_template == "softstandard")
+            )
+            if company_template in ("petabytz", "softstandard")
+            else joining_words_str
+        ),
+        "relieving_date": (
+            _format_ordinal_date_text(employee.exit_date or date.today(), zero_pad=(company_template == "softstandard"))
+            if company_template in ("petabytz", "softstandard")
+            else relieving_str
+        ),
+        "relieving_signatory_name": "Sanjay Kumar",
+        "relieving_signatory_title": "CEO" if company_template == "softstandard" else "CEO & Founder",
     }
     return data
 
@@ -326,17 +392,71 @@ def _build_letter_context(post_data, company_template, doc_type):
         rel_date = data.get("relieving_date") or ""
         join_date = data.get("rel_joining_date") or data.get("joining_date") or ""
         desig = data.get("job_title") or data.get("designation") or "Employee"
-        data.setdefault("letter_date", date.today().strftime("%d-%b-%Y"))
         data.setdefault("candidate_prefix", "Mr.")
         data.setdefault("designation", desig)
         data.setdefault("location", data.get("work_location") or data.get("candidate_location") or "Hyderabad")
-        data.setdefault("subject", "Relieving Letter/Experience letter")
         data["joining_date"] = join_date
         data.setdefault("signatory_name", cfg["default_signatory_name"])
-        data.setdefault("signatory_title", "HR Manager")
+        data.setdefault("signatory_title", cfg.get("default_signatory_title", "HR Manager"))
         data.setdefault("footer_address", cfg["default_footer"])
         data["logo_path"] = cfg["logo_path"]
         data.setdefault("sig_hr_path", cfg["default_sig"])
+
+        if company_template == "petabytz":
+            data.setdefault("letter_date", _format_ordinal_date_text(date.today()))
+            data["letter_date_html"] = _format_ordinal_date_html(data.get("letter_date"))
+            data.setdefault("subject", "Relieving Letter/Experience Letter")
+            resig_html = _format_ordinal_date_html(resig)
+            rel_html = _format_ordinal_date_html(rel_date)
+            join_html = _format_ordinal_date_html(join_date)
+            safe_desig = html.escape(desig)
+            if not data.get("text_para1"):
+                data["text_para1"] = (
+                    f"This letter is to acknowledge the acceptance of your resignation dated {resig_html}. "
+                    f"You are hereby relieved from your duties as a {safe_desig}, effective from the close of "
+                    f"business on {rel_html}."
+                )
+            if not data.get("text_para2"):
+                data["text_para2"] = (
+                    f"During your tenure with us, from <strong>{join_html} to {rel_html}</strong>, you have "
+                    f"demonstrated enthusiasm, punctuality, and dedication towards your responsibilities. "
+                    f"Your contributions to the organization have been greatly appreciated."
+                )
+            if not data.get("text_para3"):
+                data["text_para3"] = "We wish you all the best in your future endeavors."
+            return cfg["template"], data
+
+        if company_template == "softstandard":
+            data.setdefault("letter_date", _format_ordinal_date_text(date.today(), zero_pad=True))
+            data["letter_date_html"] = _format_ordinal_date_html(data.get("letter_date"), zero_pad=True)
+            data.setdefault("subject", "Relieving Letter/Experience Letter")
+            resig_html = _format_ordinal_date_html(resig, zero_pad=True)
+            rel_html = _format_ordinal_date_html(rel_date, zero_pad=True)
+            join_html = _format_ordinal_date_html(join_date, zero_pad=True)
+            safe_desig = html.escape(desig)
+            if not data.get("text_para1"):
+                data["text_para1"] = (
+                    f"This letter is to formally acknowledge and accept your resignation dated <strong>{resig_html}</strong>. "
+                    f"You are hereby relieved from your duties as <strong>{safe_desig}</strong>, effective from the close "
+                    f"of business on <strong>{rel_html}</strong>."
+                )
+            if not data.get("text_para2"):
+                data["text_para2"] = (
+                    f"During your tenure with us from <strong>{join_html} to {rel_html}</strong>, you demonstrated "
+                    f"enthusiasm, punctuality, and dedication towards your responsibilities. Your contributions and "
+                    f"efforts towards the organization have been greatly appreciated."
+                )
+            if not data.get("text_para3"):
+                data["text_para3"] = (
+                    "We thank you for your services and support during your tenure with the organization and "
+                    "wish you continued success and growth in your future professional endeavours."
+                )
+            if not data.get("text_para4"):
+                data["text_para4"] = "We wish you all the very best for your future career."
+            return cfg["template"], data
+
+        data.setdefault("letter_date", date.today().strftime("%d-%b-%Y"))
+        data.setdefault("subject", "Relieving Letter/Experience letter")
         if not data.get("text_para1"):
             data["text_para1"] = (
                 f"This is in reference to your resignation date: <strong>{resig}</strong> "

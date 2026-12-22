@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Relieving Letter - {{ candidate_name }}</title>
+{% if preview_mode %}
+<base href="/">
+{% endif %}
+<style>
+@page {
+    size: 596pt 843pt;
+    margin: 0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+    color: #000000;
+}
+
+{% if preview_mode %}
+body {
+    background-color: #1e293b;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+.page {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background-color: #ffffff;
+    border-radius: 4px;
+}
+{% else %}
+body {
+    background-color: #ffffff;
+    padding: 0;
+}
+.page {
+    box-shadow: none;
+    margin: 0;
+    background-color: #ffffff;
+}
+{% endif %}
+
+.page {
+    width: 596pt;
+    height: 843pt;
+    position: relative;
+    padding: 34pt 68pt 95pt 72pt;
+    font-size: 10.5pt;
+    line-height: 1.38;
+    overflow: hidden;
+}
+
+.page sup {
+    font-size: 68%;
+    line-height: 0;
+    vertical-align: super;
+}
+
+.header-logo-wrap {
+    text-align: right;
+    margin-bottom: 24pt;
+}
+
+.header-logo-wrap img {
+    height: 62pt;
+    width: auto;
+    display: inline-block;
+}
+
+.recipient-block {
+    margin-bottom: 16pt;
+    font-size: 10.5pt;
+    line-height: 1.35;
+}
+
+.recipient-to {
+    font-weight: 700;
+}
+
+.email-link {
+    color: #1155cc;
+    text-decoration: underline;
+}
+
+.subject-line {
+    font-weight: 700;
+    font-size: 10.5pt;
+    margin-bottom: 14pt;
+}
+
+.salutation {
+    font-size: 10.5pt;
+    margin-bottom: 14pt;
+}
+
+.body-para {
+    font-size: 10.5pt;
+    line-height: 1.36;
+    margin-bottom: 14pt;
+    text-align: left;
+}
+
+.signature-block {
+    margin-top: 26pt;
+}
+
+.signature-block img {
+    height: 30pt;
+    width: auto;
+    display: block;
+    margin-bottom: 4pt;
+    mix-blend-mode: multiply;
+}
+
+.signatory-lines {
+    padding-left: 6pt;
+    font-size: 10pt;
+    line-height: 1.3;
+}
+
+.signatory-title {
+    padding-left: 8pt;
+}
+
+.footer-wrap {
+    position: absolute;
+    left: 72pt;
+    right: 68pt;
+    bottom: 26pt;
+}
+
+.footer-divider {
+    border: none;
+    border-top: 1.5pt solid #000000;
+    margin-bottom: 10pt;
+}
+
+.footer-company {
+    text-align: center;
+    font-weight: 700;
+    font-size: 10.5pt;
+    margin-bottom: 8pt;
+}
+
+.footer-address {
+    text-align: center;
+    font-weight: 700;
+    font-size: 10.5pt;
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="header-logo-wrap">
+      <img src="{{ logo_path | default('static/images/softstandard/logo.jpg') }}" alt="SoftStandard Solutions">
+    </div>
+
+    <div class="recipient-block">
+      <div class="recipient-to">To:</div>
+      <div>{{ candidate_name }}</div>
+      <div>{{ designation }}</div>
+      {% if email %}<div>Email: <span class="email-link">{{ email }}</span></div>{% endif %}
+      <div>Date: {{ letter_date_html | safe }}</div>
+    </div>
+
+    <div class="subject-line">Subject: {{ subject }}</div>
+
+    <div class="salutation">Dear {{ candidate_name }}</div>
+
+    <p class="body-para">{{ text_para1 | safe }}</p>
+
+    <p class="body-para">{{ text_para2 | safe }}</p>
+
+    {% if text_para3 %}
+    <p class="body-para">{{ text_para3 | safe }}</p>
+    {% endif %}
+
+    {% if text_para4 %}
+    <p class="body-para">{{ text_para4 | safe }}</p>
+    {% endif %}
+
+    <div class="signature-block">
+      <img src="{{ sig_hr_path }}" alt="Authorized Signature">
+      <div class="signatory-lines">
+        <div>Sincerely,</div>
+        <div>{{ signatory_name }}</div>
+        <div class="signatory-title">{{ signatory_title }}</div>
+      </div>
+    </div>
+
+    <div class="footer-wrap">
+      <hr class="footer-divider">
+      <div class="footer-company">Softstandard Solutions LLP</div>
+      <div class="footer-address">{{ footer_address }}</div>
+    </div>
+  </div>
+</body>
+</html>

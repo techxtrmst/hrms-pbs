@@ -311,9 +311,13 @@
                                 <input type="text" name="reporting_manager" class="form-control lg-input" value="{{ defaults.reporting_manager }}">
                             </div>
 
-                            <div class="col-12">
+                            <div class="col-md-8">
                                 <label class="lg-label">Candidate Address</label>
                                 <input type="text" name="candidate_address" class="form-control lg-input" value="{{ defaults.candidate_address }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="lg-label">Email</label>
+                                <input type="email" name="email" class="form-control lg-input" value="{{ defaults.email }}">
                             </div>
                         </div>
                     </div>
@@ -348,11 +352,11 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="lg-label">Signatory Name</label>
-                                <input type="text" name="signatory_name" class="form-control lg-input" value="{{ defaults.hr_name }}">
+                                <input type="text" name="signatory_name" class="form-control lg-input" value="{{ defaults.relieving_signatory_name|default:defaults.hr_name }}">
                             </div>
                             <div class="col-md-6">
                                 <label class="lg-label">Signatory Title</label>
-                                <input type="text" name="signatory_title" class="form-control lg-input" value="HR Manager">
+                                <input type="text" name="signatory_title" class="form-control lg-input" value="{{ defaults.relieving_signatory_title|default:'HR Manager' }}">
                             </div>
                             <div class="col-md-12">
                                 <label class="lg-label">Upload HR Signature (Optional)</label>

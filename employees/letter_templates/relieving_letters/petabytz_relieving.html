@@ -34,63 +34,62 @@ body {
 {% endif %}
 
 .rel-page {
-    padding: 142pt 68pt 78pt 68pt;
+    padding: 132pt 54pt 78pt 54pt;
     font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
     font-size: 10.5pt;
-    line-height: 1.48;
-    color: #111111;
+    line-height: 1.38;
+    color: #000000;
 }
 
-.date-row {
-    text-align: right;
+.rel-page sup {
+    font-size: 68%;
+    line-height: 0;
+    vertical-align: super;
+}
+
+.doc-title {
+    text-align: center;
     font-weight: 700;
-    font-size: 10pt;
-    margin-bottom: 24pt;
+    font-size: 11pt;
+    color: #1f467a;
+    text-decoration: underline;
+    margin-bottom: 22pt;
+    letter-spacing: 0.2pt;
 }
 
 .recipient-block {
-    margin-bottom: 24pt;
+    margin-bottom: 16pt;
     font-size: 10.5pt;
-    line-height: 1.45;
+    line-height: 1.32;
 }
 
-.recipient-name {
+.recipient-to {
     font-weight: 700;
-    margin-bottom: 6pt;
-}
-
-.recipient-designation {
-    font-weight: 700;
-    max-width: 170pt;
-    margin-bottom: 2pt;
-}
-
-.recipient-location {
-    font-weight: 400;
 }
 
 .subject-line {
     font-weight: 700;
     font-size: 10.5pt;
-    margin-bottom: 16pt;
+    color: #4a7ebb;
+    margin-bottom: 20pt;
 }
 
 .salutation {
     font-size: 10.5pt;
-    margin-bottom: 16pt;
+    margin-bottom: 2pt;
 }
 
 .body-para {
     font-size: 10.5pt;
-    line-height: 1.5;
-    margin-bottom: 16pt;
+    line-height: 1.36;
+    margin-bottom: 14pt;
     text-align: left;
 }
 
 .closing-line {
     font-size: 10.5pt;
-    margin-top: 6pt;
-    margin-bottom: 12pt;
+    margin-top: 16pt;
+    margin-bottom: 18pt;
 }
 
 .signature-block {
@@ -98,20 +97,15 @@ body {
 }
 
 .signature-block img {
-    height: 26pt;
+    height: 30pt;
     width: auto;
     display: block;
-    margin-bottom: 4pt;
+    margin-bottom: 2pt;
+    mix-blend-mode: multiply;
 }
 
-.signatory-name {
-    font-weight: 700;
-    font-size: 10.5pt;
-    line-height: 1.3;
-}
-
-.signatory-title {
-    font-weight: 700;
+.signatory-line {
+    font-weight: 400;
     font-size: 10.5pt;
     line-height: 1.3;
 }
@@ -130,7 +124,7 @@ body {
 
       <img src="static/images/petabytz/img_7.png" style="position: absolute; top: 40pt; left: 59.75pt; height: 74pt; width: auto; display: block;">
 
-      <img src="static/images/petabytz/img_27.png" style="position: absolute; top: 334.72pt; left: 105.0pt; width: 384.75pt; height: 194.25pt; display: block;">
+      <img src="static/images/petabytz/background_imae.png" style="position: absolute; top: 220pt; left: 50%; transform: translateX(-50%); width: 760pt; height: auto; opacity: 0.15; display: block;">
 
       <img src="static/images/petabytz/img_10.png" style="position: absolute; top: 804.66pt; left: 0; width: 537.53pt; height: 37.84pt; display: block;">
 
@@ -164,28 +158,37 @@ body {
       </div>
     </div>
 
-    <div class="date-row">Date: {{ letter_date }}</div>
+    <div class="doc-title">RELIEVING/EXPERIENCE LETTER</div>
 
     <div class="recipient-block">
-      <div class="recipient-name">{{ candidate_prefix }} {{ candidate_name }},</div>
-      <div class="recipient-designation">{{ designation }},</div>
-      <div class="recipient-location">{{ location }},</div>
+      <div class="recipient-to">To:</div>
+      <div>{{ candidate_name }}</div>
+      <div>{{ designation }}</div>
+      <div>{{ location }}</div>
+      {% if mobile_number %}<div>Contact: {{ mobile_number }}</div>{% endif %}
+      {% if email %}<div>Email: {{ email }}</div>{% endif %}
+      <div>Date: {{ letter_date_html | safe }}</div>
     </div>
 
-    <div class="subject-line">Sub: {{ subject }}</div>
+    <div class="subject-line">Subject: {{ subject }}</div>
 
-    <div class="salutation">Dear {{ candidate_name | upper }},</div>
+    <div class="salutation">Dear {{ candidate_name }},</div>
 
     <p class="body-para">{{ text_para1 | safe }}</p>
 
     <p class="body-para">{{ text_para2 | safe }}</p>
 
+    {% if text_para3 %}
+    <p class="body-para">{{ text_para3 | safe }}</p>
+    {% endif %}
+
     <div class="closing-line">Thank you.</div>
 
     <div class="signature-block">
       <img src="{{ sig_hr_path }}" alt="Authorized Signature">
-      <div class="signatory-name">{{ signatory_name }}</div>
-      <div class="signatory-title">{{ signatory_title }}</div>
+      <div class="signatory-line">Sincerely,</div>
+      <div class="signatory-line">{{ signatory_name }}</div>
+      <div class="signatory-line">{{ signatory_title }}</div>
     </div>
   </div>
 </body>
